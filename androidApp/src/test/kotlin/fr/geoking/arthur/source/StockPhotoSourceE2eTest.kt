@@ -4,6 +4,7 @@ import fr.geoking.arthur.BuildConfig
 import fr.geoking.arthur.shared.source.DeviantArtSource
 import fr.geoking.arthur.shared.source.PexelsSource
 import fr.geoking.arthur.shared.source.PinterestSource
+import fr.geoking.arthur.shared.source.StockPhotoCategory
 import fr.geoking.arthur.shared.source.UnsplashSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -15,14 +16,16 @@ import io.ktor.http.HttpHeaders
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 
 /**
- * Live e2e against Pexels / Unsplash: load catalog, download one sample image each,
- * write under `androidApp/build/e2e-samples/stock/` for manual inspection.
+ * Live e2e against Pexels / Unsplash / Pinterest / DeviantArt: load catalog, download
+ * one sample image each, write under `androidApp/build/e2e-samples/stock/` for manual
+ * inspection.
  *
  * Skips when API keys are blank. Opt-in so default CI does not hit rate limits:
  * `./gradlew :androidApp:testFullDebugUnitTest -Pe2eStockPhotos=true --tests '*StockPhotoSourceE2eTest'`
@@ -108,18 +111,16 @@ class StockPhotoSourceE2eTest {
             "PINTEREST_ACCESS_TOKEN missing in local.properties / CI secrets",
             accessToken.isNotBlank(),
         )
+        assertPinterestTokenWorks(accessToken)
 
-        val source = PinterestSource(
-            accessToken = accessToken,
-            limit = 2,
-            httpGet = { url ->
-                client.get(url) {
-                    header(HttpHeaders.Authorization, "Bearer $accessToken")
-                }.bodyAsText()
-            },
-        )
+        val source = pinterestSource(accessToken, limit = 2)
         val art = source.load()
-        assertTrue("Pinterest catalog empty", art.isNotEmpty())
+        assertTrue(
+            "Pinterest catalog empty after auth OK — partner search may be denied and the " +
+                "token account has no searchable pins/boards. Save pins on the account or " +
+                "request partner search access.",
+            art.isNotEmpty(),
+        )
         val sample = art.first()
         assertTrue("Pinterest remoteUrl missing for ${sample.id}", !sample.remoteUrl.isNullOrBlank())
 
@@ -127,6 +128,62 @@ class StockPhotoSourceE2eTest {
         assertImageBytes(bytes, label = "Pinterest ${sample.id}")
         val out = writeSample("${sample.id}.jpg", bytes)
         println("Pinterest sample → ${out.absolutePath} (${bytes.size} bytes)")
+    }
+
+    @Test
+    fun pinterest_consecutiveLoadsReturnRandomVariedPins() = runBlocking {
+        val accessToken = BuildConfig.PINTEREST_ACCESS_TOKEN
+        assumeTrue(
+            "PINTEREST_ACCESS_TOKEN missing in local.properties / CI secrets",
+            accessToken.isNotBlank(),
+        )
+        assertPinterestTokenWorks(accessToken)
+
+        var categoryIndex = 0
+        val categories = listOf(
+            StockPhotoCategory.Nature,
+            StockPhotoCategory.Ocean,
+            StockPhotoCategory.City,
+            StockPhotoCategory.Sky,
+        )
+        val source = PinterestSource(
+            accessToken = accessToken,
+            category = { categories[categoryIndex % categories.size] },
+            limit = 5,
+            httpGet = { url ->
+                client.get(url) {
+                    header(HttpHeaders.Authorization, "Bearer $accessToken")
+                }.bodyAsText()
+            },
+        )
+
+        val first = source.load()
+        assertTrue(
+            "Pinterest first load empty — check PINTEREST_ACCESS_TOKEN (401 = regenerate)",
+            first.isNotEmpty(),
+        )
+        categoryIndex++
+        val second = source.load()
+        assertTrue("Pinterest second load empty", second.isNotEmpty())
+
+        val firstIds = first.map { it.id }.toSet()
+        val secondIds = second.map { it.id }.toSet()
+        // Bookmark / category rotation should usually diverge; allow overlap but not identity.
+        assertNotEquals(
+            "Pinterest consecutive loads returned the exact same pin set — expected variety " +
+                "via bookmark paging or category rotation",
+            firstIds,
+            secondIds,
+        )
+
+        val sample = second.random()
+        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
+        assertImageBytes(bytes, label = "Pinterest random ${sample.id}")
+        writeSample("pinterest-random-${sample.id}.jpg", bytes)
+        println(
+            "Pinterest variety OK: first=${firstIds.size} second=${secondIds.size} " +
+                "overlap=${firstIds.intersect(secondIds).size}",
+        )
     }
 
     @Test
@@ -153,6 +210,30 @@ class StockPhotoSourceE2eTest {
         assertImageBytes(bytes, label = "DeviantArt ${sample.id}")
         val out = writeSample("${sample.id}.jpg", bytes)
         println("DeviantArt sample → ${out.absolutePath} (${bytes.size} bytes)")
+    }
+
+    private fun pinterestSource(accessToken: String, limit: Int) = PinterestSource(
+        accessToken = accessToken,
+        limit = limit,
+        httpGet = { url ->
+            client.get(url) {
+                header(HttpHeaders.Authorization, "Bearer $accessToken")
+            }.bodyAsText()
+        },
+    )
+
+    private suspend fun assertPinterestTokenWorks(accessToken: String) {
+        val response = client.get("https://api.pinterest.com/v5/user_account") {
+            header(HttpHeaders.Authorization, "Bearer $accessToken")
+        }
+        val body = runCatching { response.bodyAsText() }.getOrDefault("")
+        assertTrue(
+            "Pinterest auth failed HTTP ${response.status.value}: ${body.take(200)}. " +
+                "Regenerate PINTEREST_ACCESS_TOKEN at https://developers.pinterest.com/ " +
+                "(scopes pins:read,boards:read; use continuous refresh). " +
+                "Update local.properties + GitHub secret, then rebuild.",
+            response.status.value in 200..299,
+        )
     }
 
     private fun writeSample(name: String, bytes: ByteArray): File {

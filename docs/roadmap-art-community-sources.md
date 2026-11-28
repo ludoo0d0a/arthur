@@ -70,9 +70,14 @@ Signup notes:
   Browse does not expose per-item license data, so default to All-Rights-Reserved.
 - **Pinterest** — [API v5 introduction](https://developers.pinterest.com/docs/api/v5/introduction);
   [create a developer app](https://developers.pinterest.com/), obtain an OAuth access token with
-  `pins:read` and `boards:read`, and request access to the beta
-  [`search/partner/pins`](https://developers.pinterest.com/docs/api/v5/search_partner_pins/)
-  endpoint. Do **not** scrape pinterest.com. Pins are attribution-only.
+  `pins:read` and `boards:read` (use **continuous refresh** — access tokens expire ~30 days;
+  a dead `pina_` token yields HTTP 401 and an empty catalog). Arthur tries, in order:
+  beta [`search/partner/pins`](https://developers.pinterest.com/docs/api/v5/search_partner_pins/),
+  then user [`search/pins`](https://developers.pinterest.com/docs/api/v5/search_user_pins/),
+  then random board pins. Partner search needs Pinterest to grant the app access; without it,
+  populate the token account with pins/boards so the fallbacks return images. Do **not** scrape
+  pinterest.com. Pins are attribution-only. Live e2e:
+  `./gradlew :androidApp:testFullDebugUnitTest -Pe2eStockPhotos=true --tests '*StockPhotoSourceE2eTest.pinterest*'`.
 
 ## Implementation checklist (when shipping one)
 

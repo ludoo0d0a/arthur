@@ -434,6 +434,7 @@ val appModule = module {
                 cache.loadCachedStock(settings.category, PinterestSource.ID)
             },
             onLoaded = { arts -> cache.remember(arts, settings.category.query) },
+            errorLogger = errorLogger,
             httpGet = { url ->
                 safeHttpGet(client, url, PinterestSource.ID, errorLogger) {
                     header(HttpHeaders.Authorization, "Bearer $accessToken")

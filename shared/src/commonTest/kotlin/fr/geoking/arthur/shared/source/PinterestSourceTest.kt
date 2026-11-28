@@ -2,13 +2,14 @@ package fr.geoking.arthur.shared.source
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class PinterestSourceTest {
     @Test
-    fun loadsArtworkFromPinterestFixtures() = runBlocking {
+    fun loadsArtworkFromPartnerSearchFixtures() = runBlocking {
         val fixtures = mapOf(
-            PinterestSource.searchUrl() to """
+            PinterestSource.partnerSearchUrl() to """
                 {
                   "items": [
                     {
@@ -56,6 +57,78 @@ class PinterestSourceTest {
     }
 
     @Test
+    fun fallsBackToUserSearchWhenPartnerFails() = runBlocking {
+        val term = RemoteCategoryMapping.stockQuery(
+            StockPhotoCategory.Nature,
+            RemoteProvider.Pinterest,
+        )
+        val fixtures = mapOf(
+            PinterestSource.userSearchUrl(term) to """
+                {
+                  "items": [
+                    {
+                      "id": "99",
+                      "title": "User Pin",
+                      "media": {
+                        "images": {
+                          "600x": {"url": "https://i.pinimg.com/600x/u.jpg"}
+                        }
+                      }
+                    }
+                  ]
+                }
+            """.trimIndent(),
+        )
+        val source = PinterestSource(
+            accessToken = "test-token",
+            httpGet = { url ->
+                if ("partner" in url) error("partner denied")
+                fixtures.getValue(url)
+            },
+            random = ZeroRandom,
+        )
+        val art = source.load()
+        assertEquals(listOf("pinterest-99"), art.map { it.id })
+    }
+
+    @Test
+    fun fallsBackToBoardPinsWhenSearchesFail() = runBlocking {
+        val fixtures = mapOf(
+            PinterestSource.boardsUrl() to """
+                {"items":[{"id":"board-1","name":"Nature"}]}
+            """.trimIndent(),
+            PinterestSource.boardPinsUrl("board-1") to """
+                {
+                  "items": [
+                    {
+                      "id": "77",
+                      "title": "Board Pin",
+                      "media": {
+                        "images": {
+                          "orig": {"url": "https://i.pinimg.com/originals/b.jpg"}
+                        }
+                      }
+                    }
+                  ]
+                }
+            """.trimIndent(),
+        )
+        val source = PinterestSource(
+            accessToken = "test-token",
+            httpGet = { url ->
+                when {
+                    "partner" in url || "search/pins" in url -> error("search denied")
+                    else -> fixtures.getValue(url)
+                }
+            },
+            random = ZeroRandom,
+        )
+        val art = source.load()
+        assertEquals("pinterest-77", art.single().id)
+        assertEquals("https://i.pinimg.com/originals/b.jpg", art.single().remoteUrl)
+    }
+
+    @Test
     fun blankAccessTokenUsesOfflineFallback() = runBlocking {
         var called = false
         val cached = listOf(
@@ -100,9 +173,13 @@ class PinterestSourceTest {
     @Test
     fun skipsPinsWithoutImageUrl() = runBlocking {
         val fixtures = mapOf(
-            PinterestSource.searchUrl() to """
+            PinterestSource.partnerSearchUrl() to """
                 {"items":[{"id":"1","title":"No media","media":{"media_type":"image"}}]}
             """.trimIndent(),
+            PinterestSource.userSearchUrl(
+                RemoteCategoryMapping.stockQuery(StockPhotoCategory.Nature, RemoteProvider.Pinterest),
+            ) to """{"items":[]}""",
+            PinterestSource.boardsUrl() to """{"items":[]}""",
         )
         val source = PinterestSource(
             accessToken = "test-token",
@@ -113,9 +190,9 @@ class PinterestSourceTest {
     }
 
     @Test
-    fun advancesBookmarkOnSecondLoad() = runBlocking {
-        val firstUrl = PinterestSource.searchUrl()
-        val secondUrl = PinterestSource.searchUrl(bookmark = "page-2")
+    fun advancesPartnerBookmarkOnSecondLoad() = runBlocking {
+        val firstUrl = PinterestSource.partnerSearchUrl()
+        val secondUrl = PinterestSource.partnerSearchUrl(bookmark = "page-2")
         val fixtures = mapOf(
             firstUrl to """
                 {
@@ -156,5 +233,70 @@ class PinterestSourceTest {
         )
         assertEquals("pinterest-1", source.load().single().id)
         assertEquals("pinterest-2", source.load().single().id)
+    }
+
+    @Test
+    fun loadLimitCapsReturnedArtwork() = runBlocking {
+        val fixtures = mapOf(
+            PinterestSource.partnerSearchUrl() to """
+                {
+                  "items": [
+                    {
+                      "id": "1",
+                      "title": "A",
+                      "media": {"images": {"600x": {"url": "https://i.pinimg.com/600x/a.jpg"}}}
+                    },
+                    {
+                      "id": "2",
+                      "title": "B",
+                      "media": {"images": {"600x": {"url": "https://i.pinimg.com/600x/b.jpg"}}}
+                    },
+                    {
+                      "id": "3",
+                      "title": "C",
+                      "media": {"images": {"600x": {"url": "https://i.pinimg.com/600x/c.jpg"}}}
+                    }
+                  ]
+                }
+            """.trimIndent(),
+        )
+        val source = PinterestSource(
+            accessToken = "test-token",
+            httpGet = { url -> fixtures.getValue(url) },
+            random = ZeroRandom,
+        )
+        assertEquals(2, source.load(limit = 2).size)
+    }
+
+    @Test
+    fun consecutiveLoadsVaryViaBookmarkPaging() = runBlocking {
+        fun pins(ids: IntRange, bookmark: String? = null): String {
+            val items = ids.joinToString(",") { n ->
+                """
+                {
+                  "id": "$n",
+                  "title": "Pin $n",
+                  "media": {"images": {"600x": {"url": "https://i.pinimg.com/600x/$n.jpg"}}}
+                }
+                """.trimIndent()
+            }
+            val bm = bookmark?.let { ""","bookmark":"$it"""" } ?: ""
+            return """{"items":[$items]$bm}"""
+        }
+        val fixtures = mapOf(
+            PinterestSource.partnerSearchUrl() to pins(1..4, bookmark = "page-2"),
+            PinterestSource.partnerSearchUrl(bookmark = "page-2") to pins(5..8),
+        )
+        val source = PinterestSource(
+            accessToken = "test-token",
+            limit = 4,
+            httpGet = { url -> fixtures.getValue(url) },
+            random = ZeroRandom,
+        )
+        val first = source.load().map { it.id }.toSet()
+        val second = source.load().map { it.id }.toSet()
+        assertEquals(setOf("pinterest-1", "pinterest-2", "pinterest-3", "pinterest-4"), first)
+        assertEquals(setOf("pinterest-5", "pinterest-6", "pinterest-7", "pinterest-8"), second)
+        assertTrue(first.intersect(second).isEmpty())
     }
 }

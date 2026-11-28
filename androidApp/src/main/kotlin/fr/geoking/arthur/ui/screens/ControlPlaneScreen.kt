@@ -104,6 +104,7 @@ import fr.geoking.arthur.ui.components.isPackLocked
 import fr.geoking.arthur.ui.components.museumTopicOrNull
 import fr.geoking.arthur.ui.components.opensNeuralMusic
 import fr.geoking.arthur.ui.components.opensSoundPlayer
+import fr.geoking.arthur.ui.components.photoSourceOrNull
 import fr.geoking.arthur.ui.components.resolvePackPool
 import fr.geoking.arthur.ui.components.sellablePackIdOrNull
 import fr.geoking.arthur.ui.components.sourceIdsForAmbientLoad
@@ -229,7 +230,10 @@ fun ControlPlaneScreen(
                     stockPhotoSettings.category = cat
                 }
             }
-            forSelection.videoSourceOrNull() != null -> {
+            // Photo / video provider tiles have no stock subcategory — force Random so
+            // each Source load remaps to a varied remote query (Pinterest/Pexels/…).
+            forSelection.photoSourceOrNull() != null ||
+                forSelection.videoSourceOrNull() != null -> {
                 if (stockPhotoSettings != null) {
                     stockPhotoSettings.category = StockPhotoCategory.Random
                 }

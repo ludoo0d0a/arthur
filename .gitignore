@@ -35,6 +35,7 @@ playstore/whatsnew/
 *.jks
 .firebase/
 .wrangler/
+**/http-client.private.env.json
 
 # In-app tools tree: CI checkout only (no local symlink — duplicates Cursor Git roots)
 /geoking-tools

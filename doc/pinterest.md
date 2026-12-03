@@ -28,13 +28,39 @@ Community mods **cannot** review apps, change status, or take App IDs in public 
 3. If urgent, mark the ticket **high priority** (they triage; no SLA via community).
 4. Symptoms covered by the known issue: pending with no email, secret/redirect locked, OAuth blocked, `401` / consumer type not supported, Trial denied with locked fields.
 
-### C. After Trial is approved
+### C. After Trial is approved — generate a real OAuth token
 
-1. Unlock / set redirect URI + generate continuous-refresh OAuth token (`pins:read`, `boards:read`).
-2. Set `PINTEREST_ACCESS_TOKEN` in `local.properties` + GitHub secret; rebuild.
-3. Optional later: request beta **partner search** (`/v5/search/partner/pins`) via Help Center → *Request Access to Beta or Restricted Features*.
+Official guides:
 
-Without partner search, Arthur falls back to the token account’s pin search and board pins.
+- [Connect app](https://developers.pinterest.com/docs/getting-started/connect-app/)
+- [Set up authentication and authorization](https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/)
+- [Make an API call](https://developers.pinterest.com/docs/getting-started/make-an-api-call/) (`GET /v5/pins`)
+
+Do **not** rely only on the dashboard **product-limited** test token (expires ~24h, limited endpoints). Use the **Authorization Code** grant:
+
+1. Unlock / set **Redirect URI** (exact match), e.g. `http://localhost/`.
+2. Browser authorize:  
+   `https://www.pinterest.com/oauth/?client_id=APP_ID&redirect_uri=…&response_type=code&scope=pins:read,boards:read`
+3. Exchange `code` → `pina_` access + `pinr_` refresh:  
+   `POST /v5/oauth/token` with HTTP Basic `APP_ID:APP_SECRET`,  
+   `grant_type=authorization_code` (apps after 2025-09-25 get continuous refresh by default).
+4. Smoke: `GET /v5/pins` with `Authorization: Bearer pina_…` → `{ "items": […] }`.
+5. Set in `local.properties` (+ GitHub secrets) and rebuild:
+
+```properties
+PINTEREST_ACCESS_TOKEN=pina_…                 # production → api.pinterest.com
+PINTEREST_ACCESS_SANDBOX_TOKEN=pina_…         # sandbox → api-sandbox.pinterest.com
+```
+
+Arthur prefers the prod token when both are set; otherwise uses the sandbox token + sandbox host.
+
+HTTP Client helpers:
+- Trial (dashboard token, no secret): [`http/pinterest-trial.http`](../http/pinterest-trial.http) — envs `pinterest-trial` / `pinterest-trial-sandbox`
+- OAuth (App ID + secret): [`http/pinterest-oauth.http`](../http/pinterest-oauth.http) — envs `pinterest-oauth` / `pinterest-oauth-sandbox`
+
+6. Optional later: request beta **partner search** (`/v5/search/partner/pins`) via Help Center → *Request Access to Beta or Restricted Features*.
+
+Without partner search, Arthur falls back to user pin search → **owned pins list** (`GET /pins`) → random board pins.
 
 ## URLs for the form
 
@@ -81,10 +107,15 @@ Body:
 
 ```properties
 PINTEREST_ACCESS_TOKEN=
+PINTEREST_ACCESS_SANDBOX_TOKEN=
 ```
 
-Live e2e:
+App ID / secret stay out of the APK (token exchange only in `http/pinterest-oauth.http` or a local script).
+
+Live e2e (loads a few pictures each; writes under `androidApp/build/e2e-samples/stock/`):
 
 ```bash
+./gradlew :androidApp:testFullDebugUnitTest -Pe2eStockPhotos=true --tests '*StockPhotoSourceE2eTest*'
+# Pinterest only:
 ./gradlew :androidApp:testFullDebugUnitTest -Pe2eStockPhotos=true --tests '*StockPhotoSourceE2eTest.pinterest*'
 ```

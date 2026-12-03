@@ -71,8 +71,14 @@ android {
         buildConfigField("String", "PEXELS_API_KEY", "\"${secret("PEXELS_API_KEY")}\"")
         // Unsplash Access Key = public Client-ID. Secret Key is OAuth-only — do not BuildConfig it into the APK.
         buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"${secret("UNSPLASH_ACCESS_KEY")}\"")
-        // Pinterest OAuth access token (Bearer) with pins:read,boards:read + partner search access.
+        // Pinterest Bearer tokens (pina_). Prod → api.pinterest.com; sandbox → api-sandbox (separate key).
+        // Prefer OAuth continuous-refresh over the 24h dashboard "product limited" token.
         buildConfigField("String", "PINTEREST_ACCESS_TOKEN", "\"${secret("PINTEREST_ACCESS_TOKEN")}\"")
+        buildConfigField(
+            "String",
+            "PINTEREST_ACCESS_SANDBOX_TOKEN",
+            "\"${secret("PINTEREST_ACCESS_SANDBOX_TOKEN")}\"",
+        )
         buildConfigField("String", "PIXABAY_API_KEY", "\"${secret("PIXABAY_API_KEY")}\"")
         buildConfigField("String", "COVERR_API_KEY", "\"${secret("COVERR_API_KEY")}\"")
         buildConfigField("String", "EUROPEANA_API_KEY", "\"${secret("EUROPEANA_API_KEY")}\"")

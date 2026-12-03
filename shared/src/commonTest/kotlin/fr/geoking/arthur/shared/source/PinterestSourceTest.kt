@@ -92,8 +92,42 @@ class PinterestSourceTest {
     }
 
     @Test
-    fun fallsBackToBoardPinsWhenSearchesFail() = runBlocking {
+    fun fallsBackToOwnedPinsListWhenSearchesFail() = runBlocking {
         val fixtures = mapOf(
+            PinterestSource.pinsListUrl() to """
+                {
+                  "items": [
+                    {
+                      "id": "55",
+                      "title": "Owned Pin",
+                      "media": {
+                        "images": {
+                          "600x": {"url": "https://i.pinimg.com/600x/o.jpg"}
+                        }
+                      }
+                    }
+                  ]
+                }
+            """.trimIndent(),
+        )
+        val source = PinterestSource(
+            accessToken = "test-token",
+            httpGet = { url ->
+                when {
+                    "partner" in url || "/search/pins" in url -> error("search denied")
+                    else -> fixtures.getValue(url)
+                }
+            },
+            random = ZeroRandom,
+        )
+        val art = source.load()
+        assertEquals(listOf("pinterest-55"), art.map { it.id })
+    }
+
+    @Test
+    fun fallsBackToBoardPinsWhenSearchesAndOwnedListFail() = runBlocking {
+        val fixtures = mapOf(
+            PinterestSource.pinsListUrl() to """{"items":[]}""",
             PinterestSource.boardsUrl() to """
                 {"items":[{"id":"board-1","name":"Nature"}]}
             """.trimIndent(),
@@ -117,7 +151,7 @@ class PinterestSourceTest {
             accessToken = "test-token",
             httpGet = { url ->
                 when {
-                    "partner" in url || "search/pins" in url -> error("search denied")
+                    "partner" in url || "/search/pins" in url -> error("search denied")
                     else -> fixtures.getValue(url)
                 }
             },
@@ -153,6 +187,22 @@ class PinterestSourceTest {
     }
 
     @Test
+    fun resolveCredentialsPrefersProdThenSandbox() {
+        assertEquals(
+            "prod-token" to PinterestSource.DEFAULT_API_BASE,
+            PinterestSource.resolveCredentials("prod-token", "sandbox-token"),
+        )
+        assertEquals(
+            "sandbox-token" to PinterestSource.SANDBOX_API_BASE,
+            PinterestSource.resolveCredentials("", "sandbox-token"),
+        )
+        assertEquals(
+            "" to PinterestSource.DEFAULT_API_BASE,
+            PinterestSource.resolveCredentials("", ""),
+        )
+    }
+
+    @Test
     fun searchUrlIncludesTermAndCountry() {
         assertEquals(
             "https://api.pinterest.com/v5/search/partner/pins" +
@@ -179,6 +229,7 @@ class PinterestSourceTest {
             PinterestSource.userSearchUrl(
                 RemoteCategoryMapping.stockQuery(StockPhotoCategory.Nature, RemoteProvider.Pinterest),
             ) to """{"items":[]}""",
+            PinterestSource.pinsListUrl() to """{"items":[]}""",
             PinterestSource.boardsUrl() to """{"items":[]}""",
         )
         val source = PinterestSource(

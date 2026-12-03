@@ -423,12 +423,16 @@ val appModule = module {
     }
     single {
         val client = get<HttpClient>()
-        val accessToken = BuildConfig.PINTEREST_ACCESS_TOKEN
+        val (accessToken, apiBase) = PinterestSource.resolveCredentials(
+            prodToken = BuildConfig.PINTEREST_ACCESS_TOKEN,
+            sandboxToken = BuildConfig.PINTEREST_ACCESS_SANDBOX_TOKEN,
+        )
         val settings = get<StockPhotoSettings>()
         val cache = get<ArtworkImageCache>()
         val errorLogger = get<ErrorLogger>()
         PinterestSource(
             accessToken = accessToken,
+            apiBase = apiBase,
             category = { settings.category },
             offlineFallback = {
                 cache.loadCachedStock(settings.category, PinterestSource.ID)

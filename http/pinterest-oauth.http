@@ -1,0 +1,76 @@
+### Pinterest OAuth — Authorization Code (needs App ID + secret unlocked)
+#
+# Docs:
+#   https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/
+#   https://developers.pinterest.com/docs/getting-started/make-an-api-call/
+#
+# Env: pinterest-oauth | pinterest-oauth-sandbox
+# Private: clientId, clientSecret, authCode, accessToken, refreshToken
+#
+# If App secret shows "Unavailable while trial…" → use pinterest-trial.http instead
+# and open a Support ticket to unlock secret + redirect URI.
+
+### 1. Authorize in browser (copy URL → open → approve)
+# Redirect: {{redirectUri}}?code=… → paste code into private authCode, then run §2
+# @no-redirect
+GET {{oauthAuthorizeUrl}}?client_id={{clientId}}&redirect_uri={{redirectUri}}&response_type=code&scope={{scopes}}&state=arthur
+
+### 2. Exchange code → pina_ access + pinr_ refresh
+# @name oauthToken
+POST {{baseUrl}}/oauth/token
+Authorization: Basic {{clientId}} {{clientSecret}}
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+
+grant_type=authorization_code&code={{authCode}}&redirect_uri={{redirectUri}}
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.test("pina_ access_token", function () {
+        var t = response.body.access_token || "";
+        client.assert(t.indexOf("pina_") === 0, "expected pina_, got " + t.slice(0, 12));
+        client.global.set("accessToken", t);
+    });
+    client.test("pinr_ refresh_token", function () {
+        var r = response.body.refresh_token || "";
+        client.assert(r.indexOf("pinr_") === 0, "expected pinr_");
+        client.global.set("refreshToken", r);
+    });
+%}
+
+### 3. Refresh access token
+POST {{baseUrl}}/oauth/token
+Authorization: Basic {{clientId}} {{clientSecret}}
+Content-Type: application/x-www-form-urlencoded
+Accept: application/json
+
+grant_type=refresh_token&refresh_token={{refreshToken}}
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.test("new pina_", function () {
+        var t = response.body.access_token || "";
+        client.assert(t.indexOf("pina_") === 0, "expected pina_");
+        client.global.set("accessToken", t);
+        if (response.body.refresh_token) client.global.set("refreshToken", response.body.refresh_token);
+    });
+%}
+
+### 4. Smoke — list pins with OAuth access token
+GET {{baseUrl}}/pins?page_size={{pageSize}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Accept: application/json
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+    client.test("items array", function () {
+        client.assert(Array.isArray(response.body.items), "missing items[]");
+    });
+%}

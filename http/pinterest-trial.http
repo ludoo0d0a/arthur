@@ -1,0 +1,66 @@
+### Pinterest Trial — product-limited dashboard token (no app secret)
+#
+# Use when Trial is "active" but App secret / redirect are locked.
+# Generate token: My apps → Manage → Configure → Generate Access Token
+#   (Production or Sandbox). Expires ~24h. No OAuth code exchange.
+#
+# Docs: https://developers.pinterest.com/docs/getting-started/connect-app/
+#       https://developers.pinterest.com/docs/getting-started/make-an-api-call/
+#
+# Env: pinterest-trial → PINTEREST_ACCESS_TOKEN + api.pinterest.com
+#      pinterest-trial-sandbox → PINTEREST_ACCESS_SANDBOX_TOKEN + api-sandbox
+# Private: accessToken only (http-client.private.env.json)
+#
+# Expect 200 when Trial consumer type is unlocked.
+# Code 3 = consumer type / rights still blocked → Support ticket.
+# Code 2 on wrong host (sandbox token on prod or vice versa).
+
+### List Pins (official smoke)
+# @name trialPinsList
+GET {{baseUrl}}/pins?page_size={{pageSize}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Accept: application/json
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status + " " + JSON.stringify(response.body).slice(0, 160));
+    });
+    client.test("items array", function () {
+        client.assert(Array.isArray(response.body.items), "missing items[]");
+    });
+%}
+
+### Get Pin by id (must belong to token account)
+GET {{baseUrl}}/pins/{{samplePinId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Accept: application/json
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### User account
+GET {{baseUrl}}/user_account
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}
+
+### Boards
+GET {{baseUrl}}/boards?page_size={{pageSize}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+> {%
+    client.test("200 OK", function () {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+    });
+%}

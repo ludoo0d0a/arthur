@@ -1,6 +1,7 @@
 package fr.geoking.arthur.source
 
 import fr.geoking.arthur.BuildConfig
+import fr.geoking.arthur.shared.domain.Artwork
 import fr.geoking.arthur.shared.source.DeviantArtSource
 import fr.geoking.arthur.shared.source.PexelsSource
 import fr.geoking.arthur.shared.source.PinterestSource
@@ -24,7 +25,7 @@ import org.junit.Test
 
 /**
  * Live e2e against Pexels / Unsplash / Pinterest / DeviantArt: load catalog, download
- * one sample image each, write under `androidApp/build/e2e-samples/stock/` for manual
+ * a few sample images each, write under `androidApp/build/e2e-samples/stock/` for manual
  * inspection.
  *
  * Skips when API keys are blank. Opt-in so default CI does not hit rate limits:
@@ -51,13 +52,13 @@ class StockPhotoSourceE2eTest {
     }
 
     @Test
-    fun pexels_loadsCatalogAndDownloadsSampleImage() = runBlocking {
+    fun pexels_loadsCatalogAndDownloadsFewPictures() = runBlocking {
         val apiKey = BuildConfig.PEXELS_API_KEY
         assumeTrue("PEXELS_API_KEY missing in local.properties / CI secrets", apiKey.isNotBlank())
 
         val source = PexelsSource(
             apiKey = apiKey,
-            limit = 2,
+            limit = SAMPLE_COUNT,
             httpGet = { url ->
                 client.get(url) {
                     header(HttpHeaders.Authorization, apiKey)
@@ -66,17 +67,11 @@ class StockPhotoSourceE2eTest {
         )
         val art = source.load()
         assertTrue("Pexels catalog empty", art.isNotEmpty())
-        val sample = art.first()
-        assertTrue("Pexels remoteUrl missing for ${sample.id}", !sample.remoteUrl.isNullOrBlank())
-
-        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
-        assertImageBytes(bytes, label = "Pexels ${sample.id}")
-        val out = writeSample("${sample.id}.jpg", bytes)
-        println("Pexels sample → ${out.absolutePath} (${bytes.size} bytes)")
+        downloadFewPictures(art, labelPrefix = "Pexels")
     }
 
     @Test
-    fun unsplash_loadsCatalogAndDownloadsSampleImage() = runBlocking {
+    fun unsplash_loadsCatalogAndDownloadsFewPictures() = runBlocking {
         val accessKey = BuildConfig.UNSPLASH_ACCESS_KEY
         assumeTrue(
             "UNSPLASH_ACCESS_KEY missing in local.properties / CI secrets",
@@ -85,7 +80,7 @@ class StockPhotoSourceE2eTest {
 
         val source = UnsplashSource(
             accessKey = accessKey,
-            limit = 2,
+            limit = SAMPLE_COUNT,
             httpGet = { url ->
                 client.get(url) {
                     header(HttpHeaders.Authorization, "Client-ID $accessKey")
@@ -95,25 +90,19 @@ class StockPhotoSourceE2eTest {
         )
         val art = source.load()
         assertTrue("Unsplash catalog empty", art.isNotEmpty())
-        val sample = art.first()
-        assertTrue("Unsplash remoteUrl missing for ${sample.id}", !sample.remoteUrl.isNullOrBlank())
-
-        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
-        assertImageBytes(bytes, label = "Unsplash ${sample.id}")
-        val out = writeSample("${sample.id}.jpg", bytes)
-        println("Unsplash sample → ${out.absolutePath} (${bytes.size} bytes)")
+        downloadFewPictures(art, labelPrefix = "Unsplash")
     }
 
     @Test
-    fun pinterest_loadsCatalogAndDownloadsSampleImage() = runBlocking {
-        val accessToken = BuildConfig.PINTEREST_ACCESS_TOKEN
+    fun pinterest_loadsCatalogAndDownloadsFewPictures() = runBlocking {
+        val (accessToken, apiBase) = pinterestCredentials()
         assumeTrue(
-            "PINTEREST_ACCESS_TOKEN missing in local.properties / CI secrets",
+            "PINTEREST_ACCESS_TOKEN or PINTEREST_ACCESS_SANDBOX_TOKEN missing",
             accessToken.isNotBlank(),
         )
-        assertPinterestTokenWorks(accessToken)
+        assertPinterestTokenWorks(accessToken, apiBase)
 
-        val source = pinterestSource(accessToken, limit = 2)
+        val source = pinterestSource(accessToken, apiBase, limit = SAMPLE_COUNT)
         val art = source.load()
         assertTrue(
             "Pinterest catalog empty after auth OK — partner search may be denied and the " +
@@ -121,23 +110,17 @@ class StockPhotoSourceE2eTest {
                 "request partner search access.",
             art.isNotEmpty(),
         )
-        val sample = art.first()
-        assertTrue("Pinterest remoteUrl missing for ${sample.id}", !sample.remoteUrl.isNullOrBlank())
-
-        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
-        assertImageBytes(bytes, label = "Pinterest ${sample.id}")
-        val out = writeSample("${sample.id}.jpg", bytes)
-        println("Pinterest sample → ${out.absolutePath} (${bytes.size} bytes)")
+        downloadFewPictures(art, labelPrefix = "Pinterest")
     }
 
     @Test
     fun pinterest_consecutiveLoadsReturnRandomVariedPins() = runBlocking {
-        val accessToken = BuildConfig.PINTEREST_ACCESS_TOKEN
+        val (accessToken, apiBase) = pinterestCredentials()
         assumeTrue(
-            "PINTEREST_ACCESS_TOKEN missing in local.properties / CI secrets",
+            "PINTEREST_ACCESS_TOKEN or PINTEREST_ACCESS_SANDBOX_TOKEN missing",
             accessToken.isNotBlank(),
         )
-        assertPinterestTokenWorks(accessToken)
+        assertPinterestTokenWorks(accessToken, apiBase)
 
         var categoryIndex = 0
         val categories = listOf(
@@ -148,6 +131,7 @@ class StockPhotoSourceE2eTest {
         )
         val source = PinterestSource(
             accessToken = accessToken,
+            apiBase = apiBase,
             category = { categories[categoryIndex % categories.size] },
             limit = 5,
             httpGet = { url ->
@@ -159,7 +143,7 @@ class StockPhotoSourceE2eTest {
 
         val first = source.load()
         assertTrue(
-            "Pinterest first load empty — check PINTEREST_ACCESS_TOKEN (401 = regenerate)",
+            "Pinterest first load empty — check PINTEREST_ACCESS_TOKEN / SANDBOX (401 = regenerate)",
             first.isNotEmpty(),
         )
         categoryIndex++
@@ -176,10 +160,7 @@ class StockPhotoSourceE2eTest {
             secondIds,
         )
 
-        val sample = second.random()
-        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
-        assertImageBytes(bytes, label = "Pinterest random ${sample.id}")
-        writeSample("pinterest-random-${sample.id}.jpg", bytes)
+        downloadFewPictures(second, labelPrefix = "Pinterest-varied", count = 2)
         println(
             "Pinterest variety OK: first=${firstIds.size} second=${secondIds.size} " +
                 "overlap=${firstIds.intersect(secondIds).size}",
@@ -187,7 +168,7 @@ class StockPhotoSourceE2eTest {
     }
 
     @Test
-    fun deviantart_loadsCatalogAndDownloadsSampleImage() = runBlocking {
+    fun deviantart_loadsCatalogAndDownloadsFewPictures() = runBlocking {
         val clientId = BuildConfig.DEVIANTART_CLIENT_ID
         val clientSecret = BuildConfig.DEVIANTART_CLIENT_SECRET
         assumeTrue(
@@ -198,22 +179,27 @@ class StockPhotoSourceE2eTest {
         val source = DeviantArtSource(
             clientId = { clientId },
             clientSecret = { clientSecret },
-            limit = 2,
+            limit = SAMPLE_COUNT,
             httpGet = { url -> client.get(url).bodyAsText() },
         )
         val art = source.load()
         assertTrue("DeviantArt catalog empty", art.isNotEmpty())
-        val sample = art.first()
-        assertTrue("DeviantArt remoteUrl missing for ${sample.id}", !sample.remoteUrl.isNullOrBlank())
-
-        val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
-        assertImageBytes(bytes, label = "DeviantArt ${sample.id}")
-        val out = writeSample("${sample.id}.jpg", bytes)
-        println("DeviantArt sample → ${out.absolutePath} (${bytes.size} bytes)")
+        downloadFewPictures(art, labelPrefix = "DeviantArt")
     }
 
-    private fun pinterestSource(accessToken: String, limit: Int) = PinterestSource(
+    private fun pinterestCredentials(): Pair<String, String> =
+        PinterestSource.resolveCredentials(
+            prodToken = BuildConfig.PINTEREST_ACCESS_TOKEN,
+            sandboxToken = BuildConfig.PINTEREST_ACCESS_SANDBOX_TOKEN,
+        )
+
+    private fun pinterestSource(
+        accessToken: String,
+        apiBase: String,
+        limit: Int,
+    ) = PinterestSource(
         accessToken = accessToken,
+        apiBase = apiBase,
         limit = limit,
         httpGet = { url ->
             client.get(url) {
@@ -222,22 +208,49 @@ class StockPhotoSourceE2eTest {
         },
     )
 
-    private suspend fun assertPinterestTokenWorks(accessToken: String) {
-        val response = client.get("https://api.pinterest.com/v5/user_account") {
+    private suspend fun assertPinterestTokenWorks(accessToken: String, apiBase: String) {
+        // Official first call: https://developers.pinterest.com/docs/getting-started/make-an-api-call/
+        val pinsUrl = PinterestSource.pinsListUrl(pageSize = 5, apiBase = apiBase)
+        val response = client.get(pinsUrl) {
             header(HttpHeaders.Authorization, "Bearer $accessToken")
+            header(HttpHeaders.ContentType, "application/json")
         }
         val body = runCatching { response.bodyAsText() }.getOrDefault("")
         assertTrue(
-            "Pinterest auth failed HTTP ${response.status.value}: ${body.take(200)}. " +
-                "Regenerate PINTEREST_ACCESS_TOKEN at https://developers.pinterest.com/ " +
-                "(scopes pins:read,boards:read; use continuous refresh). " +
-                "Update local.properties + GitHub secret, then rebuild.",
+            "Pinterest auth failed HTTP ${response.status.value} on $pinsUrl: ${body.take(220)}. " +
+                "Use pina_ via PINTEREST_ACCESS_TOKEN (prod) or PINTEREST_ACCESS_SANDBOX_TOKEN " +
+                "(sandbox host). OAuth: http/pinterest-oauth.http; trial: http/pinterest-trial.http. " +
+                "Update local.properties + rebuild.",
             response.status.value in 200..299,
         )
     }
 
+    /** Download up to [count] catalog stills and assert each is a real image file. */
+    private suspend fun downloadFewPictures(
+        art: List<Artwork>,
+        labelPrefix: String,
+        count: Int = SAMPLE_COUNT,
+    ) {
+        val withUrl = art.filter { !it.remoteUrl.isNullOrBlank() }
+        assertTrue("$labelPrefix: no artworks with remoteUrl", withUrl.isNotEmpty())
+        val samples = withUrl.take(count.coerceAtLeast(1))
+        assertTrue(
+            "$labelPrefix: expected at least ${samples.size.coerceAtMost(count)} downloadable " +
+                "pictures, catalog had ${withUrl.size}",
+            samples.isNotEmpty(),
+        )
+        for (sample in samples) {
+            val bytes = client.get(sample.remoteUrl!!).bodyAsBytes()
+            assertImageBytes(bytes, label = "$labelPrefix ${sample.id}")
+            val out = writeSample("${sample.id}.jpg", bytes)
+            println("$labelPrefix sample → ${out.absolutePath} (${bytes.size} bytes) ${sample.title}")
+        }
+        println("$labelPrefix downloaded ${samples.size} picture(s)")
+    }
+
     private fun writeSample(name: String, bytes: ByteArray): File {
-        val file = File(samplesDir, name)
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val file = File(samplesDir, safe)
         file.writeBytes(bytes)
         return file
     }
@@ -257,6 +270,7 @@ class StockPhotoSourceE2eTest {
 
     companion object {
         private const val MIN_IMAGE_BYTES = 8_000
+        private const val SAMPLE_COUNT = 3
 
         private fun e2eEnabled(): Boolean {
             val prop = System.getProperty("e2e.stockPhotos").orEmpty()

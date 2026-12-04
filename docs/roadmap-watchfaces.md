@@ -97,6 +97,21 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 - Grow catalog from `GenartRegistry.watchSafeEngines()` only
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
+- Styles a prevoir:
+  - minimalist
+  - digital
+  - analog
+  - modern
+  - zodiac / astro
+  - luxury
+  - retro
+  - sport / fitness
+  - black
+  - hybrid
+  - colored
+  - neon
+  - futurist
+  - military
 - Avoid shipping `watchSafe = false` engines on wrist
 
 ## Watch Face Format (Play)

@@ -2,4 +2,19 @@
 <resources>
     <string name="app_name">Fireflies Face</string>
     <string name="watch_face_name">Fireflies</string>
+    <string name="cfg_palette">Palette</string>
+    <string name="cfg_palette_0">Amber Ember</string>
+    <string name="cfg_palette_1">Golden Dusk</string>
+    <string name="cfg_palette_2">Copper Glow</string>
+    <string name="cfg_time_position">Time position</string>
+    <string name="cfg_pos_upper">Upper</string>
+    <string name="cfg_pos_center">Center</string>
+    <string name="cfg_pos_lower">Lower</string>
+    <string name="cfg_display_style">Display</string>
+    <string name="cfg_display_classic">Classic</string>
+    <string name="cfg_display_analog">Analog</string>
+    <string name="cfg_type_scale">Type size</string>
+    <string name="cfg_type_compact">Compact</string>
+    <string name="cfg_type_classic">Classic</string>
+    <string name="cfg_type_bold">Bold</string>
 </resources>

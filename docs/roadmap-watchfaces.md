@@ -28,6 +28,7 @@ Status: `idea` until shipped (then move to **Shipped** or strike through with a 
 | Interactive genart | Pre-baked WebP from `GenartStillRenderer` (`bakeWffAssets`) |
 | Ambient still | Muted PNG + ambient `DigitalClock` |
 | Themed clock colors | Palette hex baked into `watchface.xml` |
+| WFF user styles | Shared 4-setting engine: palette ×3, position, classic/analog, type scale |
 | Screenshots CI helper | `generateWatchFaceScreenshots` → `screenshots/watchfaces/<slug>/` |
 | Play matrix upload | `.github/workflows/release-watchfaces.yml` |
 
@@ -54,12 +55,15 @@ Add WFF complication slots that respect genart:
 
 ### Settings (WFF user styles)
 
-Expose a small, discrete option set in WFF XML:
+Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.xml`
+(four discrete editor settings; per-face defaults in catalog):
 
-- Show / hide **seconds**; 12h vs 24h (device sync where possible)
-- Time **position** (center / lower) and size steps
+- [x] **Palette** — 3 baked genart variants + matching clock/hand colors
+- [x] **Time position** — upper / center / lower
+- [x] **Display** — classic digital / analog hands
+- [x] **Type size** — compact / classic / bold
+- Show / hide **seconds**; explicit 12h vs 24h (device sync already)
 - Animation on/off (hide `PartAnimatedImage`)
-- Palette / **generation** variant via alternate baked assets / flavors
 - Complication visibility toggles
 
 ### Time & typography polish
@@ -67,7 +71,7 @@ Expose a small, discrete option set in WFF XML:
 - Date line under time (optional)
 - Seconds tick without raising interactive fps budget
 - Outline / shadow tokens tuned per face (still palette-driven)
-- Optional thin **analog** hands overlay (digital remains default)
+- [x] Thin **analog** hands overlay (classic digital remains default)
 
 ### Interactions
 

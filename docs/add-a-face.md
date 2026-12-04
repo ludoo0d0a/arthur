@@ -35,18 +35,23 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
        slug = "<slug>",
        config = GenartWatchFaceConfig(
            engineId = GenartEngineId.<YourEngine>,
-           generation = /* distinct seed */,
+           // Exactly 3 generation seeds → baked palette variants
+           paletteGenerations = listOf(/* default */, /* alt */, /* alt */),
        ),
+       paletteLabels = listOf("Label A", "Label B", "Label C"),
    ),
    ```
+   Shared editor axes (position / display / type scale) live in
+   [`WatchFaceCustomization`](../watchfaces/watchface-core/src/main/kotlin/fr/geoking/arthur/genart/watchface/WatchFaceCustomization.kt);
+   override defaults on `GenartWatchFaceConfig` only when needed.
 
 6. **Bake WFF assets** (needs `ffmpeg` or `cwebp`+`webpmux`):
    ```bash
    ./gradlew bakeWffAssets -PwffBakeSlug=<slug>
-   # → face-<slug>/src/main/res/drawable-nodpi/genart_interactive.webp
-   # → genart_ambient.png, genart_thumb.png, raw/watchface.xml
+   # → genart_interactive_{0,1,2}.webp + ambient/thumb per palette
+   # → hand_*.png, raw/watchface.xml (UserConfigurations), cfg_* strings
    ```
-   Defaults: 360 px, 8 fps, 12 s loop (~96 frames). Override with
+   Defaults: 360 px, 8 fps, 12 s loop (~96 frames × 3 palettes). Override with
    `-PwffBakeFrameCount=48` for faster iteration.
 
 7. **Build / install**

@@ -13,7 +13,9 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Bakes WFF source frames (PNG sequence + ambient + thumb + clock colors).
+ * Bakes WFF source frames for each palette variant (PNG sequence + ambient + thumb + colors).
+ *
+ * Layout: `wff-bake/<slug>/p<i>/frames/` + `meta.properties` at the slug root.
  *
  * Enabled only when `wff.bake.outputDir` is set (`./gradlew bakeWffFramePngs`).
  * Optional `-Dwff.bake.slug=aurora` to bake a single face.
@@ -44,62 +46,83 @@ class WffAssetBakeTest {
 
         for (entry in entries) {
             val faceDir = File(outRoot, entry.slug)
-            val framesDir = File(faceDir, "frames")
-            framesDir.mkdirs()
+            faceDir.mkdirs()
 
-            for (i in 0 until frameCount) {
-                val progress = i.toFloat() / frameCount
-                val bmp = GenartWatchFacePreviewBaker.bakeWffInteractiveFrame(
-                    config = entry.config,
-                    progress01 = progress,
-                    sizePx = size,
-                )
-                writePng(File(framesDir, "%03d.png".format(i)), bmp)
+            val meta = StringBuilder().apply {
+                appendLine("slug=${entry.slug}")
+                appendLine("frameCount=$frameCount")
+                appendLine("fps=${WffBakeConfig.FPS}")
+                appendLine("frameDurationMs=${WffBakeConfig.FRAME_DURATION_MS}")
+                appendLine("sizePx=$size")
+                appendLine("paletteCount=${WatchFaceCustomization.PALETTE_COUNT}")
+                appendLine("defaultPalette=0")
+                appendLine("defaultPosition=${entry.config.defaultTimePosition.optionId}")
+                appendLine("defaultDisplay=${entry.config.defaultDisplayStyle.optionId}")
+                appendLine("defaultType=${entry.config.defaultTypeScale.optionId}")
+                entry.paletteLabels.forEachIndexed { i, label ->
+                    appendLine("paletteLabel$i=$label")
+                }
             }
 
-            writePng(
-                File(faceDir, WffBakeConfig.AMBIENT_PNG),
-                GenartWatchFacePreviewBaker.bakeWffAmbient(entry.config, size),
-            )
-            writePng(
-                File(faceDir, WffBakeConfig.THUMB_PNG),
-                GenartWatchFacePreviewBaker.bakeWffInteractiveFrame(
-                    config = entry.config,
-                    progress01 = 0f,
-                    sizePx = size,
-                ),
-            )
+            for (p in 0 until WatchFaceCustomization.PALETTE_COUNT) {
+                val generation = entry.config.generationAt(p)
+                val config = entry.config.withGeneration(generation)
+                val paletteDir = File(faceDir, "p$p")
+                val framesDir = File(paletteDir, "frames")
+                framesDir.mkdirs()
 
-            val palette = AnimationPalettes.fromGeneration(entry.config.generation)
-            // Plain key=value (avoid java.util.Properties escaping '#' in hex colors).
-            File(faceDir, "meta.properties").writeText(
-                buildString {
-                    appendLine("slug=${entry.slug}")
-                    appendLine("frameCount=$frameCount")
-                    appendLine("fps=${WffBakeConfig.FPS}")
-                    appendLine("frameDurationMs=${WffBakeConfig.FRAME_DURATION_MS}")
-                    appendLine("sizePx=$size")
-                    appendLine(
-                        "clockInteractive=${WatchFaceTimeStyle.interactiveClockColorHex(palette)}",
+                for (i in 0 until frameCount) {
+                    val progress = i.toFloat() / frameCount
+                    val bmp = GenartWatchFacePreviewBaker.bakeWffInteractiveFrame(
+                        config = config,
+                        progress01 = progress,
+                        sizePx = size,
                     )
-                    appendLine(
-                        "clockAmbient=${WatchFaceTimeStyle.ambientClockColorHex(palette)}",
-                    )
-                },
-            )
+                    writePng(File(framesDir, "%03d.png".format(i)), bmp)
+                }
 
-            println("WFF frames baked → ${faceDir.absolutePath} ($frameCount @ ${size}px)")
+                writePng(
+                    File(paletteDir, WffBakeConfig.AMBIENT_PNG),
+                    GenartWatchFacePreviewBaker.bakeWffAmbient(config, size),
+                )
+                writePng(
+                    File(paletteDir, WffBakeConfig.THUMB_PNG),
+                    GenartWatchFacePreviewBaker.bakeWffInteractiveFrame(
+                        config = config,
+                        progress01 = 0f,
+                        sizePx = size,
+                    ),
+                )
+
+                val palette = AnimationPalettes.fromGeneration(generation)
+                val clockI = WatchFaceTimeStyle.interactiveClockColorHex(palette)
+                val clockA = WatchFaceTimeStyle.ambientClockColorHex(palette)
+                meta.appendLine("clockInteractive$p=$clockI")
+                meta.appendLine("clockAmbient$p=$clockA")
+                meta.appendLine("handColor$p=$clockI")
+                meta.appendLine("generation$p=$generation")
+            }
+
+            File(faceDir, "meta.properties").writeText(meta.toString())
+            println(
+                "WFF frames baked → ${faceDir.absolutePath} " +
+                    "(${WatchFaceCustomization.PALETTE_COUNT} palettes × $frameCount @ ${size}px)",
+            )
         }
     }
 
     private fun writePng(file: File, bitmap: Bitmap) {
-        file.outputStream().use { out ->
-            assertTrue(
-                "compress failed for $file",
-                bitmap.compress(Bitmap.CompressFormat.PNG, 92, out),
-            )
+        file.parentFile?.mkdirs()
+        try {
+            file.outputStream().use { out ->
+                assertTrue(
+                    "compress failed for $file",
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 92, out),
+                )
+            }
+        } finally {
+            bitmap.recycle()
         }
-        bitmap.recycle()
         assertTrue("missing $file", file.isFile && file.length() > 0L)
     }
 }

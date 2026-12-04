@@ -2,4 +2,19 @@
 <resources>
     <string name="app_name">Nebula Face</string>
     <string name="watch_face_name">Nebula</string>
+    <string name="cfg_palette">Palette</string>
+    <string name="cfg_palette_0">Indigo Night</string>
+    <string name="cfg_palette_1">Soft Violet</string>
+    <string name="cfg_palette_2">Deep Blue</string>
+    <string name="cfg_time_position">Time position</string>
+    <string name="cfg_pos_upper">Upper</string>
+    <string name="cfg_pos_center">Center</string>
+    <string name="cfg_pos_lower">Lower</string>
+    <string name="cfg_display_style">Display</string>
+    <string name="cfg_display_classic">Classic</string>
+    <string name="cfg_display_analog">Analog</string>
+    <string name="cfg_type_scale">Type size</string>
+    <string name="cfg_type_compact">Compact</string>
+    <string name="cfg_type_classic">Classic</string>
+    <string name="cfg_type_bold">Bold</string>
 </resources>

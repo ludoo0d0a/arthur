@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # Encode WFF bake PNG frames → animated WebP + copy assets into face modules.
+# Expects bake layout from WffAssetBakeTest:
+#   <bakeRoot>/<slug>/meta.properties
+#   <bakeRoot>/<slug>/p0|p1|p2/{frames/*.png,genart_ambient.png,genart_thumb.png}
+#
 # Usage:
 #   scripts/watchfaces/encode_wff_webp.sh <bakeRoot> [slug]
 # Env:
@@ -11,46 +15,35 @@ BAKE_ROOT="${1:?bake root required (e.g. watchfaces/watchface-core/build/wff-bak
 SLUG_FILTER="${2:-}"
 FACE_ROOT="${WFF_FACE_ROOT:-$ROOT/watchfaces}"
 TEMPLATE="$ROOT/watchfaces/wff/watchface.template.xml"
+HANDS_DIR="$ROOT/watchfaces/wff/hands"
+PALETTE_COUNT=3
 
 if [[ ! -f "$TEMPLATE" ]]; then
   echo "Missing template: $TEMPLATE" >&2
   exit 1
 fi
 
-encode_one() {
-  local face_dir="$1"
-  local slug
-  slug="$(basename "$face_dir")"
-  local meta="$face_dir/meta.properties"
-  local frames="$face_dir/frames"
-  [[ -f "$meta" && -d "$frames" ]] || {
-    echo "skip $slug (missing meta/frames)"
-    return 0
-  }
+meta_get() {
+  local meta="$1" key="$2" default="${3:-}"
+  local val
+  val="$(grep -E "^${key}=" "$meta" | head -1 | cut -d= -f2- | tr -d '\r' | sed 's/\\#/#/g' || true)"
+  if [[ -z "$val" ]]; then
+    echo "$default"
+  else
+    echo "$val"
+  fi
+}
 
-  # shellcheck disable=SC1090
-  local fps=8 frame_ms=125
-  fps="$(grep -E '^fps=' "$meta" | cut -d= -f2- | tr -d '\r' || echo 8)"
-  frame_ms="$(grep -E '^frameDurationMs=' "$meta" | cut -d= -f2- | tr -d '\r' || echo 125)"
-  local clock_i clock_a
-  # Strip optional Properties-style escapes (\# → #).
-  clock_i="$(grep -E '^clockInteractive=' "$meta" | cut -d= -f2- | tr -d '\r' | sed 's/\\#/#/g')"
-  clock_a="$(grep -E '^clockAmbient=' "$meta" | cut -d= -f2- | tr -d '\r' | sed 's/\\#/#/g')"
-
-  local out_dir="$FACE_ROOT/face-$slug/src/main/res"
-  local drawable="$out_dir/drawable-nodpi"
-  local raw="$out_dir/raw"
-  mkdir -p "$drawable" "$raw"
-
-  local webp_out="$drawable/genart_interactive.webp"
+encode_webp_dir() {
+  local frames="$1"
+  local webp_out="$2"
+  local fps="$3"
+  local frame_ms="$4"
   local work
   work="$(mktemp -d "${TMPDIR:-/tmp}/wff-webp.XXXXXX")"
 
-  echo "Encoding $slug → $webp_out (fps=$fps, ${frame_ms}ms/frame)"
-
   if command -v cwebp >/dev/null 2>&1 && command -v webpmux >/dev/null 2>&1; then
-    local args=()
-    local f i=0
+    local args=() f i=0
     for f in "$frames"/*.png; do
       local wf="$work/$(printf '%03d' "$i").webp"
       cwebp -quiet -q 72 "$f" -o "$wf"
@@ -73,19 +66,146 @@ encode_one() {
     exit 1
   fi
   rm -rf "$work"
+}
 
-  cp -f "$face_dir/genart_ambient.png" "$drawable/genart_ambient.png"
-  cp -f "$face_dir/genart_thumb.png" "$drawable/genart_thumb.png"
-  cp -f "$face_dir/genart_thumb.png" "$drawable/watch_preview.png"
+encode_one() {
+  local face_dir="$1"
+  local slug
+  slug="$(basename "$face_dir")"
+  local meta="$face_dir/meta.properties"
+  [[ -f "$meta" ]] || {
+    echo "skip $slug (missing meta.properties)"
+    return 0
+  }
+
+  local fps frame_ms
+  fps="$(meta_get "$meta" fps 8)"
+  frame_ms="$(meta_get "$meta" frameDurationMs 125)"
+
+  local out_dir="$FACE_ROOT/face-$slug/src/main/res"
+  local drawable="$out_dir/drawable-nodpi"
+  local raw="$out_dir/raw"
+  local values="$out_dir/values"
+  mkdir -p "$drawable" "$raw" "$values"
+
+  local p
+  for p in $(seq 0 $((PALETTE_COUNT - 1))); do
+    local pdir="$face_dir/p$p"
+    local frames="$pdir/frames"
+    [[ -d "$frames" && -f "$pdir/genart_ambient.png" && -f "$pdir/genart_thumb.png" ]] || {
+      echo "skip $slug p$p (missing frames/ambient/thumb)" >&2
+      return 1
+    }
+    local webp_out="$drawable/genart_interactive_${p}.webp"
+    echo "Encoding $slug p$p → $webp_out (fps=$fps, ${frame_ms}ms/frame)"
+    encode_webp_dir "$frames" "$webp_out" "$fps" "$frame_ms"
+    cp -f "$pdir/genart_ambient.png" "$drawable/genart_ambient_${p}.png"
+    cp -f "$pdir/genart_thumb.png" "$drawable/genart_thumb_${p}.png"
+  done
+
+  # Legacy / picker preview names = palette 0
+  cp -f "$drawable/genart_interactive_0.webp" "$drawable/genart_interactive.webp"
+  cp -f "$drawable/genart_ambient_0.png" "$drawable/genart_ambient.png"
+  cp -f "$drawable/genart_thumb_0.png" "$drawable/genart_thumb.png"
+  cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
+
+  # Shared analog hands
+  if [[ -d "$HANDS_DIR" ]]; then
+    cp -f "$HANDS_DIR"/hand_*.png "$drawable/"
+  else
+    echo "Missing hands dir: $HANDS_DIR" >&2
+    exit 1
+  fi
+
+  local clock_i0 clock_a0 clock_i1 clock_a1 clock_i2 clock_a2
+  local hand0 hand1 hand2
+  clock_i0="$(meta_get "$meta" clockInteractive0 "#ffffffff")"
+  clock_a0="$(meta_get "$meta" clockAmbient0 "#ffcccccc")"
+  clock_i1="$(meta_get "$meta" clockInteractive1 "$clock_i0")"
+  clock_a1="$(meta_get "$meta" clockAmbient1 "$clock_a0")"
+  clock_i2="$(meta_get "$meta" clockInteractive2 "$clock_i0")"
+  clock_a2="$(meta_get "$meta" clockAmbient2 "$clock_a0")"
+  hand0="$(meta_get "$meta" handColor0 "$clock_i0")"
+  hand1="$(meta_get "$meta" handColor1 "$clock_i1")"
+  hand2="$(meta_get "$meta" handColor2 "$clock_i2")"
+
+  local def_pal def_pos def_disp def_type
+  def_pal="$(meta_get "$meta" defaultPalette 0)"
+  def_pos="$(meta_get "$meta" defaultPosition 1)"
+  def_disp="$(meta_get "$meta" defaultDisplay 0)"
+  def_type="$(meta_get "$meta" defaultType 1)"
 
   sed \
-    -e "s|__CLOCK_INTERACTIVE__|${clock_i}|g" \
-    -e "s|__CLOCK_AMBIENT__|${clock_a}|g" \
+    -e "s|__CLOCK_I_0__|${clock_i0}|g" \
+    -e "s|__CLOCK_A_0__|${clock_a0}|g" \
+    -e "s|__CLOCK_I_1__|${clock_i1}|g" \
+    -e "s|__CLOCK_A_1__|${clock_a1}|g" \
+    -e "s|__CLOCK_I_2__|${clock_i2}|g" \
+    -e "s|__CLOCK_A_2__|${clock_a2}|g" \
+    -e "s|__HAND_0__|${hand0}|g" \
+    -e "s|__HAND_1__|${hand1}|g" \
+    -e "s|__HAND_2__|${hand2}|g" \
+    -e "s|__DEFAULT_PALETTE__|${def_pal}|g" \
+    -e "s|__DEFAULT_POSITION__|${def_pos}|g" \
+    -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
+    -e "s|__DEFAULT_TYPE__|${def_type}|g" \
     "$TEMPLATE" >"$raw/watchface.xml"
 
+  # Palette option labels from bake meta (shared cfg_* strings live in face strings.xml)
+  local label0 label1 label2
+  label0="$(meta_get "$meta" paletteLabel0 "Palette 1")"
+  label1="$(meta_get "$meta" paletteLabel1 "Palette 2")"
+  label2="$(meta_get "$meta" paletteLabel2 "Palette 3")"
+
+  # Merge palette labels into strings without wiping face identity strings.
+  local strings="$values/strings.xml"
+  if [[ ! -f "$strings" ]]; then
+    cat >"$strings" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">$slug</string>
+    <string name="watch_face_name">$slug</string>
+</resources>
+EOF
+  fi
+
+  # Ensure customization string resources exist (idempotent via rewrite of known keys).
+  python3 - "$strings" "$label0" "$label1" "$label2" <<'PY'
+import re, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+labels = sys.argv[2:5]
+text = path.read_text()
+entries = {
+    "cfg_palette": "Palette",
+    "cfg_palette_0": labels[0],
+    "cfg_palette_1": labels[1],
+    "cfg_palette_2": labels[2],
+    "cfg_time_position": "Time position",
+    "cfg_pos_upper": "Upper",
+    "cfg_pos_center": "Center",
+    "cfg_pos_lower": "Lower",
+    "cfg_display_style": "Display",
+    "cfg_display_classic": "Classic",
+    "cfg_display_analog": "Analog",
+    "cfg_type_scale": "Type size",
+    "cfg_type_compact": "Compact",
+    "cfg_type_classic": "Classic",
+    "cfg_type_bold": "Bold",
+}
+for name, value in entries.items():
+    pattern = rf'(<string name="{name}">)(.*?)(</string>)'
+    repl = rf'\g<1>{value}\g<3>'
+    if re.search(pattern, text):
+        text = re.sub(pattern, repl, text, count=1)
+    else:
+        text = text.replace("</resources>", f'    <string name="{name}">{value}</string>\n</resources>')
+path.write_text(text)
+PY
+
   local sz
-  sz="$(wc -c <"$webp_out" | tr -d ' ')"
-  echo "OK $slug webp=${sz}B ambient+thumb+watchface.xml"
+  sz="$(wc -c <"$drawable/genart_interactive_0.webp" | tr -d ' ')"
+  echo "OK $slug webp0=${sz}B + p1/p2 + hands + watchface.xml + cfg strings"
 }
 
 shopt -s nullglob

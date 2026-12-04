@@ -1,52 +1,300 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Genart WFF dial. Clock colors are filled by scripts/watchfaces/encode_wff_webp.sh
-  from bake meta (palette-derived interactive / ambient hex).
+  Shared genart WFF dial with four UserConfigurations (palette, timePosition,
+  displayStyle, typeScale). Clock/hand colors and defaults are filled by
+  scripts/watchfaces/encode_wff_webp.sh from bake meta.
 -->
 <WatchFace width="450" height="450">
   <Metadata key="CLOCK_TYPE" value="DIGITAL" />
   <Metadata key="PREVIEW_TIME" value="10:08:00" />
+
+  <UserConfigurations>
+    <ListConfiguration id="palette" displayName="cfg_palette" defaultValue="0">
+      <ListOption id="0" displayName="cfg_palette_0" icon="genart_thumb_0" />
+      <ListOption id="1" displayName="cfg_palette_1" icon="genart_thumb_1" />
+      <ListOption id="2" displayName="cfg_palette_2" icon="genart_thumb_2" />
+    </ListConfiguration>
+    <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="1">
+      <ListOption id="0" displayName="cfg_pos_upper" />
+      <ListOption id="1" displayName="cfg_pos_center" />
+      <ListOption id="2" displayName="cfg_pos_lower" />
+    </ListConfiguration>
+    <ListConfiguration id="displayStyle" displayName="cfg_display_style" defaultValue="0">
+      <ListOption id="0" displayName="cfg_display_classic" />
+      <ListOption id="1" displayName="cfg_display_analog" />
+    </ListConfiguration>
+    <ListConfiguration id="typeScale" displayName="cfg_type_scale" defaultValue="1">
+      <ListOption id="0" displayName="cfg_type_compact" />
+      <ListOption id="1" displayName="cfg_type_classic" />
+      <ListOption id="2" displayName="cfg_type_bold" />
+    </ListConfiguration>
+  </UserConfigurations>
+
   <Scene backgroundColor="#ff000000">
 
-    <!-- Interactive animated genart (WebP). Hidden in ambient. -->
-    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim">
-      <Variant mode="AMBIENT" target="alpha" value="0" />
-      <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
-      <AnimatedImage resource="genart_interactive" format="WEBP" thumbnail="genart_thumb" />
-    </PartAnimatedImage>
+    <!-- Palette → baked genart variants -->
+    <ListConfiguration id="palette">
+      <ListOption id="0">
+        <Group x="0" y="0" width="450" height="450" name="genart_p0">
+          <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_0">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+            <AnimatedImage resource="genart_interactive_0" format="WEBP" thumbnail="genart_thumb_0" />
+          </PartAnimatedImage>
+          <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_0" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <Image resource="genart_ambient_0" />
+          </PartImage>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group x="0" y="0" width="450" height="450" name="genart_p1">
+          <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_1">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+            <AnimatedImage resource="genart_interactive_1" format="WEBP" thumbnail="genart_thumb_1" />
+          </PartAnimatedImage>
+          <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_1" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <Image resource="genart_ambient_1" />
+          </PartImage>
+        </Group>
+      </ListOption>
+      <ListOption id="2">
+        <Group x="0" y="0" width="450" height="450" name="genart_p2">
+          <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_2">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+            <AnimatedImage resource="genart_interactive_2" format="WEBP" thumbnail="genart_thumb_2" />
+          </PartAnimatedImage>
+          <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_2" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <Image resource="genart_ambient_2" />
+          </PartImage>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
 
-    <!-- Ambient still. Hidden while interactive. -->
-    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient" alpha="0">
-      <Variant mode="AMBIENT" target="alpha" value="255" />
-      <Image resource="genart_ambient" />
-    </PartImage>
+    <!--
+      Classic digital: one Group per (palette × typeScale).
+      Group alpha gates selection; inner TimeTexts use static ambient Variants.
+      Transform drives vertical position from timePosition.
+    -->
 
-    <DigitalClock x="0" y="0" width="450" height="450">
-      <TimeText
-          format="hh:mm"
-          hourFormat="SYNC_TO_DEVICE"
-          align="CENTER"
-          x="0"
-          y="175"
-          width="450"
-          height="100"
-          alpha="255">
-        <Variant mode="AMBIENT" target="alpha" value="0" />
-        <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" slant="NORMAL" color="#ffede9fe" />
-      </TimeText>
-      <TimeText
-          format="hh:mm"
-          hourFormat="SYNC_TO_DEVICE"
-          align="CENTER"
-          x="0"
-          y="175"
-          width="450"
-          height="100"
-          alpha="0">
-        <Variant mode="AMBIENT" target="alpha" value="255" />
-        <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" slant="NORMAL" color="#ffc4b5fd" />
-      </TimeText>
-    </DigitalClock>
+    <!-- p0 compact -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p0_t0"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 0 &amp;&amp; [CONFIGURATION.typeScale] == 0 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" slant="NORMAL" color="#ffede9fe" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="THIN" slant="NORMAL" color="#ffc4b5fd" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p0 classic -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p0_t1"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 0 &amp;&amp; [CONFIGURATION.typeScale] == 1 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" slant="NORMAL" color="#ffede9fe" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" slant="NORMAL" color="#ffc4b5fd" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p0 bold -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p0_t2"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 0 &amp;&amp; [CONFIGURATION.typeScale] == 2 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="BOLD" slant="NORMAL" color="#ffede9fe" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" slant="NORMAL" color="#ffc4b5fd" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p1 compact -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p1_t0"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 1 &amp;&amp; [CONFIGURATION.typeScale] == 0 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" slant="NORMAL" color="#ffffe4e6" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="THIN" slant="NORMAL" color="#fffda4af" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p1 classic -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p1_t1"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 1 &amp;&amp; [CONFIGURATION.typeScale] == 1 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" slant="NORMAL" color="#ffffe4e6" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" slant="NORMAL" color="#fffda4af" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p1 bold -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p1_t2"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 1 &amp;&amp; [CONFIGURATION.typeScale] == 2 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="BOLD" slant="NORMAL" color="#ffffe4e6" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" slant="NORMAL" color="#fffda4af" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p2 compact -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p2_t0"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 2 &amp;&amp; [CONFIGURATION.typeScale] == 0 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" slant="NORMAL" color="#ffe2e8f0" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="72" weight="THIN" slant="NORMAL" color="#ff94a3b8" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p2 classic -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p2_t1"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 2 &amp;&amp; [CONFIGURATION.typeScale] == 1 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" slant="NORMAL" color="#ffe2e8f0" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="175" width="450" height="100" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+          <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" slant="NORMAL" color="#ff94a3b8" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- p2 bold -->
+    <Group x="0" y="0" width="450" height="450" name="dig_p2_t2"
+           alpha="([CONFIGURATION.displayStyle] == 0 &amp;&amp; [CONFIGURATION.palette] == 2 &amp;&amp; [CONFIGURATION.typeScale] == 2 ? 255 : 0)">
+      <DigitalClock x="0" y="0" width="450" height="450">
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="255">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="BOLD" slant="NORMAL" color="#ffe2e8f0" />
+        </TimeText>
+        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                  x="0" y="165" width="450" height="120" alpha="0">
+          <Variant mode="AMBIENT" target="alpha" value="255" />
+          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" slant="NORMAL" color="#ff94a3b8" />
+        </TimeText>
+      </DigitalClock>
+    </Group>
+
+    <!-- Analog hands (tint per palette) -->
+    <Group x="0" y="0" width="450" height="450" name="analog_p0"
+           alpha="([CONFIGURATION.displayStyle] == 1 &amp;&amp; [CONFIGURATION.palette] == 0 ? 255 : 0)">
+      <AnalogClock x="0" y="0" width="450" height="450">
+        <HourHand resource="hand_hour" x="215" y="50" width="20" height="190"
+                  pivotX="0.5" pivotY="0.921" tintColor="#ffede9fe" />
+        <MinuteHand resource="hand_minute" x="217" y="25" width="16" height="220"
+                    pivotX="0.5" pivotY="0.9" tintColor="#ffede9fe" />
+        <SecondHand resource="hand_second" x="221" y="15" width="8" height="245"
+                    pivotX="0.5" pivotY="0.857" tintColor="#ffede9fe">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Tick />
+        </SecondHand>
+      </AnalogClock>
+    </Group>
+    <Group x="0" y="0" width="450" height="450" name="analog_p1"
+           alpha="([CONFIGURATION.displayStyle] == 1 &amp;&amp; [CONFIGURATION.palette] == 1 ? 255 : 0)">
+      <AnalogClock x="0" y="0" width="450" height="450">
+        <HourHand resource="hand_hour" x="215" y="50" width="20" height="190"
+                  pivotX="0.5" pivotY="0.921" tintColor="#ffffe4e6" />
+        <MinuteHand resource="hand_minute" x="217" y="25" width="16" height="220"
+                    pivotX="0.5" pivotY="0.9" tintColor="#ffffe4e6" />
+        <SecondHand resource="hand_second" x="221" y="15" width="8" height="245"
+                    pivotX="0.5" pivotY="0.857" tintColor="#ffffe4e6">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Tick />
+        </SecondHand>
+      </AnalogClock>
+    </Group>
+    <Group x="0" y="0" width="450" height="450" name="analog_p2"
+           alpha="([CONFIGURATION.displayStyle] == 1 &amp;&amp; [CONFIGURATION.palette] == 2 ? 255 : 0)">
+      <AnalogClock x="0" y="0" width="450" height="450">
+        <HourHand resource="hand_hour" x="215" y="50" width="20" height="190"
+                  pivotX="0.5" pivotY="0.921" tintColor="#ffe2e8f0" />
+        <MinuteHand resource="hand_minute" x="217" y="25" width="16" height="220"
+                    pivotX="0.5" pivotY="0.9" tintColor="#ffe2e8f0" />
+        <SecondHand resource="hand_second" x="221" y="15" width="8" height="245"
+                    pivotX="0.5" pivotY="0.857" tintColor="#ffe2e8f0">
+          <Variant mode="AMBIENT" target="alpha" value="0" />
+          <Tick />
+        </SecondHand>
+      </AnalogClock>
+    </Group>
 
   </Scene>
 </WatchFace>

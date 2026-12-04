@@ -8,8 +8,8 @@ android {
     enableKotlin = false
 
     defaultConfig {
-        // WFF requires Wear OS 4+ (format runtime).
-        minSdk 33
+        // WFF format.version=2 features (e.g. PartAnimatedImage / WEBP) need API 34+.
+        minSdk 34
         targetSdk 36
     }
 

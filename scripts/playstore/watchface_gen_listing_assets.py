@@ -239,6 +239,15 @@ def write_feature_graphic(slug: str, meta: dict[str, object]) -> Path:
 
 def write_listing_pack(slug: str, meta: dict[str, object]) -> Path:
     base = ROOT / "doc" / "playstore" / "watchfaces" / slug / "listings" / VERSION
+    existing_manifest: dict[str, object] = {}
+    existing_manifest_path = base / "manifest.json"
+    if existing_manifest_path.is_file():
+        try:
+            existing_manifest = json.loads(
+                existing_manifest_path.read_text(encoding="utf-8")
+            )
+        except Exception:
+            existing_manifest = {}
     if base.exists():
         shutil.rmtree(base)
     locales = {
@@ -305,6 +314,9 @@ def write_listing_pack(slug: str, meta: dict[str, object]) -> Path:
         "icon": str(assets.relative_to(ROOT) / "icon-512.png"),
         "featureGraphic": str(assets.relative_to(ROOT) / "feature-graphic.png"),
     }
+    for key in ("playConsole", "playStore", "release"):
+        if key in existing_manifest and key not in manifest:
+            manifest[key] = existing_manifest[key]
     (base / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

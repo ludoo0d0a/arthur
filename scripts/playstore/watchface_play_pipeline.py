@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Watchface Play publication helper.
+
+Goal: make watchface publication repeatable without ad hoc manual steps.
+
+This script reads per-face metadata from
+``doc/playstore/watchfaces/<slug>/listings/<version>/manifest.json`` and can:
+
+- print Play Console / Play track status
+- generate listing assets
+- publish listings
+- upload local AABs to a Wear track, skipping already-uploaded versionCodes
+- print the remaining Console-only checklist URLs
+
+Manual Play Console forms still exist (content rating, data safety, trader status,
+etc.), but this script centralizes everything that is safely automatable.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaFileUpload
+
+ROOT = Path(__file__).resolve().parents[2]
+WATCHFACES_DIR = ROOT / "doc" / "playstore" / "watchfaces"
+DEFAULT_SA = ROOT / "scripts" / ".play-service-account.json"
+SCOPE = "https://www.googleapis.com/auth/androidpublisher"
+
+
+def resolve_sa() -> Path:
+    import os
+
+    env = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    if env and Path(env).is_file():
+        return Path(env)
+    if DEFAULT_SA.is_file():
+        return DEFAULT_SA
+    raise SystemExit("Missing Play service account JSON")
+
+
+def service():
+    creds = service_account.Credentials.from_service_account_file(
+        str(resolve_sa()), scopes=[SCOPE]
+    )
+    print(f"🔑 SA: {creds.service_account_email}")
+    return build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
+
+
+def load_watchface_manifests() -> list[dict[str, Any]]:
+    manifests: list[dict[str, Any]] = []
+    for path in sorted(WATCHFACES_DIR.glob("*/listings/*/manifest.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["_manifestPath"] = str(path)
+        manifests.append(data)
+    if not manifests:
+        raise SystemExit(f"No watchface manifests found under {WATCHFACES_DIR}")
+    return manifests
+
+
+def selected_manifests(slug: str | None) -> list[dict[str, Any]]:
+    manifests = load_watchface_manifests()
+    if not slug:
+        return manifests
+    selected = [m for m in manifests if m.get("slug") == slug]
+    if not selected:
+        raise SystemExit(f"Unknown slug: {slug}")
+    return selected
+
+
+def slug_choices() -> list[str]:
+    return [str(m.get("slug")) for m in load_watchface_manifests()]
+
+
+def run_python(script: Path, *args: str) -> None:
+    cmd = [sys.executable, str(script), *args]
+    subprocess.run(cmd, cwd=ROOT, check=True)
+
+
+def run_generate(slug: str | None) -> None:
+    args: list[str] = []
+    if slug:
+        args = ["--slug", slug]
+    run_python(ROOT / "scripts" / "playstore" / "watchface_gen_listing_assets.py", *args)
+
+
+def run_publish_listings(slug: str | None, *, draft: bool) -> None:
+    args = ["--draft" if draft else "--commit"]
+    if slug:
+        args.extend(["--slug", slug])
+    run_python(ROOT / "scripts" / "playstore" / "watchface_publish_listings.py", *args)
+
+
+def aab_path_for_slug(slug: str) -> Path:
+    return ROOT / "watchfaces" / "_release-aabs" / f"face-{slug}-release.aab"
+
+
+def upload_release(
+    svc,
+    *,
+    package: str,
+    slug: str,
+    track: str,
+    draft: bool,
+) -> None:
+    aab = aab_path_for_slug(slug)
+    if not aab.is_file():
+        raise SystemExit(f"Missing AAB for {slug}: {aab}")
+
+    print(f"\n📦 release {slug} → {package}")
+    edit = svc.edits().insert(packageName=package, body={}).execute()
+    edit_id = edit["id"]
+    print(f"  edit {edit_id}")
+    try:
+        media = MediaFileUpload(
+            str(aab), mimetype="application/octet-stream", resumable=False
+        )
+        try:
+            bundle = svc.edits().bundles().upload(
+                packageName=package,
+                editId=edit_id,
+                media_body=media,
+            ).execute()
+        except HttpError as e:
+            body = e.content.decode("utf-8", errors="replace") if e.content else str(e)
+            if e.resp.status == 403 and "Version code" in body and "already been used" in body:
+                print("  ✓ bundle already uploaded on Play; skipping upload")
+                svc.edits().delete(packageName=package, editId=edit_id).execute()
+                return
+            raise
+
+        version_code = str(bundle["versionCode"])
+        print(f"  versionCode {version_code}")
+        svc.edits().tracks().update(
+            packageName=package,
+            editId=edit_id,
+            track=track,
+            body={"releases": [{"versionCodes": [version_code], "status": "completed"}]},
+        ).execute()
+        print(f"  ✓ track {track} updated")
+        try:
+            svc.edits().commit(
+                packageName=package,
+                editId=edit_id,
+                changesNotSentForReview=draft,
+            ).execute()
+        except HttpError as e:
+            body = e.content.decode("utf-8", errors="replace") if e.content else str(e)
+            if e.resp.status == 400 and "changesNotSentForReview" in body:
+                print("  ⚠️  Play refuses draft flag — plain commit")
+                svc.edits().commit(packageName=package, editId=edit_id).execute()
+            else:
+                raise
+        print("  ✅ release committed")
+    except Exception:
+        try:
+            svc.edits().delete(packageName=package, editId=edit_id).execute()
+        except Exception:
+            pass
+        raise
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    svc = service()
+    for manifest in selected_manifests(args.slug):
+        slug = str(manifest["slug"])
+        package = str(manifest["package"])
+        play_console = manifest.get("playConsole") or {}
+        print(f"\n## {slug} ({package})")
+        if play_console:
+            print(f"dashboard: {play_console.get('dashboard', '')}")
+        edit_id = svc.edits().insert(packageName=package, body={}).execute()["id"]
+        try:
+            bundles = svc.edits().bundles().list(
+                packageName=package, editId=edit_id
+            ).execute().get("bundles", [])
+            print(f"bundles: {[b.get('versionCode') for b in bundles]}")
+            try:
+                track = svc.edits().tracks().get(
+                    packageName=package, editId=edit_id, track=args.track
+                ).execute()
+                releases = track.get("releases", [])
+                print(
+                    f"{args.track}: "
+                    f"{[(r.get('status'), r.get('versionCodes')) for r in releases]}"
+                )
+            except HttpError as e:
+                print(f"{args.track}: {e}")
+        finally:
+            svc.edits().delete(packageName=package, editId=edit_id).execute()
+    return 0
+
+
+def cmd_checklist(args: argparse.Namespace) -> int:
+    for manifest in selected_manifests(args.slug):
+        slug = str(manifest["slug"])
+        play_console = manifest.get("playConsole") or {}
+        print(f"\n## {slug}")
+        print(f"manifest: {manifest['_manifestPath']}")
+        print(f"dashboard: {play_console.get('dashboard', '')}")
+        print(f"store listing: {play_console.get('storeListing', '')}")
+        print(f"app content: {play_console.get('appContent', '')}")
+        print(f"releases: {play_console.get('releases', '')}")
+        print(f"publishing: {play_console.get('publishing', '')}")
+        print(f"internal testing: {play_console.get('internalTesting', '')}")
+        print("manual Play Console items still required:")
+        print("- Trader status")
+        print("- Content rating / IARC")
+        print("- Data safety")
+        print("- Health")
+        print("- Final publishing overview review")
+    return 0
+
+
+def cmd_publish(args: argparse.Namespace) -> int:
+    if args.generate:
+        run_generate(args.slug)
+    run_publish_listings(args.slug, draft=args.draft)
+    svc = service()
+    failures: list[str] = []
+    for manifest in selected_manifests(args.slug):
+        slug = str(manifest["slug"])
+        package = str(manifest["package"])
+        try:
+            upload_release(
+                svc,
+                package=package,
+                slug=slug,
+                track=args.track,
+                draft=args.draft,
+            )
+        except Exception as e:
+            print(f"❌ release failed for {slug}: {e}", file=sys.stderr)
+            failures.append(slug)
+        time.sleep(2)
+    if failures:
+        print(f"\n❌ failed: {', '.join(failures)}", file=sys.stderr)
+        return 1
+    print("\n✅ watchface Play publish pipeline finished")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def add_slug_arg(p: argparse.ArgumentParser) -> None:
+        choices = slug_choices()
+        p.add_argument("--slug", choices=choices, help="Single face (default: all)")
+
+    p_status = sub.add_parser("status", help="Show Play bundle/track status")
+    add_slug_arg(p_status)
+    p_status.add_argument("--track", default="wear:internal")
+    p_status.set_defaults(func=cmd_status)
+
+    p_checklist = sub.add_parser(
+        "checklist", help="Print manual Play Console checklist + URLs"
+    )
+    add_slug_arg(p_checklist)
+    p_checklist.set_defaults(func=cmd_checklist)
+
+    p_publish = sub.add_parser(
+        "publish",
+        help="Generate assets, publish listings, and upload releases to Play",
+    )
+    add_slug_arg(p_publish)
+    p_publish.add_argument("--generate", action="store_true")
+    p_publish.add_argument("--track", default="wear:internal")
+    mode = p_publish.add_mutually_exclusive_group()
+    mode.add_argument("--draft", action="store_true")
+    mode.add_argument("--commit", action="store_true")
+    p_publish.set_defaults(func=cmd_publish)
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+    if not getattr(args, "draft", False) and not getattr(args, "commit", False):
+        args.draft = True
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

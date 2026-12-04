@@ -69,9 +69,20 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    # → screenshots/watchfaces/<slug>/{interactive,ambient}.png
    ```
 
-9. **Play Console** — paid draft with `applicationId` `fr.geoking.face.<slug>`.
+9. **Play Console** — create the paid draft once with `applicationId` `fr.geoking.face.<slug>`,
+   then persist the Play ids / URLs in
+   `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`.
 
-10. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
+10. **Automated publication**
+   ```bash
+   python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
+   python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+   ```
+   This automates asset generation, listing upload, and `wear:internal` release upload.
+   The checklist command prints the remaining Console-only pages (content rating,
+   data safety, trader status, etc.).
+
+11. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
     add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` before bundle.
 
 ## Debug on Wear OS 5/6

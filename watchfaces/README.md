@@ -42,6 +42,7 @@ Regenerate stills / wear shots: `./gradlew generateWatchFaceScreenshots`
 Regenerate loop MP4s: `scripts/watchfaces/watchface_encode_loop_videos.sh`  
 Regenerate Play listing texts + feature graphics: `python3 scripts/playstore/watchface_gen_listing_assets.py`  
 Publish listings: `python3 scripts/playstore/watchface_publish_listings.py --dry-run`
+Orchestrate publish + release + status: `python3 scripts/playstore/watchface_play_pipeline.py --help`
 
 ---
 
@@ -130,4 +131,86 @@ python3 scripts/playstore/watchface_gen_listing_assets.py
 
 # Upload listings (draft / commit)
 python3 scripts/playstore/watchface_publish_listings.py --dry-run
+
+# Full watchface Play pipeline (generate assets + publish listings + upload wear:internal)
+python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug aurora
+
+# Inspect Play status / tracks
+python3 scripts/playstore/watchface_play_pipeline.py status
+
+# Print the remaining manual Play Console steps + deep links
+python3 scripts/playstore/watchface_play_pipeline.py checklist --slug aurora
 ```
+
+## Full Play Procedure
+
+### Durable data in manifests
+
+Each face stores its durable publication metadata in:
+
+- `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`
+
+This manifest is the source of truth for:
+
+- package id
+- listing locales
+- icon / feature graphic paths
+- Play Console ids and URLs in `playConsole`
+
+`watchface_gen_listing_assets.py` now preserves existing `playConsole` data when it regenerates the listing pack, so app ids and Console links are not lost.
+
+### What is automated
+
+The scripts can already automate these steps:
+
+1. Bake WFF assets with `bakeWffAssets`
+2. Generate screenshots with `generateWatchFaceScreenshots`
+3. Generate Play listing texts, Wear screenshots, and feature graphics
+4. Publish EN/FR listing text, icon, feature graphic, and Wear screenshots through the Play Developer API
+5. Upload local AABs to `wear:internal` through the Play Developer API
+6. Print current Play bundle / track status
+7. Print the remaining manual Play Console URLs from the manifest
+
+Recommended command for a future face update:
+
+```bash
+python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
+```
+
+Recommended command to verify what still needs human action:
+
+```bash
+python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+```
+
+### What is still manual in Play Console
+
+Google Play still keeps some app-content forms outside the upload APIs. For a new face draft, these remain manual:
+
+- Trader status
+- Content rating / IARC
+- Data safety
+- Health
+- Final Publishing overview review
+
+The script prints the exact Console URLs stored in the manifest so these steps are reproducible instead of being rediscovered manually.
+
+### Full procedure for a new watchface
+
+1. Create the new module and register the slug as described in `docs/add-a-face.md`.
+2. Create the paid Play draft manually once with package `fr.geoking.face.<slug>`.
+3. Save the Play Console ids / URLs in `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`.
+4. Generate assets and publish the initial draft:
+
+```bash
+python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
+```
+
+5. Open the remaining manual Play Console pages:
+
+```bash
+python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+```
+
+6. Complete the required Play Console forms once for that app.
+7. For future updates, reuse the same `publish --generate --draft` command or the CI workflow `release-watchfaces.yml`.

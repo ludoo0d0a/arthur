@@ -2,6 +2,8 @@
 
 Each face is a **separate Wear APK** under `watchfaces/`, sharing `:genart-engine` via `:watchfaces:watchface-core`.
 
+Missing / next features (logo, complications, settings, …): [`roadmap-watchfaces.md`](roadmap-watchfaces.md).
+
 ## Checklist
 
 1. **Pick a watch-safe engine**  
@@ -24,7 +26,7 @@ Each face is a **separate Wear APK** under `watchfaces/`, sharing `:genart-engin
    | `AndroidManifest.xml` | service class name if renamed |
    | `src/.../strings.xml` | `app_name`, `watch_face_name` |
    | Kotlin package dir | `fr/geoking/face/<slug>/` |
-   | Preview / launcher drawables | face-specific colors |
+   | Preview / launcher drawables | `drawable-nodpi/watch_preview.png` + `playstore/watchfaces/<slug>/icon-512.png` |
 
 5. **Register screenshot catalog** in
    [`WatchFaceScreenshotCatalog.kt`](../watchfaces/watchface-core/src/main/kotlin/fr/geoking/arthur/genart/watchface/WatchFaceScreenshotCatalog.kt):

@@ -1,0 +1,43 @@
+// Shared WFF (resource-only) settings for watchfaces/face-* modules.
+// Apply after android { } :
+//   apply from: rootProject.file("watchfaces/face-wff.gradle")
+//   apply from: rootProject.file("watchfaces/face-common.gradle")
+
+android {
+    // Watch Face Format packages cannot ship DEX / Kotlin.
+    enableKotlin = false
+
+    defaultConfig {
+        // WFF requires Wear OS 4+ (format runtime).
+        minSdk 33
+        targetSdk 36
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            // Critical: do not strip WFF drawables / raw XML.
+            shrinkResources false
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    // Resource-only — no runtime deps on genart / watchface-core.
+}

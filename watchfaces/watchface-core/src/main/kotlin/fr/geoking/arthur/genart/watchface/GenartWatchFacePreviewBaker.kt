@@ -12,8 +12,11 @@ import fr.geoking.arthur.genart.GenartStillRenderer
 import java.time.ZonedDateTime
 
 /**
- * Offline bake of a genart watch face (interactive + ambient) for screenshots / visual checks.
- * Matches [GenartWatchCanvasRenderer] drawing rules without a Wear [WatchFaceService].
+ * Offline bake of a genart watch face for screenshots and WFF asset pipelines.
+ *
+ * Screenshot mode matches the former Canvas renderer (circular crop + clock overlay).
+ * WFF art frames omit the clock (drawn by `DigitalClock` in watchface.xml) and skip
+ * circular crop (Wear rounds the dial).
  */
 object GenartWatchFacePreviewBaker {
 
@@ -27,6 +30,7 @@ object GenartWatchFacePreviewBaker {
         circularCrop: Boolean = true,
         /** 0..1 along the animation loop (interactive only). */
         animationProgress01: Float = 0.15f,
+        drawClock: Boolean = true,
     ): Bitmap {
         val size = sizePx.coerceAtLeast(64)
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -44,8 +48,24 @@ object GenartWatchFacePreviewBaker {
 
         when (mode) {
             Mode.Interactive ->
-                drawInteractive(canvas, config, size, zonedDateTime, palette, animationProgress01)
-            Mode.Ambient -> drawAmbient(canvas, config, size, zonedDateTime, palette)
+                drawInteractive(
+                    canvas = canvas,
+                    config = config,
+                    size = size,
+                    zonedDateTime = zonedDateTime,
+                    palette = palette,
+                    animationProgress01 = animationProgress01,
+                    drawClock = drawClock,
+                )
+            Mode.Ambient ->
+                drawAmbient(
+                    canvas = canvas,
+                    config = config,
+                    size = size,
+                    zonedDateTime = zonedDateTime,
+                    palette = palette,
+                    drawClock = drawClock,
+                )
         }
 
         if (circularCrop) {
@@ -54,6 +74,40 @@ object GenartWatchFacePreviewBaker {
         return out
     }
 
+    /**
+     * Single interactive genart frame for WFF WebP baking (square, no clock).
+     * [progress01] is mapped onto [WffBakeConfig.LOOP_MS] via [WatchFaceAnimation].
+     */
+    fun bakeWffInteractiveFrame(
+        config: GenartWatchFaceConfig,
+        progress01: Float,
+        sizePx: Int = WffBakeConfig.SIZE_PX,
+    ): Bitmap {
+        // Remap 0..1 over the shorter WFF loop onto WatchFaceAnimation's phase model.
+        val animProgress = progress01 * (WffBakeConfig.LOOP_MS.toFloat() / WatchFaceAnimation.LOOP_MS)
+        return bake(
+            config = config,
+            sizePx = sizePx,
+            mode = Mode.Interactive,
+            circularCrop = false,
+            animationProgress01 = animProgress,
+            drawClock = false,
+        )
+    }
+
+    /** Muted ambient still for WFF AOD (square, no clock). */
+    fun bakeWffAmbient(
+        config: GenartWatchFaceConfig,
+        sizePx: Int = WffBakeConfig.SIZE_PX,
+    ): Bitmap =
+        bake(
+            config = config,
+            sizePx = sizePx,
+            mode = Mode.Ambient,
+            circularCrop = false,
+            drawClock = false,
+        )
+
     private fun drawInteractive(
         canvas: Canvas,
         config: GenartWatchFaceConfig,
@@ -61,6 +115,7 @@ object GenartWatchFacePreviewBaker {
         zonedDateTime: ZonedDateTime,
         palette: AnimationPalette,
         animationProgress01: Float,
+        drawClock: Boolean,
     ) {
         val anim = WatchFaceAnimation.frameAtProgress(animationProgress01)
         val bake = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -81,15 +136,17 @@ object GenartWatchFacePreviewBaker {
         } finally {
             bake.recycle()
         }
-        WatchFaceTimeStyle.draw(
-            canvas = canvas,
-            palette = palette,
-            zonedDateTime = zonedDateTime,
-            centerX = size * 0.5f,
-            centerY = size * 0.5f,
-            textSizePx = size * 0.22f,
-            ambient = false,
-        )
+        if (drawClock) {
+            WatchFaceTimeStyle.draw(
+                canvas = canvas,
+                palette = palette,
+                zonedDateTime = zonedDateTime,
+                centerX = size * 0.5f,
+                centerY = size * 0.5f,
+                textSizePx = size * 0.22f,
+                ambient = false,
+            )
+        }
     }
 
     private fun drawAmbient(
@@ -98,6 +155,7 @@ object GenartWatchFacePreviewBaker {
         size: Int,
         zonedDateTime: ZonedDateTime,
         palette: AnimationPalette,
+        drawClock: Boolean,
     ) {
         val bake = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         try {
@@ -115,15 +173,17 @@ object GenartWatchFacePreviewBaker {
         } finally {
             bake.recycle()
         }
-        WatchFaceTimeStyle.draw(
-            canvas = canvas,
-            palette = palette,
-            zonedDateTime = zonedDateTime,
-            centerX = size * 0.5f,
-            centerY = size * 0.5f,
-            textSizePx = size * 0.22f,
-            ambient = true,
-        )
+        if (drawClock) {
+            WatchFaceTimeStyle.draw(
+                canvas = canvas,
+                palette = palette,
+                zonedDateTime = zonedDateTime,
+                centerX = size * 0.5f,
+                centerY = size * 0.5f,
+                textSizePx = size * 0.22f,
+                ambient = true,
+            )
+        }
     }
 
     /** Fixed clock for reproducible screenshots (10:08). */

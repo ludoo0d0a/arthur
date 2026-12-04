@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Genart WFF dial. Clock colors are filled by scripts/watchfaces/encode_wff_webp.sh
+  from bake meta (palette-derived interactive / ambient hex).
+-->
+<WatchFace width="450" height="450">
+  <Metadata key="CLOCK_TYPE" value="DIGITAL" />
+  <Metadata key="PREVIEW_TIME" value="10:08:00" />
+  <Scene backgroundColor="#ff000000">
+
+    <!-- Interactive animated genart (WebP). Hidden in ambient. -->
+    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim">
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+      <AnimatedImage resource="genart_interactive" format="WEBP" thumbnail="genart_thumb" />
+    </PartAnimatedImage>
+
+    <!-- Ambient still. Hidden while interactive. -->
+    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient" alpha="0">
+      <Variant mode="AMBIENT" target="alpha" value="255" />
+      <Image resource="genart_ambient" />
+    </PartImage>
+
+    <DigitalClock x="0" y="0" width="450" height="450">
+      <TimeText
+          format="hh:mm"
+          hourFormat="SYNC_TO_DEVICE"
+          align="CENTER"
+          x="0"
+          y="175"
+          width="450"
+          height="100"
+          alpha="255">
+        <Variant mode="AMBIENT" target="alpha" value="0" />
+        <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" slant="NORMAL" color="#ff7dd3fc" />
+      </TimeText>
+      <TimeText
+          format="hh:mm"
+          hourFormat="SYNC_TO_DEVICE"
+          align="CENTER"
+          x="0"
+          y="175"
+          width="450"
+          height="100"
+          alpha="0">
+        <Variant mode="AMBIENT" target="alpha" value="255" />
+        <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" slant="NORMAL" color="#ff9ad8f3" />
+      </TimeText>
+    </DigitalClock>
+
+  </Scene>
+</WatchFace>

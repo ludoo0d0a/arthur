@@ -3,8 +3,8 @@ package fr.geoking.arthur.genart.watchface
 import fr.geoking.arthur.genart.GenartEngineId
 
 /**
- * All shippable faces that should produce visual-check screenshots.
- * When adding `watchfaces/face-<slug>`, append an entry here (same config as the face service).
+ * All shippable faces: drives screenshots and WFF asset baking (`bakeWffAssets`).
+ * When adding `watchfaces/face-<slug>`, append an entry here (engine + generation seed).
  */
 object WatchFaceScreenshotCatalog {
 

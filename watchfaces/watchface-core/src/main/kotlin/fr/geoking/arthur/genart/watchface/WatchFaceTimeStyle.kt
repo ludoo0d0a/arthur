@@ -53,6 +53,18 @@ object WatchFaceTimeStyle {
         val shadowColor: Int?,
     )
 
+    /** ARGB hex (`#aarrggbb`) for WFF `Font color=` (interactive clock). */
+    fun interactiveClockColorHex(palette: AnimationPalette): String {
+        val color = resolve(palette, ambient = false, textSizePx = 64f).color
+        return "#%08x".format(color)
+    }
+
+    /** ARGB hex for WFF ambient clock. */
+    fun ambientClockColorHex(palette: AnimationPalette): String {
+        val color = resolve(palette, ambient = true, textSizePx = 64f).color
+        return "#%08x".format(color)
+    }
+
     internal fun resolve(
         palette: AnimationPalette,
         ambient: Boolean,

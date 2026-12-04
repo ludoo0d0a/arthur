@@ -25,6 +25,14 @@ tasks.register("generateWatchFaceScreenshots") {
     dependsOn(":watchfaces:watchface-core:generateWatchFaceScreenshots")
 }
 
+tasks.register("bakeWffAssets") {
+    group = "watchfaces"
+    description =
+        "Bake genart → animated WebP + ambient PNG into watchfaces/face-*/res " +
+            "(-PwffBakeSlug=aurora)"
+    dependsOn(":watchfaces:watchface-core:bakeWffAssets")
+}
+
 tasks.register<Exec>("copyWebsiteScreenshots") {
     group = "website"
     description = "Copy Roborazzi/Play screenshots into website/assets per website/screenshot-sources.json"

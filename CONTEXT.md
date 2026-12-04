@@ -9,7 +9,7 @@ The product name (wordplay on ART + Arthur). Android applicationId / root packag
 _Avoid_: Untitled, Ambient Gallery (as product name)
 
 **App Shell**:
-Primary Android APK (`:androidApp`) hosting Control Plane UI, Auto Canvas (Media), and TV Canvas (screensaver + ambient launcher). Internal packages for phone / auto / tv; KMP `:shared` (+ `:fractal`, `:genart-engine`) for domain logic and generative renderers. Wear watch faces are **additional** application modules under `watchfaces/face-*` (separate `applicationId` / Play listings), sharing `:genart-engine` via `:watchfaces:watchface-core`. Not separate TV/phone store APKs in v1. Face backlog (logo, complications, settings, …): [`docs/roadmap-watchfaces.md`](docs/roadmap-watchfaces.md).
+Primary Android APK (`:androidApp`) hosting Control Plane UI, Auto Canvas (Media), and TV Canvas (screensaver + ambient launcher). Internal packages for phone / auto / tv; KMP `:shared` (+ `:fractal`, `:genart-engine`) for domain logic and generative renderers. Wear watch faces are **additional** Watch Face Format modules under `watchfaces/face-*` (separate `applicationId` / Play listings); genart is baked to WebP via `:watchfaces:watchface-core` + `:genart-engine`. Not separate TV/phone store APKs in v1. Face backlog (logo, complications, settings, …): [`docs/roadmap-watchfaces.md`](docs/roadmap-watchfaces.md).
 _Avoid_: Duplicating genart engines outside `:genart-engine`, separate `:tv` application module as ship artifact
 
 **Control Plane**:

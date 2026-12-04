@@ -14,13 +14,13 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 | `:fractal` | Fractal Presets / Custom Fractal gates (Julius extract later) |
 | `:genart-engine` | Procedural Compose Canvas engines (particles, tunnel, tonal geometry, …) — shared by App Shell and Wear faces |
 | `:androidApp` | Phone UI, Media service, Dream + ambient launcher |
-| `:watchfaces:watchface-core` | Shared Wear Canvas watch-face renderer (genart stills) |
-| `:watchfaces:face-aurora` | Aurora Wear APK (`fr.geoking.face.aurora`) |
-| `:watchfaces:face-nebula` | Nebula Wear APK (`fr.geoking.face.nebula`) |
-| `:watchfaces:face-fireflies` | Fireflies Wear APK (`fr.geoking.face.fireflies`) |
-| `:watchfaces:face-silk` | Silk Wear APK (`fr.geoking.face.silk`) |
+| `:watchfaces:watchface-core` | WFF bake + screenshots (genart stills → WebP/PNG) |
+| `:watchfaces:face-aurora` | Aurora WFF face (`fr.geoking.face.aurora`) |
+| `:watchfaces:face-nebula` | Nebula WFF face (`fr.geoking.face.nebula`) |
+| `:watchfaces:face-fireflies` | Fireflies WFF face (`fr.geoking.face.fireflies`) |
+| `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) |
 
-Watch-face visual checks: `./gradlew generateWatchFaceScreenshots` → `screenshots/watchfaces/<slug>/{interactive,ambient}.png` (see [`docs/add-a-face.md`](docs/add-a-face.md)).
+Watch-face assets: `./gradlew bakeWffAssets` · visual checks: `./gradlew generateWatchFaceScreenshots` (see [`docs/add-a-face.md`](docs/add-a-face.md)).
 
 Play deploy (per face listing): GitHub Actions **Release watch faces to Play Store** (`.github/workflows/release-watchfaces.yml`).
 

@@ -1,13 +1,15 @@
-# Add a sellable watch face
+# Add a sellable watch face (WFF)
 
-Each face is a **separate Wear APK** under `watchfaces/`, sharing `:genart-engine` via `:watchfaces:watchface-core`.
+Each face is a **separate Wear / Watch Face Format APK** under `watchfaces/face-*`.
+Genart is **baked at build time** into animated WebP + ambient PNG via
+`:watchfaces:watchface-core` — face AABs are resource-only (`hasCode=false`).
 
 Missing / next features (logo, complications, settings, …): [`roadmap-watchfaces.md`](roadmap-watchfaces.md).
 
 ## Checklist
 
 1. **Pick a watch-safe engine**  
-   Prefer engines where `GenartRegistry.watchSafe(stableId)` is true (`GenartRegistry.watchSafeEngines()`). Example: `GenartEngineId.Aurora` / `genart.aurora`.
+   Prefer engines where `GenartRegistry.watchSafe(stableId)` is true. Example: `GenartEngineId.Aurora`.
 
 2. **Copy the Aurora module**
    ```bash
@@ -23,12 +25,10 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    | File | Change |
    |------|--------|
    | `build.gradle.kts` | `namespace` + `applicationId` → `fr.geoking.face.<slug>` |
-   | `AndroidManifest.xml` | service class name if renamed |
    | `src/.../strings.xml` | `app_name`, `watch_face_name` |
-   | Kotlin package dir | `fr/geoking/face/<slug>/` |
-   | Preview / launcher drawables | `drawable-nodpi/watch_preview.png` + `playstore/watchfaces/<slug>/icon-512.png` |
+   | Preview / launcher | `drawable-nodpi/watch_preview.png` + `playstore/watchfaces/<slug>/icon-512.png` |
 
-5. **Register screenshot catalog** in
+5. **Register bake catalog** in
    [`WatchFaceScreenshotCatalog.kt`](../watchfaces/watchface-core/src/main/kotlin/fr/geoking/arthur/genart/watchface/WatchFaceScreenshotCatalog.kt):
    ```kotlin
    Entry(
@@ -36,38 +36,48 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
        config = GenartWatchFaceConfig(
            engineId = GenartEngineId.<YourEngine>,
            generation = /* distinct seed */,
-           interactiveFramePeriodMs = 100L,
-           bakeSizePx = 320,
        ),
    ),
    ```
-   Point the face service at that entry (same as Aurora).
 
-6. **Build**
+6. **Bake WFF assets** (needs `ffmpeg` or `cwebp`+`webpmux`):
+   ```bash
+   ./gradlew bakeWffAssets -PwffBakeSlug=<slug>
+   # → face-<slug>/src/main/res/drawable-nodpi/genart_interactive.webp
+   # → genart_ambient.png, genart_thumb.png, raw/watchface.xml
+   ```
+   Defaults: 360 px, 8 fps, 12 s loop (~96 frames). Override with
+   `-PwffBakeFrameCount=48` for faster iteration.
+
+7. **Build / install**
    ```bash
    ./gradlew :watchfaces:face-<slug>:assembleDebug
+   adb install -r watchfaces/face-<slug>/build/outputs/apk/debug/*.apk
    ```
+   Use a **Wear OS 5/6** emulator or device. Android Studio: Watch Face run config,
+   or set the face from the picker. Logcat filter: `runtime`.
 
-7. **Bake visual-check screenshots**
+8. **Visual checks**
    ```bash
    ./gradlew generateWatchFaceScreenshots
-   # → screenshots/watchfaces/<slug>/interactive.png
-   # → screenshots/watchfaces/<slug>/ambient.png
+   # → screenshots/watchfaces/<slug>/{interactive,ambient}.png
    ```
 
-8. **Install on Wear** and set as active watch face.
+9. **Play Console** — paid draft with `applicationId` `fr.geoking.face.<slug>`.
 
-9. **Play Console** — create a **paid** draft app with `applicationId` `fr.geoking.face.<slug>` (same developer account / Play SA as Arthur). Set base price under *Monétiser → Tarification de l'application* before first publish (free→paid is irreversible after publish).
+10. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
+    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` before bundle.
 
-10. **CI deploy** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml) matrix-uploads faces via `gk-release-play`:
-    - Push to `main` touching `watchfaces/**` / `genart-engine/**`, or
-    - **Actions → Release watch faces to Play Store → Run workflow** (optional `faces=aurora,nebula`).
-    - Add the new slug to the workflow `ALL` JSON in the `prepare` job.
-    - Reuses Arthur `KEYSTORE_*` + `PLAY_SERVICE_ACCOUNT_JSON` secrets.
+## Debug on Wear OS 5/6
+
+- Face modules are WFF → `DEBUG_SURFACE set-watchface` works when the package is installed.
+- Debug applicationId is `fr.geoking.face.<slug>.debug`.
+- No Activity / no `WatchFaceService` — “default activity not found” is expected for App run configs; use **Watch Face** launch or install + picker.
 
 ## Do not
 
-- Put multiple `applicationId`s in one module.
-- Use live Compose `GenartEffectCanvas` on the watch — stick to `GenartStillRenderer` via `:watchfaces:watchface-core`.
+- Put Kotlin / DEX in a face module (`hasCode` must stay `false`).
+- Depend on `:watchfaces:watchface-core` from a face AAB (baker is build-time only).
+- Use GIF or `SequenceImages` for genart loops (WebP + `AnimationController` only).
 - Ship engines with `watchSafe = false`.
-- Host a second copy of genart outside `:genart-engine`.
+- Enable `isShrinkResources` on face modules (strips WFF assets).

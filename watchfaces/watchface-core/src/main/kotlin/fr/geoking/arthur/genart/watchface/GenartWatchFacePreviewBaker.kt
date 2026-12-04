@@ -76,21 +76,23 @@ object GenartWatchFacePreviewBaker {
 
     /**
      * Single interactive genart frame for WFF WebP baking (square, no clock).
-     * [progress01] is mapped onto [WffBakeConfig.LOOP_MS] via [WatchFaceAnimation].
+     *
+     * [progress01] in `[0, 1)` is one **full closed** animation cycle (phase 0→2π).
+     * [WffBakeConfig.LOOP_MS] is only the on-wrist wall-clock duration of that cycle —
+     * do not scale progress onto a longer [WatchFaceAnimation.LOOP_MS] or the WebP
+     * seam jumps (half-cycle cut).
      */
     fun bakeWffInteractiveFrame(
         config: GenartWatchFaceConfig,
         progress01: Float,
         sizePx: Int = WffBakeConfig.SIZE_PX,
     ): Bitmap {
-        // Remap 0..1 over the shorter WFF loop onto WatchFaceAnimation's phase model.
-        val animProgress = progress01 * (WffBakeConfig.LOOP_MS.toFloat() / WatchFaceAnimation.LOOP_MS)
         return bake(
             config = config,
             sizePx = sizePx,
             mode = Mode.Interactive,
             circularCrop = false,
-            animationProgress01 = animProgress,
+            animationProgress01 = progress01,
             drawClock = false,
         )
     }

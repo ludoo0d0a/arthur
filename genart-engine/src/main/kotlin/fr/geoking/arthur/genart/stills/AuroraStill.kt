@@ -10,6 +10,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.loopedFbm
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -81,19 +82,22 @@ internal object AuroraStill {
 
         for (i in 0 until ribbonCount) {
             val baseYFrac = 0.10f + rnd.nextFloat() * 0.40f
-            val amplitudeFrac = 0.018f + rnd.nextFloat() * 0.045f * (0.7f + pulse * 0.3f)
+            // Stronger vertical travel so the 12s WebP reads as clearly animated.
+            val amplitudeFrac = 0.045f + rnd.nextFloat() * 0.08f * (0.7f + pulse * 0.3f)
             val cycles = 1f + rnd.nextFloat() * 1.3f
             val phaseOffset = rnd.nextFloat() * 2f * PI.toFloat()
             val thicknessFrac = 0.06f + rnd.nextFloat() * 0.08f
             val bottomPhaseShift = 0.3f + rnd.nextFloat() * 0.6f
-            val speedMul = 0.55f + rnd.nextFloat() * 0.75f
+            val speedMul = seededCycles(i * 59 + 17, 1, 2).toFloat()
             val color = palette.colorAt(i)
 
             val baseY = baseYFrac * h
             val amplitude = amplitudeFrac * h
             val thickness = thicknessFrac * h
             val freqPerPixel = cycles * 2f * PI.toFloat() / w
+            // timeAngle spans 0→2π over the loop; integer speedMul keeps ribbons seamless.
             val ribbonTime = timeAngle * speedMul
+            val verticalDrift = (loopedFbm(t01, radius = 1.6f, seedOffset = i * 73) * 2f - 1f) * h * 0.06f
 
             path.reset()
             val segments = 40
@@ -101,9 +105,9 @@ internal object AuroraStill {
             val bottomYs = FloatArray(segments + 1)
             for (k in 0..segments) {
                 val x = (k / segments.toFloat()) * w
-                val warp = (loopedFbm(t01, radius = 1.4f, seedOffset = i * 41 + k) - 0.5f) * amplitude * 0.35f
-                topYs[k] = baseY + amplitude * sin(x * freqPerPixel + ribbonTime + phaseOffset) + warp
-                bottomYs[k] = baseY + thickness +
+                val warp = (loopedFbm(t01, radius = 1.4f, seedOffset = i * 41 + k) - 0.5f) * amplitude * 0.55f
+                topYs[k] = baseY + verticalDrift + amplitude * sin(x * freqPerPixel + ribbonTime + phaseOffset) + warp
+                bottomYs[k] = baseY + verticalDrift + thickness +
                     amplitude * sin(x * freqPerPixel + ribbonTime + phaseOffset + bottomPhaseShift) + warp * 0.6f
             }
             path.moveTo(0f, topYs[0])

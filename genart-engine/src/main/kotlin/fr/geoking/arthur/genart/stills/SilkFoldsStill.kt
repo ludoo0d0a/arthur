@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -48,12 +49,13 @@ internal object SilkFoldsStill {
         val folds = (0 until 7).map { i ->
             FoldSeed(
                 baseY = 0.06f + rnd.nextFloat() * 0.86f,
-                amplitude = 0.018f + rnd.nextFloat() * 0.06f,
+                amplitude = 0.05f + rnd.nextFloat() * 0.10f,
                 cycles = 0.8f + rnd.nextFloat() * 2.0f,
                 cycles2 = 1.6f + rnd.nextFloat() * 2.4f,
-                amp2Frac = 0.15f + rnd.nextFloat() * 0.3f,
+                amp2Frac = 0.25f + rnd.nextFloat() * 0.35f,
                 foldPhase = rnd.nextFloat() * 2f * PI.toFloat(),
-                speedMul = 0.35f + rnd.nextFloat() * 0.8f,
+                // Integer temporal cycles so sin(time * speedMul) closes under Restart.
+                speedMul = seededCycles(i * 41 + 11, 1, 2).toFloat(),
                 thickness = 0.05f + rnd.nextFloat() * 0.11f,
                 colorIndex = i,
                 colorMix = rnd.nextFloat(),
@@ -88,7 +90,7 @@ internal object SilkFoldsStill {
         val freq2 = fold.cycles2 * 2f * PI.toFloat() / w.coerceAtLeast(1f)
         return fold.baseY * h +
             amp * sin(x * freq + time * fold.speedMul + fold.foldPhase) +
-            amp * fold.amp2Frac * sin(x * freq2 + time * fold.speedMul * 0.7f + fold.foldPhase * 1.3f)
+            amp * fold.amp2Frac * sin(x * freq2 + time * fold.speedMul * 2f + fold.foldPhase * 1.3f)
     }
 
     private fun buildBand(fold: FoldSeed, w: Float, h: Float, time: Float, segments: Int): Path {

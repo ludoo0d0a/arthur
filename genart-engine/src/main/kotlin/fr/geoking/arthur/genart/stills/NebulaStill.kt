@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -67,14 +68,15 @@ internal object NebulaStill {
         val dim = 0.70f + 0.30f * pulse
 
         // 2. Multi-layered Gas Clouds (Dense coverage filling 80%+ screen space)
+        // Integer wraps only — fractional travel leaves f(0)≠f(1) under Restart.
         // Layer A: Ambient Large Background Dust (8 clouds)
         for (i in 0 until 8) {
             val x0 = rnd.nextFloat()
             val y0 = rnd.nextFloat()
-            val speedX = 0.02f + rnd.nextFloat() * 0.04f
-            val speedY = 0.01f + rnd.nextFloat() * 0.03f
-            val x = (((x0 + loop * speedX) % 1f) + 1f) % 1f * w
-            val y = (((y0 + loop * speedY) % 1f) + 1f) % 1f * h
+            val wrapsX = if (i % 2 == 0) 1f else -1f
+            val wrapsY = if (i % 3 == 0) 1f else if (i % 3 == 1) -1f else 0f
+            val x = phase01(x0 + loop * wrapsX) * w
+            val y = phase01(y0 + loop * wrapsY) * h
             val radius = (0.45f + rnd.nextFloat() * 0.35f) * minDim
             val colorHex = resolveColor(i, palette, isHighlight = false)
             val alpha = (0.12f * dim * 255).toInt().coerceIn(0, 255)
@@ -97,15 +99,15 @@ internal object NebulaStill {
         for (i in 0 until 14) {
             val x0 = rnd.nextFloat()
             val y0 = rnd.nextFloat()
-            val speedX = 0.02f + rnd.nextFloat() * 0.06f
-            val speedY = 0.01f + rnd.nextFloat() * 0.05f
+            val wrapsX = if (i % 2 == 0) 1f else -1f
+            val wrapsY = if (i % 4 == 0) 1f else if (i % 4 == 2) -1f else 0f
             val radiusFrac = 0.25f + rnd.nextFloat() * 0.30f
-            val pulseFreq = 0.15f + rnd.nextFloat() * 0.35f
+            val pulseCycles = 1
             val pulsePhase = rnd.nextFloat() * 2f * PI.toFloat()
             val alphaBase = 0.18f + rnd.nextFloat() * 0.22f
-            val x = (((x0 + loop * speedX) % 1f) + 1f) % 1f * w
-            val y = (((y0 + loop * speedY) % 1f) + 1f) % 1f * h
-            val pulseMul = 0.85f + 0.15f * sin(loop * 2f * PI.toFloat() * pulseFreq + pulsePhase) * pulse
+            val x = phase01(x0 + loop * wrapsX) * w
+            val y = phase01(y0 + loop * wrapsY) * h
+            val pulseMul = 0.85f + 0.15f * sin(loop * 2f * PI.toFloat() * pulseCycles + pulsePhase) * pulse
             val radius = radiusFrac * minDim * pulseMul
             val colorHex = resolveColor(i + 2, palette, isHighlight = false)
             val alpha = (alphaBase * dim * 255).toInt().coerceIn(0, 255)
@@ -128,10 +130,10 @@ internal object NebulaStill {
         for (i in 0 until 6) {
             val x0 = 0.2f + rnd.nextFloat() * 0.6f
             val y0 = 0.2f + rnd.nextFloat() * 0.6f
-            val speedX = 0.01f + rnd.nextFloat() * 0.03f
-            val speedY = 0.01f + rnd.nextFloat() * 0.03f
-            val x = (((x0 + loop * speedX) % 1f) + 1f) % 1f * w
-            val y = (((y0 + loop * speedY) % 1f) + 1f) % 1f * h
+            val wrapsX = if (i % 2 == 0) 1f else -1f
+            val wrapsY = if (i % 2 == 0) 0f else 1f
+            val x = phase01(x0 + loop * wrapsX) * w
+            val y = phase01(y0 + loop * wrapsY) * h
             val radius = (0.12f + rnd.nextFloat() * 0.18f) * minDim
             val colorHex = resolveColor(i, palette, isHighlight = true)
             val alpha = (0.35f * dim * 255).toInt().coerceIn(0, 255)

@@ -25,8 +25,11 @@ object WatchFaceAnimation {
     )
 
     fun frameAt(elapsedRealtimeMs: Long = SystemClock.elapsedRealtime()): Frame {
-        val phase = ((elapsedRealtimeMs % LOOP_MS).toFloat() / LOOP_MS) * (2f * PI.toFloat())
-        val rotationDeg = ((elapsedRealtimeMs % (LOOP_MS * 2)).toFloat() / (LOOP_MS * 2f)) * 360f
+        // One closed period: phase 0→2π. Freeze rotationDeg so stills that mix
+        // `phase/2π + rotation/360` do not double-advance and pop at the seam.
+        val p = ((elapsedRealtimeMs % LOOP_MS).toFloat() / LOOP_MS)
+        val phase = p * (2f * PI.toFloat())
+        val rotationDeg = 0f
         val pulse = 0.45f + 0.35f * ((sin(phase.toDouble()) + 1.0) * 0.5).toFloat()
         return Frame(phase = phase, rotationDeg = rotationDeg, pulse = pulse)
     }

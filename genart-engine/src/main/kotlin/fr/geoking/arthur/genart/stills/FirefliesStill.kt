@@ -7,8 +7,10 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.loopSin01
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
-import kotlin.math.sin
 import kotlin.random.Random
 
 /** Bakes one frozen frame of Fireflies for Auto/Ambient album art. */
@@ -37,19 +39,29 @@ internal object FirefliesStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        val time = phase / (2f * PI.toFloat())
-        val drift = phase + rotationDeg * PI.toFloat() / 180f
+        val t01 = phase01(phase / (2f * PI.toFloat()))
         for (i in 0 until 24) {
             val x0 = rnd.nextFloat()
             val y0 = rnd.nextFloat()
-            val driftX = 0.03f + rnd.nextFloat() * 0.09f
-            val driftY = 0.02f + rnd.nextFloat() * 0.06f
-            val pulseFreq = 0.4f + rnd.nextFloat() * 1.2f
+            // Integer wraps only — fractional Y travel left a visible seam.
+            val wrapsX = seededCycles(i * 11 + 3, 1, 1).toFloat() * if (i % 2 == 0) 1f else -1f
+            val wrapsY = when (i % 3) {
+                0 -> 1f
+                1 -> -1f
+                else -> 0f
+            }
+            val wobbleAmp = 0.02f + rnd.nextFloat() * 0.04f
+            val pulseCycles = seededCycles(i * 17 + 3, 1, 2)
             val pulsePhase = rnd.nextFloat() * 2f * PI.toFloat()
             val radius = 2.5f + rnd.nextFloat() * 4f
-            val x = (((x0 + time * driftX) % 1f) + 1f) % 1f * w
-            val y = (((y0 + time * driftY + 0.02f * sin(drift + pulsePhase)) % 1f) + 1f) % 1f * h
-            val glowPulse = 0.35f + 0.55f * pulse * (0.5f + 0.5f * sin(drift * pulseFreq + pulsePhase))
+            val x = phase01(x0 + t01 * wrapsX) * w
+            val y = phase01(
+                y0 + t01 * wrapsY +
+                    wobbleAmp * (loopSin01(t01, 1, pulsePhase) * 2f - 1f),
+            ) * h
+            val glowPulse = 0.35f + 0.55f * pulse * (
+                0.5f + 0.5f * loopSin01(t01, pulseCycles, pulsePhase)
+            )
             val tint = palette.colorAt(i)
             val r = ((Color.red(tint) + 245) / 2)
             val g = ((Color.green(tint) + 230) / 2)

@@ -55,7 +55,7 @@ Each face is a **separate Wear APK** under `watchfaces/`, sharing `:genart-engin
 
 8. **Install on Wear** and set as active watch face.
 
-9. **Play Console** — create a draft app with `applicationId` `fr.geoking.face.<slug>` (same developer account / Play SA as Arthur).
+9. **Play Console** — create a **paid** draft app with `applicationId` `fr.geoking.face.<slug>` (same developer account / Play SA as Arthur). Set base price under *Monétiser → Tarification de l'application* before first publish (free→paid is irreversible after publish).
 
 10. **CI deploy** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml) matrix-uploads faces via `gk-release-play`:
     - Push to `main` touching `watchfaces/**` / `genart-engine/**`, or

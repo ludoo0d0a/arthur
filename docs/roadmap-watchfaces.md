@@ -93,9 +93,21 @@ Subtle identity without covering the art:
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
 - Avoid shipping `watchSafe = false` engines on wrist
 
+## Blocker: Watch Face Format (Play)
+
+As of **14 Jan 2026**, Play rejects uploads that are not [Watch Face Format](https://developer.android.com/training/wearables/wff) (HTTP 400 on `bundles.upload`). Our faces are Jetpack `WatchFaceService` + Canvas (`GenartStillRenderer`) — builds succeed, **Play internal/production upload fails**.
+
+| Path | Notes |
+|------|--------|
+| Migrate each face to **WFF** | Required to ship on Play; declarative XML + assets |
+| Keep Canvas faces for sideload / internal APK | Not publishable on Play |
+| Genart motion under WFF | Limited — prefer baked animation frames / photo sequences / static stills unless WFF gains richer custom draw |
+
+Until WFF packaging lands, CI `release-watchfaces.yml` will fail at Play upload even when the AAB builds.
+
 ## Out of scope (for now)
 
-- Live Compose `GenartEffectCanvas` on Wear (stay on `GenartStillRenderer`)
+- Live Compose `GenartEffectCanvas` on Wear (stay on `GenartStillRenderer` for non-Play / pre-WFF)
 - In-face IAP / ads (the APK itself is the paid product)
 - Phone Control Plane as required companion for v1 settings (system editor first)
 - Bundling multiple `applicationId`s in one module

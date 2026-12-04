@@ -1,0 +1,7 @@
+Genart Fireflies est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
+
+Des étincelles chaudes dérivent sur un cadran crépuscule. Trois palettes (Amber Ember, Golden Dusk, Copper Glow), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+
+Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
+
+Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html

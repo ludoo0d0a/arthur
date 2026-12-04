@@ -103,7 +103,7 @@ tasks.register<Exec>("encodeWffWebp") {
     workingDir = rootProject.projectDir
     commandLine(
         "bash",
-        "scripts/watchfaces/encode_wff_webp.sh",
+        "scripts/watchfaces/watchface_encode_wff_webp.sh",
         wffBakeOutputDir,
         (findProperty("wffBakeSlug") as String?) ?: "",
     )

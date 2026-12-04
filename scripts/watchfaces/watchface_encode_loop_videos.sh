@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Encode WFF bake PNG frames → MP4 for animation / loop review.
 # Usage:
-#   scripts/watchfaces/encode_loop_videos.sh [bakeRoot] [slug]
+#   scripts/watchfaces/watchface_encode_loop_videos.sh [bakeRoot] [slug]
 # Defaults:
 #   bakeRoot = watchfaces/watchface-core/build/wff-bake
 #   output   = screenshots/watchfaces/<slug>/loop.mp4

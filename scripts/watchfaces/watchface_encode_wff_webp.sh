@@ -5,7 +5,7 @@
 #   <bakeRoot>/<slug>/p0|p1|p2/{frames/*.png,genart_ambient.png,genart_thumb.png}
 #
 # Usage:
-#   scripts/watchfaces/encode_wff_webp.sh <bakeRoot> [slug]
+#   scripts/watchfaces/watchface_encode_wff_webp.sh <bakeRoot> [slug]
 # Env:
 #   WFF_FACE_ROOT  default: watchfaces (relative to repo root)
 set -euo pipefail

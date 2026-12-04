@@ -4,7 +4,7 @@ Arthur is ambient art for Android: configure rotations on your phone, then enjoy
 
 Phone is the Control Plane; Auto and TV are the Canvases. One App Shell APK.
 
-Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr/) · Genart ideas: [`docs/roadmap-genart.md`](docs/roadmap-genart.md) · Watch faces: [`docs/roadmap-watchfaces.md`](docs/roadmap-watchfaces.md) · Museum Sources: [`docs/roadmap-museum-sources.md`](docs/roadmap-museum-sources.md) · Street art: [`docs/roadmap-streetart-sources.md`](docs/roadmap-streetart-sources.md) · Royalty-Free Audio: [`docs/roadmap-royalty-free-music-sources.md`](docs/roadmap-royalty-free-music-sources.md) · Roadmap: [`docs/roadmap.md`](docs/roadmap.md)
+Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr/) · Genart ideas: [`docs/roadmap-genart.md`](docs/roadmap-genart.md) · Watch faces: [`watchfaces/README.md`](watchfaces/README.md) ([roadmap](docs/roadmap-watchfaces.md)) · Museum Sources: [`docs/roadmap-museum-sources.md`](docs/roadmap-museum-sources.md) · Street art: [`docs/roadmap-streetart-sources.md`](docs/roadmap-streetart-sources.md) · Royalty-Free Audio: [`docs/roadmap-royalty-free-music-sources.md`](docs/roadmap-royalty-free-music-sources.md) · Roadmap: [`docs/roadmap.md`](docs/roadmap.md)
 
 ## Modules
 
@@ -20,7 +20,8 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 | `:watchfaces:face-fireflies` | Fireflies WFF face (`fr.geoking.face.fireflies`) |
 | `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) |
 
-Watch-face assets: `./gradlew bakeWffAssets` · visual checks: `./gradlew generateWatchFaceScreenshots` (see [`docs/add-a-face.md`](docs/add-a-face.md)).
+Watch-face catalog (Play links, stills, loop videos): [`watchfaces/README.md`](watchfaces/README.md).  
+Bake: `./gradlew bakeWffAssets` · screenshots: `./gradlew generateWatchFaceScreenshots` · new face: [`docs/add-a-face.md`](docs/add-a-face.md).
 
 Play deploy (per face listing): GitHub Actions **Release watch faces to Play Store** (`.github/workflows/release-watchfaces.yml`).
 

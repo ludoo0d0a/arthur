@@ -1,0 +1,21 @@
+{
+  "package": "fr.geoking.face.silk",
+  "version": "1.0.0",
+  "slug": "silk",
+  "locales": [
+    {
+      "lang": "en",
+      "playLocale": "en-US",
+      "wearScreenshots": 4,
+      "phoneScreenshots": 0
+    },
+    {
+      "lang": "fr",
+      "playLocale": "fr-FR",
+      "wearScreenshots": 4,
+      "phoneScreenshots": 0
+    }
+  ],
+  "icon": "doc/playstore/watchfaces/silk/listings/1.0.0/_assets/icon-512.png",
+  "featureGraphic": "doc/playstore/watchfaces/silk/listings/1.0.0/_assets/feature-graphic.png"
+}

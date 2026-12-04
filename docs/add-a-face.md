@@ -4,6 +4,7 @@ Each face is a **separate Wear / Watch Face Format APK** under `watchfaces/face-
 Genart is **baked at build time** into animated WebP + ambient PNG via
 `:watchfaces:watchface-core` — face AABs are resource-only (`hasCode=false`).
 
+Catalog (Play links, stills, videos): [`../watchfaces/README.md`](../watchfaces/README.md).  
 Missing / next features (logo, complications, settings, …): [`roadmap-watchfaces.md`](roadmap-watchfaces.md).
 
 ## Checklist

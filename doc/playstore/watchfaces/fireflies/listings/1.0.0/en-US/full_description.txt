@@ -1,0 +1,7 @@
+Genart Fireflies is a battery-first Wear OS watch face built from generative art.
+
+Warm sparks drift over a dusk dial. Three palettes (Amber Ember, Golden Dusk, Copper Glow), classic or analog time, and discrete type size — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html

@@ -1,0 +1,7 @@
+Genart Silk is a battery-first Wear OS watch face built from generative art.
+
+Soft silk folds drift across a calm dial. Three palettes (Soft Violet, Rose Dusk, Slate), classic or analog time, and discrete type size — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html

@@ -2,7 +2,7 @@
 <!--
   Shared genart WFF dial with four UserConfigurations (palette, timePosition,
   displayStyle, typeScale). Clock/hand colors and defaults are filled by
-  scripts/watchfaces/encode_wff_webp.sh from bake meta.
+  scripts/watchfaces/watchface_encode_wff_webp.sh from bake meta.
 -->
 <WatchFace width="450" height="450">
   <Metadata key="CLOCK_TYPE" value="DIGITAL" />

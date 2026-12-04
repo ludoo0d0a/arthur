@@ -1,0 +1,7 @@
+Genart Aurora is a battery-first Wear OS watch face built from generative art.
+
+Soft aurora bands drift across a dark dial. Three palettes (Ocean, Ice, Teal Mist), classic or analog time, and discrete type size — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html

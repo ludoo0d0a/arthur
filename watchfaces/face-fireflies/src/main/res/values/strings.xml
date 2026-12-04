@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Fireflies Face</string>
+    <string name="app_name">Genart Fireflies</string>
     <string name="watch_face_name">Fireflies</string>
     <string name="cfg_palette">Palette</string>
     <string name="cfg_palette_0">Amber Ember</string>

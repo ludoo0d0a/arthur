@@ -12,19 +12,28 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 |--------|------|
 | `:shared` | KMP Content Engine, pairing codec, Sources |
 | `:fractal` | Fractal Presets / Custom Fractal gates (Julius extract later) |
-| `:genart` | Procedural Compose Canvas engines (particles, tunnel, tonal geometry, …) |
+| `:genart-engine` | Procedural Compose Canvas engines (particles, tunnel, tonal geometry, …) — shared by App Shell and Wear faces |
 | `:androidApp` | Phone UI, Media service, Dream + ambient launcher |
+| `:watchfaces:watchface-core` | Shared Wear Canvas watch-face renderer (genart stills) |
+| `:watchfaces:face-aurora` | Aurora Wear APK (`fr.geoking.face.aurora`) |
+| `:watchfaces:face-nebula` | Nebula Wear APK (`fr.geoking.face.nebula`) |
+| `:watchfaces:face-fireflies` | Fireflies Wear APK (`fr.geoking.face.fireflies`) |
+| `:watchfaces:face-silk` | Silk Wear APK (`fr.geoking.face.silk`) |
+
+Watch-face visual checks: `./gradlew generateWatchFaceScreenshots` → `screenshots/watchfaces/<slug>/{interactive,ambient}.png` (see [`docs/add-a-face.md`](docs/add-a-face.md)).
+
+Play deploy (per face listing): GitHub Actions **Release watch faces to Play Store** (`.github/workflows/release-watchfaces.yml`).
 
 ## Build
 
 ```bash
 export JAVA_HOME="$HOME/.sdkman/candidates/java/21.0.2-open"
-./gradlew :shared:testAndroidHostTest :fractal:testDebugUnitTest :genart:testDebugUnitTest :androidApp:assembleFullDebug
+./gradlew :shared:testAndroidHostTest :fractal:testDebugUnitTest :genart-engine:testDebugUnitTest :androidApp:assembleFullDebug
 ```
 
 ## Tests
 
-- Unit: `./gradlew :shared:testAndroidHostTest :fractal:testDebugUnitTest :genart:testDebugUnitTest`
+- Unit: `./gradlew :shared:testAndroidHostTest :fractal:testDebugUnitTest :genart-engine:testDebugUnitTest`
 - UI: `./gradlew :androidApp:connectedDebugAndroidTest` (emulator)
 - E2E (phone): `maestro test maestro/smoke.yaml`
 - Android Auto (DHU): `./scripts/debug-play-dhu.sh --logcat` — see [`docs/android-auto-dhu-debug.md`](docs/android-auto-dhu-debug.md)

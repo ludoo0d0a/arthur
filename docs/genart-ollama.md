@@ -136,8 +136,8 @@ Flow: bake before → Ollama audit → fix/micro (or heavy) → **apply into rep
 ## Validation after patches
 
 ```bash
-./gradlew :genart:test --tests fr.geoking.arthur.genart.GenartCatalogTest
-./gradlew :genart:compileDebugKotlin
+./gradlew :genart-engine:test --tests fr.geoking.arthur.genart.GenartCatalogTest
+./gradlew :genart-engine:compileDebugKotlin
 ```
 
 Manual: phone preview Low/Med, TV Dream if available, still bake readability.

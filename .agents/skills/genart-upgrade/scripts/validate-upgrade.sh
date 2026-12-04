@@ -11,7 +11,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ARTHUR_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
-GENART_SRC="$ARTHUR_ROOT/genart/src/main/kotlin/fr/geoking/arthur/genart"
+GENART_SRC="$ARTHUR_ROOT/genart-engine/src/main/kotlin/fr/geoking/arthur/genart"
 ENGINE="${1:-}"
 
 ERRORS=0
@@ -23,7 +23,7 @@ echo "════════════════════════�
 # Check 1: Unit tests
 echo ""
 echo "▸ Check 1: Unit tests..."
-if (cd "$ARTHUR_ROOT" && ./gradlew :genart:testDebugUnitTest --quiet 2>&1); then
+if (cd "$ARTHUR_ROOT" && ./gradlew :genart-engine:testDebugUnitTest --quiet 2>&1); then
     echo "  ✓ Unit tests pass"
 else
     echo "  ✗ Unit tests FAILED"
@@ -33,7 +33,7 @@ fi
 # Check 2: Compile
 echo ""
 echo "▸ Check 2: Compilation..."
-if (cd "$ARTHUR_ROOT" && ./gradlew :genart:compileDebugKotlin --quiet 2>&1); then
+if (cd "$ARTHUR_ROOT" && ./gradlew :genart-engine:compileDebugKotlin --quiet 2>&1); then
     echo "  ✓ Compilation succeeds"
 else
     echo "  ✗ Compilation FAILED"

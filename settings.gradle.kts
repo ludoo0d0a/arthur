@@ -22,8 +22,13 @@ dependencyResolutionManagement {
 rootProject.name = "Arthur"
 include(":shared")
 include(":fractal")
-include(":genart")
+include(":genart-engine")
 include(":androidApp")
+include(":watchfaces:watchface-core")
+include(":watchfaces:face-aurora")
+include(":watchfaces:face-nebula")
+include(":watchfaces:face-fireflies")
+include(":watchfaces:face-silk")
 
 // Prefer sibling ../geoking-tools over an in-app path so Cursor/IDE see one Git root.
 val gkToolsRoot = System.getenv("GK_TOOLS")

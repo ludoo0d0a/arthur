@@ -70,7 +70,7 @@ jobs:
           unit_test_tasks: >-
             :shared:testAndroidHostTest
             :fractal:testDebugUnitTest
-            :genart:testDebugUnitTest
+            :genart-engine:testDebugUnitTest
             :androidApp:testFullDebugUnitTest
           gradle_version: wrapper
           java_version: '21'

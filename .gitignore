@@ -39,3 +39,7 @@ playstore/whatsnew/
 
 # In-app tools tree: CI checkout only (no local symlink — duplicates Cursor Git roots)
 /geoking-tools
+
+# CI-decoded Firebase JSON for watch-face releases (unused by face APKs)
+watchfaces/.ci/
+

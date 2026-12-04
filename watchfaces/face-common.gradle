@@ -1,0 +1,66 @@
+import java.util.Properties
+
+// Shared VERSION_* + release signing for watchfaces/face-* modules.
+// Apply after the module android { } block:
+//   apply from: rootProject.file("watchfaces/face-common.gradle")
+
+def localProps = new Properties()
+def localFile = rootProject.file("local.properties")
+if (localFile.exists()) {
+    localFile.withInputStream { localProps.load(it) }
+}
+
+def faceSecret = { String key ->
+    def keys = [key, key.toLowerCase(), key.toUpperCase()].unique()
+    for (k in keys) {
+        def v = localProps.getProperty(k) ?: (findProperty(k)?.toString()) ?: System.getenv(k)
+        if (v != null && !v.toString().trim().isEmpty()) return v.toString()
+    }
+    return ""
+}
+
+def faceVersionProps = new Properties()
+def faceVersionFile = rootProject.file("playstore/watchfaces/version.properties")
+if (faceVersionFile.exists()) {
+    faceVersionFile.withInputStream { faceVersionProps.load(it) }
+}
+
+android {
+    defaultConfig {
+        def computedVersionCode = (
+            System.getenv("VERSION_CODE")
+                ?: faceVersionProps.getProperty("versionCode")
+                ?: "1"
+        ).toInteger()
+        def baseVersionName = (
+            System.getenv("VERSION_NAME")?.trim()
+                ?: faceVersionProps.getProperty("versionName")
+                ?: "1.0.0"
+        ).replaceFirst(/^v/, "")
+        def computedVersionName = baseVersionName.endsWith(".${computedVersionCode}")
+            ? baseVersionName
+            : "${baseVersionName}.${computedVersionCode}"
+        versionCode computedVersionCode
+        versionName computedVersionName
+    }
+
+    def keystorePath = faceSecret("KEYSTORE_FILE")
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword faceSecret("KEYSTORE_PASSWORD")
+                keyAlias faceSecret("KEY_ALIAS")
+                keyPassword faceSecret("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}

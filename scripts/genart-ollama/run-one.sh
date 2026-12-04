@@ -25,8 +25,8 @@ done
   exit 1
 }
 
-ENG_PATH="$ARTHUR_ROOT/genart/src/main/kotlin/fr/geoking/arthur/genart/engines/${ENGINE}Engine.kt"
-STILL_PATH="$ARTHUR_ROOT/genart/src/main/kotlin/fr/geoking/arthur/genart/stills/${ENGINE}Still.kt"
+ENG_PATH="$ARTHUR_ROOT/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/engines/${ENGINE}Engine.kt"
+STILL_PATH="$ARTHUR_ROOT/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/stills/${ENGINE}Still.kt"
 [[ -f "$ENG_PATH" && -f "$STILL_PATH" ]] || {
   echo "Missing Engine/Still for $ENGINE"
   exit 1

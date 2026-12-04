@@ -1,6 +1,6 @@
 # Genart upgrade notes — #18–#49
 
-Pipeline: skill `genart-upgrade` (commit f7adc91). Engine + still pairs updated. Unit tests `:genart:testDebugUnitTest` OK.
+Pipeline: skill `genart-upgrade` (commit f7adc91). Engine + still pairs updated. Unit tests `:genart-engine:testDebugUnitTest` OK.
 
 ---
 

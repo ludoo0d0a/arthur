@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ARTHUR_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
-GENART_SRC="$ARTHUR_ROOT/genart/src/main/kotlin/fr/geoking/arthur/genart"
+GENART_SRC="$ARTHUR_ROOT/genart-engine/src/main/kotlin/fr/geoking/arthur/genart"
 
 CATEGORY="${1:-all}"
 DRY_RUN=0

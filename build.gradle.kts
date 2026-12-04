@@ -17,6 +17,14 @@ tasks.register("clean", Delete::class) {
     delete(rootProject.layout.buildDirectory)
 }
 
+tasks.register("generateWatchFaceScreenshots") {
+    group = "screenshots"
+    description =
+        "Bake interactive + ambient PNGs for each watch face " +
+            "(screenshots/watchfaces/<slug>/)"
+    dependsOn(":watchfaces:watchface-core:generateWatchFaceScreenshots")
+}
+
 tasks.register<Exec>("copyWebsiteScreenshots") {
     group = "website"
     description = "Copy Roborazzi/Play screenshots into website/assets per website/screenshot-sources.json"

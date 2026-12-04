@@ -27,7 +27,7 @@ description: >-
 When iterating on `genart` / Kotlin compile errors only:
 
 ```bash
-./gradlew :genart:compileDebugKotlin --quiet
+./gradlew :genart-engine:compileDebugKotlin --quiet
 ```
 
 Re-run the full gate (`:androidApp:assembleFullDebug`) once before the commit.
@@ -36,7 +36,7 @@ Re-run the full gate (`:androidApp:assembleFullDebug`) once before the commit.
 
 Primary PR/CI assemble task: `:androidApp:assembleFullDebug` (see `.github/workflows/android-ci.yml`).
 
-Related unit-test modules on release workflows include `:genart:testDebugUnitTest` and `:fractal:testDebugUnitTest` — run those when the change touches those modules or when CI reports test failures.
+Related unit-test modules on release workflows include `:genart-engine:testDebugUnitTest` and `:fractal:testDebugUnitTest` — run those when the change touches those modules or when CI reports test failures.
 
 ## Common genart pitfalls
 

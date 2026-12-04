@@ -29,7 +29,7 @@ Both must be improved **together** and stay visually coherent.
 ### 1. Select Engine to Upgrade
 
 Pick from `GenartEngineId` entries in
-[GenartCatalog.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartCatalog.kt).
+[GenartCatalog.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartCatalog.kt).
 
 Priority tiers (upgrade order):
 1. **Animals/Objects** (Cat, Dog, Panda, Bird, Fish, Flower, Tree, Aquarium, etc.) — highest impact, needs vector reference shapes
@@ -155,7 +155,7 @@ For each upgraded engine, produce a short improvement note (3–5 bullet points,
 
 ```bash
 # Unit tests — catalog coverage, stable ids, stable titles
-./gradlew :genart:testDebugUnitTest
+./gradlew :genart-engine:testDebugUnitTest
 
 # Visual regression — compare before/after screenshots
 ./scripts/genart-ollama/compare-previews.sh
@@ -168,13 +168,13 @@ For each upgraded engine, produce a short improvement note (3–5 bullet points,
 ### Key Files
 | File | Role |
 |------|------|
-| [GenartCatalog.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartCatalog.kt) | Engine enum + catalog entries |
-| [GenartRegistry.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartRegistry.kt) | Descriptor registration (render + renderStill) |
-| [GenartEffectCanvas.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartEffectCanvas.kt) | Live Compose wrapper (brightness, speed, vignette, quality scaling) |
-| [GenartStillRenderer.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartStillRenderer.kt) | Still baking (draw + drawFrame + fallback) |
-| [GenartStillFx.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartStillFx.kt) | Polish effects (vignette, contrast, scatter, glow) |
-| [GenartPerf.kt](file:///Users/ludovic/dev/android/arthur/genart/src/main/kotlin/fr/geoking/arthur/genart/GenartPerf.kt) | Render scale + quality blur |
-| [GenartCatalogTest.kt](file:///Users/ludovic/dev/android/arthur/genart/src/test/kotlin/fr/geoking/arthur/genart/GenartCatalogTest.kt) | Catalog coverage + stable id/title tests |
+| [GenartCatalog.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartCatalog.kt) | Engine enum + catalog entries |
+| [GenartRegistry.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartRegistry.kt) | Descriptor registration (render + renderStill) |
+| [GenartEffectCanvas.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartEffectCanvas.kt) | Live Compose wrapper (brightness, speed, vignette, quality scaling) |
+| [GenartStillRenderer.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartStillRenderer.kt) | Still baking (draw + drawFrame + fallback) |
+| [GenartStillFx.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartStillFx.kt) | Polish effects (vignette, contrast, scatter, glow) |
+| [GenartPerf.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/main/kotlin/fr/geoking/arthur/genart-engine/GenartPerf.kt) | Render scale + quality blur |
+| [GenartCatalogTest.kt](file:///Users/ludovic/dev/android/arthur/genart-engine/src/test/kotlin/fr/geoking/arthur/genart-engine/GenartCatalogTest.kt) | Catalog coverage + stable id/title tests |
 
 ### Helper Functions (from NoiseUtils / TonalPalette)
 - `phase01(anim: Float)`: normalized 0–1 loop phase

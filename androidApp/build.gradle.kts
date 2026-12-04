@@ -207,7 +207,7 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(project(":fractal"))
-    implementation(project(":genart"))
+    implementation(project(":genart-engine"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

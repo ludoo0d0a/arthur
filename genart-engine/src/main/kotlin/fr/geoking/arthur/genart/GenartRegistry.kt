@@ -548,6 +548,8 @@ class GenartEngineDescriptor(
     val autoSafe: Boolean = true,
     /** When false, excluded from TV Dream / Ambient rotation. */
     val tvDreamSafe: Boolean = true,
+    /** When false, excluded from Wear watch-face product line. */
+    val watchSafe: Boolean = true,
 )
 
 /** Single registration point for every genart engine — see [GenartEngineDescriptor]. */
@@ -3169,6 +3171,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeSheet,
@@ -3182,6 +3185,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobePulse,
@@ -3195,6 +3199,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeFork,
@@ -3208,6 +3213,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeHorizon,
@@ -3221,6 +3227,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeCloud,
@@ -3234,6 +3241,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumVeins,
@@ -3246,6 +3254,7 @@ object GenartRegistry {
                 PhysarumVeinsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumLattice,
@@ -3258,6 +3267,7 @@ object GenartRegistry {
                 PhysarumLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumBloom,
@@ -3270,6 +3280,7 @@ object GenartRegistry {
                 PhysarumBloomStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumDrift,
@@ -3282,6 +3293,7 @@ object GenartRegistry {
                 PhysarumDriftStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumNode,
@@ -3294,6 +3306,7 @@ object GenartRegistry {
                 PhysarumNodeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumFilament,
@@ -3306,6 +3319,7 @@ object GenartRegistry {
                 PhysarumFilamentStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionSpots,
@@ -3318,6 +3332,7 @@ object GenartRegistry {
                 ReactionSpotsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionCorals,
@@ -3330,6 +3345,7 @@ object GenartRegistry {
                 ReactionCoralsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionWaves,
@@ -3342,6 +3358,7 @@ object GenartRegistry {
                 ReactionWavesStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionMitosis,
@@ -3354,6 +3371,7 @@ object GenartRegistry {
                 ReactionMitosisStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionMaze,
@@ -3366,6 +3384,7 @@ object GenartRegistry {
                 ReactionMazeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionBlobs,
@@ -3378,6 +3397,7 @@ object GenartRegistry {
                 ReactionBlobsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
+            watchSafe = false,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftTideRipples,
@@ -3427,4 +3447,9 @@ object GenartRegistry {
     fun autoSafe(stableId: String): Boolean = byStableId[stableId]?.autoSafe != false
 
     fun tvDreamSafe(stableId: String): Boolean = byStableId[stableId]?.tvDreamSafe != false
+
+    fun watchSafe(stableId: String): Boolean = byStableId[stableId]?.watchSafe != false
+
+    fun watchSafeEngines(): List<GenartEngineId> =
+        all.filter { it.watchSafe }.map { it.id }
 }

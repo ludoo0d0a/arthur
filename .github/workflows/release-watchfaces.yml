@@ -1,0 +1,108 @@
+name: Release watch faces to Play Store
+
+# Separate Play listings per face (fr.geoking.face.*). Matrix over gk-release-play.
+# Requires: KEYSTORE_* + PLAY_SERVICE_ACCOUNT_JSON (+ GOOGLE_SERVICES_JSON for the
+# shared decode step). Create each package in Play Console before first upload.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v-face*', 'face-v*']
+    paths:
+      - 'watchfaces/**'
+      - 'genart-engine/**'
+      - 'playstore/watchfaces/**'
+      - '.github/workflows/release-watchfaces.yml'
+      - 'gradle/libs.versions.toml'
+      - 'settings.gradle.kts'
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Play Store track'
+        default: internal
+        type: choice
+        options: [internal, alpha, beta, production]
+      changesNotSentForReview:
+        description: 'Skip auto-review (managed publishing / draft-style)'
+        default: false
+        type: boolean
+      faces:
+        description: 'Comma-separated face slugs (empty = all): aurora,nebula,fireflies,silk'
+        required: false
+        default: ''
+
+concurrency:
+  group: play-release-watchfaces
+  cancel-in-progress: false
+
+env:
+  KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 || secrets.SIGNING_KEY }}
+  KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || secrets.KEY_STORE_PASSWORD }}
+  KEY_ALIAS: ${{ secrets.KEY_ALIAS || secrets.ALIAS }}
+  KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+  PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.SERVICE_ACCOUNT_JSON }}
+  # Faces do not ship Firebase; decode Arthur JSON to a throwaway path for gk-release-play.
+  GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        shell: bash
+        env:
+          FACES_FILTER: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.faces || '' }}
+        run: |
+          set -euo pipefail
+          ALL='[
+            {"slug":"aurora","package":"fr.geoking.face.aurora","module":":watchfaces:face-aurora","dir":"watchfaces/face-aurora"},
+            {"slug":"nebula","package":"fr.geoking.face.nebula","module":":watchfaces:face-nebula","dir":"watchfaces/face-nebula"},
+            {"slug":"fireflies","package":"fr.geoking.face.fireflies","module":":watchfaces:face-fireflies","dir":"watchfaces/face-fireflies"},
+            {"slug":"silk","package":"fr.geoking.face.silk","module":":watchfaces:face-silk","dir":"watchfaces/face-silk"}
+          ]'
+          FILTER="$(echo "${FACES_FILTER:-}" | tr -d '[:space:]')"
+          if [ -z "$FILTER" ]; then
+            MATRIX="$(echo "$ALL" | jq -c '{include:.}')"
+          else
+            MATRIX="$(echo "$ALL" | jq -c --arg f "$FILTER" '
+              ($f | split(",") | map(select(length>0))) as $want
+              | {include: [ .[] | select(.slug as $s | ($want | index($s)) != null) ]}
+            ')"
+          fi
+          COUNT="$(echo "$MATRIX" | jq '.include | length')"
+          if [ "$COUNT" -lt 1 ]; then
+            echo "::error::No faces selected (filter='$FILTER')"
+            exit 1
+          fi
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "Selected faces: $(echo "$MATRIX" | jq -r '.include[].slug' | paste -sd, -)"
+
+  release:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    name: Release ${{ matrix.slug }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release ${{ matrix.slug }} to Play
+        uses: ludoo0d0a/geoking-ci/actions/gk-release-play@main
+        with:
+          package_name: ${{ matrix.package }}
+          gradle_module: ${{ matrix.module }}
+          bundle_task: bundleRelease
+          aab_glob: '${{ matrix.dir }}/build/outputs/bundle/release/*.aab'
+          google_services_path: 'watchfaces/.ci/google-services.json'
+          whatsnew_script: geoking-tools/bin/whatsnew.py
+          unit_test_tasks: ':watchfaces:watchface-core:testDebugUnitTest'
+          gradle_version: wrapper
+          java_version: '21'
+          version_name_override: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          is_workflow_dispatch: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+          workflow_dispatch_track: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.track || '' }}
+          workflow_dispatch_skip_review: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.changesNotSentForReview == 'true' && 'true' || 'false' }}
+          default_track: internal

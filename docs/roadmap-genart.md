@@ -1,6 +1,6 @@
 # Genart
 
-On-device procedural Ambient loops (Compose Canvas in `:genart`). Not AI image generation, not stock photo packs.
+On-device procedural Ambient loops (Compose Canvas in `:genart-engine`). Not AI image generation, not stock photo packs.
 
 **Goal:** simple, satisfying, relaxing loops for phone preview, Auto album art, and TV Dream.
 
@@ -76,7 +76,7 @@ Shipping an engine means:
    fallback for engines with no dedicated still).
 3. Add one `GenartEngineDescriptor` to `GenartRegistry.all`.
 4. Add the id/title to `GenartSource` in `:shared` — a separate KMP-only catalog, since
-   `:genart` is Android-only and `:shared` can't depend on it, so the two stay in sync by hand.
+   `:genart-engine` is Android-only and `:shared` can't depend on it, so the two stay in sync by hand.
 5. Assign the id to exactly one category `*_IDS` in `GenartPackTopics`.
 
 `FreeTierLimits.maxGenart` / `StockPhotoSettings.MAX_GENART` (bumped to 300 with Animals /

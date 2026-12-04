@@ -10,16 +10,18 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.math.abs
+import kotlin.io.path.createTempDirectory
 
 /**
  * Bakes interactive + ambient PNGs, plus an animation frame strip that must differ
  * between frames (guards against a frozen interactive face).
  *
- * Output:
+ * Output when `screenshot.outputDir` is set (via `./gradlew generateWatchFaceScreenshots`):
  * - `screenshots/watchfaces/<slug>/{interactive,ambient}.png`
  * - `screenshots/watchfaces/<slug>/frames/00.png` … `07.png`
  *
- * Run: `./gradlew generateWatchFaceScreenshots`
+ * Without that property (plain `testDebugUnitTest` / Play release CI), writes under a temp dir
+ * so the animation assertions still run.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -28,10 +30,12 @@ class WatchFaceScreenshotTest {
 
     @Test
     fun generateAllFacePreviews() {
-        val outRoot = File(
-            System.getProperty("screenshot.outputDir")
-                ?: error("screenshot.outputDir system property required"),
-        )
+        val configured = System.getProperty("screenshot.outputDir")
+        val outRoot = if (!configured.isNullOrBlank()) {
+            File(configured)
+        } else {
+            createTempDirectory("watchface-screenshots").toFile()
+        }
         outRoot.mkdirs()
         assertTrue("output dir must exist: $outRoot", outRoot.isDirectory)
 

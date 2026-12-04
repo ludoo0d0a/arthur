@@ -16,12 +16,12 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 
 ## Catalog
 
-| Title | Slug | Package | Module | Play Store |
-|-------|------|---------|--------|------------|
-| **Genart Aurora** | `aurora` | `fr.geoking.face.aurora` | `:watchfaces:face-aurora` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) |
-| **Genart Nebula** | `nebula` | `fr.geoking.face.nebula` | `:watchfaces:face-nebula` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) |
-| **Genart Fireflies** | `fireflies` | `fr.geoking.face.fireflies` | `:watchfaces:face-fireflies` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) |
-| **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) |
+| Title | Slug | Package | Module | Play Store | Internal testers |
+|-------|------|---------|--------|------------|------------------|
+| **Genart Aurora** | `aurora` | `fr.geoking.face.aurora` | `:watchfaces:face-aurora` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) | [Join](https://play.google.com/apps/internaltest/4697702097515784283/join?hl=en-US) |
+| **Genart Nebula** | `nebula` | `fr.geoking.face.nebula` | `:watchfaces:face-nebula` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [Join](https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US) |
+| **Genart Fireflies** | `fireflies` | `fr.geoking.face.fireflies` | `:watchfaces:face-fireflies` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [Join](https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US) |
+| **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
 
 Shared editor (all faces): 3 palettes · time position · classic / analog · type size.
 
@@ -52,6 +52,7 @@ Calm aurora bands on a dark dial.
 
 - **Palettes:** Ocean · Ice · Teal Mist
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.aurora
+- **Join testers:** https://play.google.com/apps/internaltest/4697702097515784283/join?hl=en-US
 - **Package / module:** `fr.geoking.face.aurora` · `:watchfaces:face-aurora`
 - **Loop video:** [loop.mp4](../screenshots/watchfaces/aurora/loop.mp4)
 
@@ -69,6 +70,7 @@ Indigo clouds through a night-sky dial.
 
 - **Palettes:** Indigo Night · Soft Violet · Deep Blue
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.nebula
+- **Join testers:** https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US
 - **Package / module:** `fr.geoking.face.nebula` · `:watchfaces:face-nebula`
 - **Loop video:** [loop.mp4](../screenshots/watchfaces/nebula/loop.mp4)
 
@@ -86,6 +88,7 @@ Warm sparks over a dusk dial.
 
 - **Palettes:** Amber Ember · Golden Dusk · Copper Glow
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies
+- **Join testers:** https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US
 - **Package / module:** `fr.geoking.face.fireflies` · `:watchfaces:face-fireflies`
 - **Loop video:** [loop.mp4](../screenshots/watchfaces/fireflies/loop.mp4)
 
@@ -103,6 +106,7 @@ Soft silk folds on a calm dial.
 
 - **Palettes:** Soft Violet · Rose Dusk · Slate
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.silk
+- **Join testers:** https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US
 - **Package / module:** `fr.geoking.face.silk` · `:watchfaces:face-silk`
 - **Loop video:** [loop.mp4](../screenshots/watchfaces/silk/loop.mp4)
 
@@ -155,7 +159,7 @@ This manifest is the source of truth for:
 - package id
 - listing locales
 - icon / feature graphic paths
-- Play Console ids and URLs in `playConsole`
+- Play Console ids and URLs in `playConsole` (including internal `optInUrl` join links)
 
 `watchface_gen_listing_assets.py` now preserves existing `playConsole` data when it regenerates the listing pack, so app ids and Console links are not lost.
 

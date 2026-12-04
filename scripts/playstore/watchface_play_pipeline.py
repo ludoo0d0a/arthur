@@ -212,6 +212,7 @@ def cmd_checklist(args: argparse.Namespace) -> int:
         print(f"releases: {play_console.get('releases', '')}")
         print(f"publishing: {play_console.get('publishing', '')}")
         print(f"internal testing: {play_console.get('internalTesting', '')}")
+        print(f"tester join: {play_console.get('optInUrl', '')}")
         print("manual Play Console items still required:")
         print("- Trader status")
         print("- Content rating / IARC")

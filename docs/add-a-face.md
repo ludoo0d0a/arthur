@@ -71,7 +71,8 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
 
 9. **Play Console** — create the paid draft once with `applicationId` `fr.geoking.face.<slug>`,
    then persist the Play ids / URLs in
-   `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`.
+   `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`
+   (include `optInUrl` from Internal testing → Testers → Copy link, with `/join?hl=en-US`).
 
 10. **Automated publication**
    ```bash

@@ -17,6 +17,11 @@ on:
       - 'settings.gradle.kts'
   workflow_dispatch:
     inputs:
+      face:
+        description: 'Watch face to release (all = every face)'
+        type: choice
+        options: [all, aurora, nebula, fireflies, silk]
+        default: all
       track:
         description: 'Play Store track'
         default: internal
@@ -26,13 +31,9 @@ on:
         description: 'Skip auto-review (managed publishing / draft-style)'
         default: false
         type: boolean
-      faces:
-        description: 'Comma-separated face slugs (empty = all): aurora,nebula,fireflies,silk'
-        required: false
-        default: ''
 
 concurrency:
-  group: play-release-watchfaces
+  group: play-release-watchfaces-${{ github.event.inputs.face || 'all' }}
   cancel-in-progress: false
 
 jobs:
@@ -46,7 +47,7 @@ jobs:
       - id: set-matrix
         shell: bash
         env:
-          FACES_FILTER: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.faces || '' }}
+          FACE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.face || 'all' }}
         run: |
           set -euo pipefail
           ALL='[
@@ -55,18 +56,17 @@ jobs:
             {"slug":"fireflies","package":"fr.geoking.face.fireflies","module":":watchfaces:face-fireflies","dir":"watchfaces/face-fireflies"},
             {"slug":"silk","package":"fr.geoking.face.silk","module":":watchfaces:face-silk","dir":"watchfaces/face-silk"}
           ]'
-          FILTER="$(echo "${FACES_FILTER:-}" | tr -d '[:space:]')"
-          if [ -z "$FILTER" ]; then
+          FACE="$(echo "${FACE:-all}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          if [ -z "$FACE" ] || [ "$FACE" = "all" ]; then
             MATRIX="$(echo "$ALL" | jq -c '{include:.}')"
           else
-            MATRIX="$(echo "$ALL" | jq -c --arg f "$FILTER" '
-              ($f | split(",") | map(select(length>0))) as $want
-              | {include: [ .[] | select(.slug as $s | ($want | index($s)) != null) ]}
+            MATRIX="$(echo "$ALL" | jq -c --arg f "$FACE" '
+              {include: [ .[] | select(.slug == $f) ]}
             ')"
           fi
           COUNT="$(echo "$MATRIX" | jq '.include | length')"
           if [ "$COUNT" -lt 1 ]; then
-            echo "::error::No faces selected (filter='$FILTER')"
+            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk)"
             exit 1
           fi
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
@@ -97,6 +97,11 @@ jobs:
 
       - name: Bake WFF assets (${{ matrix.slug }})
         run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon
+
+      # gk-release-play resolves VERSION_* from playstore/version.properties (Arthur phone app).
+      # Faces use a separate floor — stage it for this job only (workspace, not committed).
+      - name: Stage face version.properties for resolve
+        run: cp playstore/watchfaces/version.properties playstore/version.properties
 
       - name: Release ${{ matrix.slug }} to Play
         uses: ludoo0d0a/geoking-ci/actions/gk-release-play@main

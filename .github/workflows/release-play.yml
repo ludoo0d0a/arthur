@@ -8,6 +8,10 @@ on:
       - 'docs/**'
       - 'README.md'
       - 'playstore/version.properties'
+      - 'watchfaces/**'
+      - 'playstore/watchfaces/**'
+      - 'screenshots/watchfaces/**'
+      - '.github/workflows/release-watchfaces.yml'
   workflow_dispatch:
     inputs:
       track:

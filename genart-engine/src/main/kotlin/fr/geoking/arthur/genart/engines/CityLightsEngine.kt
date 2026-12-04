@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.lerp
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -49,7 +50,7 @@ private data class CityLightSeed(
     val radiusFrac: Float,
     val cold: Boolean,
     val phase: Float,
-    val breathe: Float,
+    val breatheCycles: Int,
     val colorIndex: Int,
 )
 
@@ -95,7 +96,7 @@ internal fun CityLightsEngine(
                 radiusFrac = 0.011f + seededRange(i * 71 + 19, 0f, 0.008f),
                 cold = seededRange(i * 89 + 31, 0f, 1f) > 0.38f,
                 phase = seededRange(i * 83 + 23, 0f, TWO_PI),
-                breathe = seededRange(i * 97 + 37, 0.5f, 1.2f),
+                breatheCycles = seededCycles(i * 97 + 37, 1, 1),
                 colorIndex = i,
             )
         }
@@ -132,7 +133,7 @@ internal fun CityLightsEngine(
 
         // Urban horizon haze, slowly breathing amber/rose.
         val horizonY = h * 0.8f
-        val halo = (0.30f + 0.16f * sin01(time01 * TWO_PI * 1.3f + 0.8f)) * lum
+        val halo = (0.30f + 0.16f * sin01(time01 * TWO_PI + 0.8f)) * lum
         val haloColor = TonalPalette.mix(Color(0xFFFFC98A), TonalPalette.pick(paletteColors, 0), 0.25f)
         drawCircle(
             brush = Brush.radialGradient(
@@ -151,7 +152,7 @@ internal fun CityLightsEngine(
             val x = seededUnit(i * 13 + 7) * w
             val y = seededUnit(i * 29 + 3) * h * 0.62f
             val r = minDim * (0.0009f + seededUnit(i * 37 + 11) * 0.0013f)
-            val tw = sin01(time01 * TWO_PI * 1.6f + seededUnit(i * 41 + 5) * TWO_PI)
+            val tw = sin01(time01 * TWO_PI * seededCycles(i * 41 + 5, 1, 2) + seededUnit(i * 41 + 5) * TWO_PI)
             val a = (0.16f + 0.5f * tw * tw) * lum
             drawCircle(
                 color = TonalPalette.withAlpha(Color(0xFFE8F2FF), a),
@@ -183,7 +184,7 @@ internal fun CityLightsEngine(
         lights.forEach { light ->
             val lit = smooth01(sin01(time01 * TWO_PI * lightTurn + light.phase))
             if (lit < 0.02f) return@forEach
-            val intensity = (0.62f + 0.38f * sin01(time01 * TWO_PI * light.breathe + light.phase * 0.8f)) * lum
+            val intensity = (0.62f + 0.38f * sin01(time01 * TWO_PI * light.breatheCycles + light.phase * 0.8f)) * lum
             val color = if (light.cold) {
                 TonalPalette.mix(windowWarm, windowCold, 0.35f)
             } else {

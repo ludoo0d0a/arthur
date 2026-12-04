@@ -55,7 +55,7 @@ internal object SoftCausticsStill {
             val curveFrac = 0.03f + rnd.nextFloat() * 0.06f
             val angle = rnd.nextFloat() * 2f * PI.toFloat()
             val thicknessFrac = 0.004f + rnd.nextFloat() * 0.006f
-            val shimmerFreq = 0.3f + rnd.nextFloat() * 0.5f
+            val shimmerCycles = 1
             val shimmerPhase = rnd.nextFloat() * 2f * PI.toFloat()
 
             val cx = xFrac * w
@@ -78,7 +78,7 @@ internal object SoftCausticsStill {
             path.moveTo(startX, startY)
             path.quadTo(ctrlX, ctrlY, endX, endY)
 
-            val shimmer = (sin(drift * shimmerFreq + shimmerPhase) + 1f) / 2f
+            val shimmer = (sin(drift * shimmerCycles + shimmerPhase) + 1f) / 2f
             val alpha = (0.18f + 0.22f * shimmer) * (0.7f + 0.3f * pulse)
             val tint = palette.colorAt(i)
             paint.strokeWidth = thicknessFrac * minDim

@@ -80,7 +80,7 @@ internal fun StormStrobeFlashEngine(
         // Soft low cloud bank with clear horizontal drift + brief sheet flash behind it.
         val cloudColor = TonalPalette.brightness(Color(0xFF111925), brightness * dim)
         repeat(cloudCount) { index ->
-            val xRaw = (index + 0.35f) / cloudCount + (cloudMotion - 0.5f) * 0.22f + time * 0.35f
+            val xRaw = (index + 0.35f) / cloudCount + (cloudMotion - 0.5f) * 0.22f + time
             val x = ((xRaw % 1f) + 1f) % 1f
             val y = 0.48f + (index % 3) * 0.07f
             val rx = minDim * (0.26f + (index % 3) * 0.05f)

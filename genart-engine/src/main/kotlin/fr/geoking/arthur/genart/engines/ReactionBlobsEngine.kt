@@ -78,7 +78,7 @@ internal fun ReactionBlobsEngine(
         val brush = remember(shader) { ShaderBrush(shader) }
         Canvas(modifier = modifier) {
             shader.setFloatUniform("iResolution", size.width, size.height)
-            shader.setFloatUniform("iTime", phase01(t) * 6.2831853f * 3.2f)
+            shader.setFloatUniform("iTime", phase01(t) * 6.2831853f * 3f)
             shader.setFloatUniform("iEnergy", dim)
             shader.setFloatUniform("iColor0", c0.red, c0.green, c0.blue)
             shader.setFloatUniform("iColor1", c1.red, c1.green, c1.blue)

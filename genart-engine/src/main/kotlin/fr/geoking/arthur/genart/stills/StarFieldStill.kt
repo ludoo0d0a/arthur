@@ -10,6 +10,7 @@ import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.GenartStillFx
 import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.sin01
 import kotlin.math.PI
 import kotlin.math.sin
@@ -127,9 +128,9 @@ internal object StarFieldStill {
             val x0 = rnd.nextFloat()
             val y0 = rnd.nextFloat()
             val sizeUnit = rnd.nextFloat()
-            val twinkleFreq = 0.5f + rnd.nextFloat() * 1.1f
+            val twinkleCycles = seededCycles(colorOffset * 97 + i * 59, 1, 2)
             val twinklePhase = rnd.nextFloat() * 2f * PI.toFloat()
-            val twinkle = 0.5f + 0.5f * sin01(twinkleAngle * twinkleFreq + twinklePhase)
+            val twinkle = 0.5f + 0.5f * sin01(twinkleAngle * twinkleCycles + twinklePhase)
             val drift = phase01(loop)
             val x = phase01(x0 + drift * driftScale) * w
             val y = phase01(y0 + drift * yDriftScale) * h

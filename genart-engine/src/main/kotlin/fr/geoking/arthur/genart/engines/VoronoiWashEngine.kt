@@ -19,6 +19,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -48,8 +49,8 @@ internal fun VoronoiWashEngine(
                 radiusFrac = seededRange(i * 67 + 19, 0.12f, 0.22f),
                 sides = 5 + (i % 3),
                 rot0 = seededRange(i * 79 + 23, 0f, 2f * PI.toFloat()),
-                rotSpeed = seededRange(i * 89 + 29, 0.15f, 0.55f),
-                pulseFreq = seededRange(i * 97 + 31, 0.2f, 0.7f),
+                rotCycles = seededCycles(i * 89 + 29, 1, 1),
+                pulseCycles = seededCycles(i * 97 + 31, 1, 1),
                 colorIndex = i,
             )
         }
@@ -87,10 +88,10 @@ internal fun VoronoiWashEngine(
                     if (d < nearest) nearest = d
                 }
             }
-            val pulse = 0.5f + 0.5f * sin(time * 2f * PI.toFloat() * site.pulseFreq + site.rot0)
+            val pulse = 0.5f + 0.5f * sin(time * 2f * PI.toFloat() * site.pulseCycles + site.rot0)
             val radius = (nearest * 0.48f).coerceIn(minDim * 0.08f, site.radiusFrac * minDim * 1.4f) *
                 (0.88f + 0.16f * pulse)
-            val rot = site.rot0 + time * 2f * PI.toFloat() * site.rotSpeed
+            val rot = site.rot0 + time * 2f * PI.toFloat() * site.rotCycles
             val path = Path()
             for (k in 0 until site.sides) {
                 val a = rot + k * 2f * PI.toFloat() / site.sides
@@ -139,7 +140,7 @@ private data class VoronoiSite(
     val radiusFrac: Float,
     val sides: Int,
     val rot0: Float,
-    val rotSpeed: Float,
-    val pulseFreq: Float,
+    val rotCycles: Int,
+    val pulseCycles: Int,
     val colorIndex: Int,
 )

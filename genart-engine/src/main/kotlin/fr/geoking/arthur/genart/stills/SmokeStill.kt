@@ -66,7 +66,7 @@ internal object SmokeStill {
             val startOffset = rnd.nextFloat()
             val riseSpeedFactor = 0.85f + rnd.nextFloat() * 0.8f
             val radiusBaseFrac = 0.05f + rnd.nextFloat() * 0.06f
-            val swayFreq = 0.3f + rnd.nextFloat() * 0.6f
+            val swayCycles = 1
             val swayPhase = rnd.nextFloat() * 2f * PI.toFloat()
             val swayAmpFrac = 0.08f + rnd.nextFloat() * 0.12f
             val alphaBase = 0.14f + rnd.nextFloat() * 0.16f
@@ -74,7 +74,7 @@ internal object SmokeStill {
 
             val raw = drift * riseSpeedFactor + startOffset
             val heightFrac = raw - floor(raw)
-            val sway = sin(drift * swayFreq + swayPhase) * swayAmpFrac * heightFrac * w
+            val sway = sin(drift * swayCycles + swayPhase) * swayAmpFrac * heightFrac * w
             val wind = (((drift * windMul) % 1f) + 1f) % 1f * w * 0.35f
             val x = ((((x0 + wind / w) % 1f) + 1f) % 1f) * w + sway
             val y = (1f - heightFrac) * h

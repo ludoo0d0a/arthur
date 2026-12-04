@@ -60,7 +60,7 @@ internal object MarbleCausticsStill {
             val y0: Float,
             val radiusFrac: Float,
             val bobAmp: Float,
-            val bobFreq: Float,
+            val bobCycles: Int,
             val bobPhase: Float,
             val highlightAngle: Float,
             val colorIndex: Int,
@@ -73,7 +73,7 @@ internal object MarbleCausticsStill {
                 y0 = 0.28f + rnd.nextFloat() * 0.24f,
                 radiusFrac = 0.1f + rnd.nextFloat() * 0.08f,
                 bobAmp = 0.008f + rnd.nextFloat() * 0.012f,
-                bobFreq = 0.2f + rnd.nextFloat() * 0.3f,
+                bobCycles = 1,
                 bobPhase = rnd.nextFloat() * 2f * PI.toFloat(),
                 highlightAngle = -1.1f + rnd.nextFloat() * 0.7f,
                 colorIndex = i,
@@ -82,7 +82,7 @@ internal object MarbleCausticsStill {
 
         for (j in 0 until orbCount * 5) {
             val orb = orbs[j % orbCount]
-            val bob = orb.bobAmp * sin(time * orb.bobFreq + orb.bobPhase)
+            val bob = orb.bobAmp * sin(time * orb.bobCycles + orb.bobPhase)
             val cx = orb.x0 * w
             val cy = (orb.y0 + bob) * h
             val r = orb.radiusFrac * minDim
@@ -91,10 +91,10 @@ internal object MarbleCausticsStill {
             val lengthFrac = 0.08f + rnd.nextFloat() * 0.14f
             val curve = 0.02f + rnd.nextFloat() * 0.05f
             val thickness = (0.008f + rnd.nextFloat() * 0.012f) * minDim
-            val shimmerFreq = 0.3f + rnd.nextFloat() * 0.6f
+            val shimmerCycles = 1
             val shimmerPhase = rnd.nextFloat() * 2f * PI.toFloat()
             val alpha = 0.12f + rnd.nextFloat() * 0.2f
-            val shimmer = 0.55f + 0.45f * (0.5f + 0.5f * sin(time * shimmerFreq + shimmerPhase))
+            val shimmer = 0.55f + 0.45f * (0.5f + 0.5f * sin(time * shimmerCycles + shimmerPhase))
             val tint = palette.colorAt(orb.colorIndex)
             val tr = Color.red(tint)
             val tg = Color.green(tint)
@@ -139,7 +139,7 @@ internal object MarbleCausticsStill {
         }
 
         orbs.forEach { orb ->
-            val bob = orb.bobAmp * sin(time * orb.bobFreq + orb.bobPhase)
+            val bob = orb.bobAmp * sin(time * orb.bobCycles + orb.bobPhase)
             val cx = orb.x0 * w
             val cy = (orb.y0 + bob) * h
             val r = orb.radiusFrac * minDim

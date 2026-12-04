@@ -8,6 +8,8 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -38,20 +40,22 @@ internal object SmogStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        val drift = phase + rotationDeg * PI.toFloat() / 180f
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
         val dim = 0.7f + 0.3f * pulse
         for (i in 0 until 7) {
             val x0 = rnd.nextFloat()
             val yFrac = 0.15f + rnd.nextFloat() * 0.7f
-            val direction = if (i % 2 == 0) 1f else -1f
-            val speedMul = (0.08f + rnd.nextFloat() * 0.14f) * direction
+            val direction = if (i % 2 == 0) 1 else -1
+            val driftCycles = seededCycles(i * 53 + 11, 1, 2) * direction
             val widthFrac = 0.40f + rnd.nextFloat() * 0.45f
             val heightFrac = 0.08f + rnd.nextFloat() * 0.14f
             val bobAmp = 0.004f + rnd.nextFloat() * 0.016f
-            val bobFreq = 0.2f + rnd.nextFloat() * 0.6f
+            val bobCycles = seededCycles(i * 89 + 29, 1, 2)
             val alphaBase = if (i < 2) 0.12f + rnd.nextFloat() * 0.16f else 0.08f + rnd.nextFloat() * 0.10f
-            val x = (((x0 + drift * speedMul) % 1f) + 1f) % 1f * w
-            val y = yFrac * h + sin(drift * bobFreq) * bobAmp * h
+            // Integer wraps so x matches at seam; bob is integer-cycle sin (no linear y+=time).
+            val x = phase01(x0 + t01 * driftCycles) * w
+            val y = yFrac * h + sin(t01 * twoPi * bobCycles) * bobAmp * h
             val rw = widthFrac * w
             val rh = heightFrac * h
             val tint = palette.colorAt(i)

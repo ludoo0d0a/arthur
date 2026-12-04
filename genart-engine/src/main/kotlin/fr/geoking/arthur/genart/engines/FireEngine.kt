@@ -18,10 +18,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
-import fr.geoking.arthur.genart.fbm2D
 import fr.geoking.arthur.genart.loopedFbm
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -51,8 +51,8 @@ internal fun FireEngine(
                 widthFrac = seededRange(i * 29 + 7, 0.04f, 0.12f),
                 heightFrac = seededRange(i * 41 + 11, 0.4f, 0.85f),
                 swayAmp = seededRange(i * 53 + 13, 0.02f, 0.08f),
-                swayFreq = seededRange(i * 67 + 19, 0.8f, 2.5f),
-                flickerFreq = seededRange(i * 79 + 23, 1.5f, 4.0f),
+                swayCycles = seededCycles(i * 67 + 19, 1, 2),
+                flickerCycles = seededCycles(i * 79 + 23, 2, 4),
                 flickerPhase = seededRange(i * 89 + 29, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -73,15 +73,16 @@ internal fun FireEngine(
         val h = size.height
         val minDim = w.coerceAtMost(h)
         drawRect(color = Color(0xFF050201))
-        val time = phase01(t) * (2f * PI.toFloat())
+        val t01 = phase01(t)
+        val time = t01 * (2f * PI.toFloat())
         val activeDim = if (isActive) 1f else 0.55f
         for (index in 0 until tongues.size) {
             val tongue = tongues[index]
-            val noiseX = fbm2D(time * 0.5f, tongue.baseX * 10f, octaves = 2, seedOffset = tongue.colorIndex * 101)
-            val sway = sin(time * tongue.swayFreq + tongue.flickerPhase) * tongue.swayAmp
-            val fRange = flickerRange(time, tongue.flickerFreq, tongue.flickerPhase)
+            val noiseX = loopedFbm(t01, radius = 1.2f, octaves = 2, seedOffset = tongue.colorIndex * 101)
+            val sway = sin(time * tongue.swayCycles + tongue.flickerPhase) * tongue.swayAmp
+            val fRange = flickerRange(time, tongue.flickerCycles, tongue.flickerPhase)
             val baseX = phase01(tongue.baseX + sway * noiseX) * w
-            val breath = 0.85f + 0.15f * loopedFbm(time * 0.3f, radius = 1.0f, octaves = 2, seedOffset = tongue.colorIndex * 307)
+            val breath = 0.85f + 0.15f * loopedFbm(t01, radius = 1.0f, octaves = 2, seedOffset = tongue.colorIndex * 307)
             val height = tongue.heightFrac * breath * minDim
             val halfWidth = tongue.widthFrac * minDim * fRange
             val tint = TonalPalette.pick(paletteColors, tongue.colorIndex)
@@ -132,8 +133,8 @@ internal fun FireEngine(
     }
 }
 
-private fun flickerRange(time: Float, freq: Float, phase: Float): Float {
-    val f = 0.5f + 0.3f * sin(time * freq + phase) + 0.2f * sin(time * freq * 2.3f + phase * 1.7f)
+private fun flickerRange(time: Float, cycles: Int, phase: Float): Float {
+    val f = 0.5f + 0.3f * sin(time * cycles + phase) + 0.2f * sin(time * cycles * 2 + phase * 1.7f)
     return f.coerceIn(0.2f, 1f)
 }
 
@@ -142,8 +143,8 @@ private data class TongueSeed(
     val widthFrac: Float,
     val heightFrac: Float,
     val swayAmp: Float,
-    val swayFreq: Float,
-    val flickerFreq: Float,
+    val swayCycles: Int,
+    val flickerCycles: Int,
     val flickerPhase: Float,
     val colorIndex: Int,
 )

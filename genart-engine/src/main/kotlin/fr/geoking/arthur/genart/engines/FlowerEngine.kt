@@ -23,6 +23,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -41,7 +42,7 @@ private data class FlowerSeed(
     val colorIndex: Int,
     val colorMix: Float,
     val openClosePhase: Float,
-    val openCloseSpeed: Float,
+    val openCloseCycles: Int,
     val swayPhase: Float,
     val swayAmp: Float,
     val stemCurveOffset: Float,
@@ -53,7 +54,7 @@ private data class PollenParticleSeed(
     val size: Float,
     val speedY: Float,
     val swayAmp: Float,
-    val swayFreq: Float,
+    val swayCycles: Int,
     val alpha: Float,
     val colorIndex: Int,
 )
@@ -85,7 +86,7 @@ internal fun FlowerEngine(
                 colorIndex = i,
                 colorMix = seededRange(i * 97 + 31, 0.2f, 0.8f),
                 openClosePhase = seededRange(i * 103 + 37, 0f, 2f * PI.toFloat()),
-                openCloseSpeed = seededRange(i * 109 + 41, 0.7f, 1.3f),
+                openCloseCycles = seededCycles(i * 109 + 41, 1, 1),
                 swayPhase = seededRange(i * 113 + 43, 0f, 2f * PI.toFloat()),
                 swayAmp = seededRange(i * 127 + 47, 0.02f, 0.05f),
                 stemCurveOffset = seededRange(i * 131 + 53, -0.08f, 0.08f),
@@ -102,7 +103,7 @@ internal fun FlowerEngine(
                 size = seededRange(i * 23 + 11, 1.5f, 4f),
                 speedY = seededRange(i * 29 + 13, 0.05f, 0.15f),
                 swayAmp = seededRange(i * 31 + 17, 0.02f, 0.06f),
-                swayFreq = seededRange(i * 37 + 19, 0.3f, 1.2f),
+                swayCycles = seededCycles(i * 37 + 19, 1, 1),
                 alpha = seededRange(i * 41 + 23, 0.25f, 0.65f),
                 colorIndex = i,
             )
@@ -164,7 +165,7 @@ internal fun FlowerEngine(
         // Floating ambient pollen particles
         pollens.forEach { p ->
             val py = phase01(p.y0 - time * p.speedY) * h
-            val px = phase01(p.x0 + sin(time * 2f * PI.toFloat() * p.swayFreq) * p.swayAmp) * w
+            val px = phase01(p.x0 + sin(time * 2f * PI.toFloat() * p.swayCycles) * p.swayAmp) * w
             val pColor = TonalPalette.brightness(
                 TonalPalette.mix(Color(0xFFFFF2A8), TonalPalette.pick(paletteColors, p.colorIndex), 0.4f),
                 brightness,
@@ -179,7 +180,7 @@ internal fun FlowerEngine(
         // Draw flowers
         flowers.forEach { f ->
             // Bloom / opening & closing animation factor (smooth slow cycle)
-            val openFactor = sin01(time * 2f * PI.toFloat() * f.openCloseSpeed + f.openClosePhase)
+            val openFactor = sin01(time * 2f * PI.toFloat() * f.openCloseCycles + f.openClosePhase)
             val bloom = (0.18f + 0.82f * openFactor) * activeScale // 0.18 (bud) to 1.0 (bloomed)
 
             // Sway movement

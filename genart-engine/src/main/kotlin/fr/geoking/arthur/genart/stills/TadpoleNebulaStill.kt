@@ -176,8 +176,9 @@ internal object TadpoleNebulaStill {
         for (i in 0 until 18) {
             val angle = rnd.nextFloat() * 2f * PI.toFloat()
             val rr = (0.02f + rnd.nextFloat() * 0.12f) * minDim
-            val x = clusterCx + cos(angle + t01 * 0.15f) * rr
-            val y = clusterCy + sin(angle + t01 * 0.15f) * rr
+            val spin = (loopedFbm(t01, 1.1f, seedOffset = i * 61 + 19) * 2f - 1f) * 0.15f
+            val x = clusterCx + cos(angle + spin) * rr
+            val y = clusterCy + sin(angle + spin) * rr
             val core = (0.0016f + rnd.nextFloat() * 0.0028f) * minDim
             val a = (0.5f + rnd.nextFloat() * 0.45f) * dim
             paint.shader = RadialGradient(

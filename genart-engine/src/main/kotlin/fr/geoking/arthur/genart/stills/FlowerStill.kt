@@ -9,6 +9,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -61,7 +62,7 @@ internal object FlowerStill {
                 colorIndex = i,
                 colorMix = seededRange(seed + 31, 0.2f, 0.8f),
                 openClosePhase = seededRange(seed + 37, 0f, 2f * PI.toFloat()),
-                openCloseSpeed = seededRange(seed + 41, 0.7f, 1.3f),
+                openCloseCycles = seededCycles(seed + 41, 1, 1),
                 swayPhase = seededRange(seed + 43, 0f, 2f * PI.toFloat()),
                 swayAmp = seededRange(seed + 47, 0.02f, 0.05f),
                 stemCurveOffset = seededRange(seed + 53, -0.08f, 0.08f),
@@ -96,11 +97,11 @@ internal object FlowerStill {
             val pSize = seededRange(pSeed + 11, 1.5f, 4f)
             val speedY = seededRange(pSeed + 13, 0.05f, 0.15f)
             val swayAmp = seededRange(pSeed + 17, 0.02f, 0.06f)
-            val swayFreq = seededRange(pSeed + 19, 0.3f, 1.2f)
+            val swayCycles = seededCycles(pSeed + 19, 1, 1)
             val alpha = seededRange(pSeed + 23, 0.25f, 0.65f)
 
             val py = phase01(y0 - time * speedY) * h
-            val px = phase01(x0 + sin(time * 2f * PI.toFloat() * swayFreq) * swayAmp) * w
+            val px = phase01(x0 + sin(time * 2f * PI.toFloat() * swayCycles) * swayAmp) * w
             val tint = mixColors(0xFFFFF2A8.toInt(), palette.colorAt(p % 5), 0.4f)
             paint.color = Color.argb(
                 (alpha * 255).toInt().coerceIn(0, 255),
@@ -112,7 +113,7 @@ internal object FlowerStill {
 
         // Draw Flowers
         seedList.forEach { f ->
-            val openFactor = sin01(time * 2f * PI.toFloat() * f.openCloseSpeed + f.openClosePhase)
+            val openFactor = sin01(time * 2f * PI.toFloat() * f.openCloseCycles + f.openClosePhase)
             val bloom = 0.18f + 0.82f * openFactor
 
             val swayTime = time * 2f * PI.toFloat() + f.swayPhase
@@ -362,7 +363,7 @@ private data class StillFlowerSeed(
     val colorIndex: Int,
     val colorMix: Float,
     val openClosePhase: Float,
-    val openCloseSpeed: Float,
+    val openCloseCycles: Int,
     val swayPhase: Float,
     val swayAmp: Float,
     val stemCurveOffset: Float,

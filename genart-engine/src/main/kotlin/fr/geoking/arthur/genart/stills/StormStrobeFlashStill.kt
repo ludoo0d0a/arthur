@@ -63,7 +63,7 @@ internal object StormStrobeFlashStill {
 
         // Keep the foreground clouds soft and dark so the flash remains a brief background event.
         repeat(6) { index ->
-            val xRaw = (index + 0.35f) / 6f + (cloudMotion - 0.5f) * 0.22f + t01 * 0.35f
+            val xRaw = (index + 0.35f) / 6f + (cloudMotion - 0.5f) * 0.22f + t01
             val x = ((xRaw % 1f) + 1f) % 1f
             val y = 0.48f + (index % 3) * 0.07f
             val rx = minDim * (0.26f + (index % 3) * 0.05f)

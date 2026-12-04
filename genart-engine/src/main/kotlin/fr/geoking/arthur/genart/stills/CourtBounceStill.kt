@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -24,7 +25,8 @@ internal object CourtBounceStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val dim = 0.65f + 0.35f * pulse
-        val cycle = (((phase / (2f * PI.toFloat())) + rotationDeg / 360f) % 1f + 1f) % 1f
+        val cycle = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         paint.style = Paint.Style.FILL
         paint.color = Color.rgb(3, 16, 8)
@@ -50,16 +52,17 @@ internal object CourtBounceStill {
             canvas.drawRect(w * 0.5f - 1.5f, y0, w * 0.5f + 1.5f, y0 + dashH, paint)
         }
 
-        val leftY = h * 0.5f + sin(cycle * 2f * PI.toFloat()) * h * 0.22f
-        val rightY = h * 0.5f + sin(cycle * 2f * PI.toFloat() + 1.7f) * h * 0.2f
+        val leftY = h * 0.5f + sin(cycle * twoPi) * h * 0.22f
+        val rightY = h * 0.5f + sin(cycle * twoPi + 1.7f) * h * 0.2f
         val paddleW = w * 0.018f
         val paddleH = h * 0.14f
         paint.color = Color.argb((220 * dim).toInt(), gr, gg, gb)
         canvas.drawRect(margin * 1.6f, leftY - paddleH * 0.5f, margin * 1.6f + paddleW, leftY + paddleH * 0.5f, paint)
         canvas.drawRect(w - margin * 1.6f - paddleW, rightY - paddleH * 0.5f, w - margin * 1.6f, rightY + paddleH * 0.5f, paint)
 
-        val triX = abs(((sin(cycle * 2f * PI.toFloat()) + 1.0) / 2.0).toFloat() * 2f - 1f)
-        val triY = abs(((sin(cycle * 3.2f * PI.toFloat() + 0.4f) + 1.0) / 2.0).toFloat() * 2f - 1f)
+        // Integer-cycle triangle waves (was 3.2*PI = 1.6 cycles).
+        val triX = abs(((sin(cycle * twoPi) + 1.0) / 2.0).toFloat() * 2f - 1f)
+        val triY = abs(((sin(cycle * twoPi * 2 + 0.4f) + 1.0) / 2.0).toFloat() * 2f - 1f)
         val bx = margin * 2.2f + triX * (w - margin * 4.4f)
         val by = margin * 2f + triY * (h - margin * 4f)
         val ballR = minOf(w, h) * 0.014f

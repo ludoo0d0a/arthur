@@ -22,6 +22,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -49,13 +50,13 @@ internal fun SoftCausticsEngine(
                 curveFrac = seededRange(i * 43 + 13, 0.03f, 0.09f),
                 angle = seededRange(i * 53 + 17, 0f, 2f * PI.toFloat()),
                 thicknessFrac = seededRange(i * 61 + 19, 0.004f, 0.01f),
-                driftFreq1 = seededRange(i * 71 + 23, 0.4f, 0.9f),
-                driftFreq2 = seededRange(i * 79 + 29, 0.9f, 1.7f),
-                driftFreq3 = seededRange(i * 89 + 31, 1.7f, 2.6f),
+                driftCycles1 = seededCycles(i * 71 + 23, 1, 1),
+                driftCycles2 = seededCycles(i * 79 + 29, 1, 2),
+                driftCycles3 = seededCycles(i * 89 + 31, 2, 3),
                 driftPhase1 = seededRange(i * 97 + 37, 0f, 2f * PI.toFloat()),
                 driftPhase2 = seededRange(i * 103 + 41, 0f, 2f * PI.toFloat()),
                 driftPhase3 = seededRange(i * 109 + 43, 0f, 2f * PI.toFloat()),
-                shimmerFreq = seededRange(i * 113 + 47, 0.3f, 0.8f),
+                shimmerCycles = seededCycles(i * 113 + 47, 1, 1),
                 shimmerPhase = seededRange(i * 127 + 53, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -90,11 +91,11 @@ internal fun SoftCausticsEngine(
             val timeAngle = phase01(t) * 2f * PI.toFloat()
 
             streaks.forEach { streak ->
-                val driftX = sin(timeAngle * streak.driftFreq1 + streak.driftPhase1) * 0.02f +
-                    sin(timeAngle * streak.driftFreq2 + streak.driftPhase2) * 0.012f +
-                    sin(timeAngle * streak.driftFreq3 + streak.driftPhase3) * 0.006f
-                val driftY = sin(timeAngle * streak.driftFreq2 + streak.driftPhase3) * 0.018f +
-                    sin(timeAngle * streak.driftFreq3 + streak.driftPhase1) * 0.01f
+                val driftX = sin(timeAngle * streak.driftCycles1 + streak.driftPhase1) * 0.02f +
+                    sin(timeAngle * streak.driftCycles2 + streak.driftPhase2) * 0.012f +
+                    sin(timeAngle * streak.driftCycles3 + streak.driftPhase3) * 0.006f
+                val driftY = sin(timeAngle * streak.driftCycles2 + streak.driftPhase3) * 0.018f +
+                    sin(timeAngle * streak.driftCycles3 + streak.driftPhase1) * 0.01f
                 val cx = (phase01(streak.xFrac + driftX * activeFactor)) * w
                 val cy = (phase01(streak.yFrac + driftY * activeFactor)) * h
 
@@ -117,7 +118,7 @@ internal fun SoftCausticsEngine(
                     quadraticTo(ctrlX, ctrlY, endX, endY)
                 }
 
-                val shimmer = sin01(timeAngle * streak.shimmerFreq + streak.shimmerPhase)
+                val shimmer = sin01(timeAngle * streak.shimmerCycles + streak.shimmerPhase)
                 val baseColor = TonalPalette.mix(
                     Color(0xFF7FE9FF),
                     TonalPalette.pick(paletteColors, streak.colorIndex),
@@ -143,13 +144,13 @@ private data class CausticStreakSeed(
     val curveFrac: Float,
     val angle: Float,
     val thicknessFrac: Float,
-    val driftFreq1: Float,
-    val driftFreq2: Float,
-    val driftFreq3: Float,
+    val driftCycles1: Int,
+    val driftCycles2: Int,
+    val driftCycles3: Int,
     val driftPhase1: Float,
     val driftPhase2: Float,
     val driftPhase3: Float,
-    val shimmerFreq: Float,
+    val shimmerCycles: Int,
     val shimmerPhase: Float,
     val colorIndex: Int,
 )

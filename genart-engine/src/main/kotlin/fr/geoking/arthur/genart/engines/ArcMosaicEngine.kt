@@ -19,11 +19,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
+import fr.geoking.arthur.genart.loopSin01
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
-import fr.geoking.arthur.genart.sin01
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.PI
@@ -43,7 +44,8 @@ internal fun ArcMosaicEngine(
         List(cols * cols) { i ->
             ArcTile(
                 rot0 = seededUnit(i * 17 + 3) * 4f, // 0..4 quarter turns
-                speedMul = seededRange(i * 41 + 11, 0.15f, 0.45f),
+                // Even quarter-turns only (180°/360°) so Truchet tiles match at Restart.
+                turnCycles = seededCycles(i * 41 + 11, 1, 2) * 2,
                 colorIndex = i,
                 strokeFrac = seededRange(i * 53 + 13, 0.06f, 0.12f),
             )
@@ -73,15 +75,15 @@ internal fun ArcMosaicEngine(
             val row = index / cols
             val cx = originX + (col + 0.5f) * cell
             val cy = originY + (row + 0.5f) * cell
-            val rotDeg = (tile.rot0 + time * tile.speedMul * 4f) * 90f
-            val envelope = sin01((time + tile.rot0 * 0.25f) * tile.speedMul * 2f * PI.toFloat())
+            val rotDeg = (tile.rot0 + time * tile.turnCycles) * 90f
+            val envelope = loopSin01(time, cycles = tile.turnCycles, phase = tile.rot0 * 0.25f * 2f * PI.toFloat())
             val appear = if (envelope < 0.05f) 0f else envelope
             if (appear <= 0f) return@forEachIndexed
             val tint = TonalPalette.brightness(
                 TonalPalette.pick(paletteColors, tile.colorIndex),
                 brightness,
             )
-            val strokePulse = 0.85f + 0.3f * sin(time * 2f * PI.toFloat() * tile.speedMul + tile.rot0)
+            val strokePulse = 0.85f + 0.3f * sin(time * 2f * PI.toFloat() * tile.turnCycles + tile.rot0)
             val stroke = cell * tile.strokeFrac * strokePulse
             val arcSize = cell * 0.92f
             rotate(degrees = rotDeg, pivot = Offset(cx, cy)) {
@@ -117,7 +119,7 @@ internal fun ArcMosaicEngine(
 
 private data class ArcTile(
     val rot0: Float,
-    val speedMul: Float,
+    val turnCycles: Int,
     val colorIndex: Int,
     val strokeFrac: Float,
 )

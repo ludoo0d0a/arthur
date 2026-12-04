@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.genartSoftBlur
@@ -45,7 +46,7 @@ internal fun SmokeEngine(
                 startOffset = seededUnit(i * 29 + 7),
                 riseSpeedFactor = seededRange(i * 41 + 11, 0.85f, 1.65f),
                 radiusBaseFrac = seededRange(i * 53 + 13, 0.05f, 0.11f),
-                swayFreq = seededRange(i * 67 + 19, 0.3f, 0.9f),
+                swayCycles = seededCycles(i * 67 + 19, 1, 1),
                 swayPhase = seededRange(i * 79 + 23, 0f, 2f * PI.toFloat()),
                 swayAmpFrac = seededRange(i * 89 + 29, 0.08f, 0.2f),
                 alphaBase = seededRange(i * 101 + 31, 0.14f, 0.3f),
@@ -86,7 +87,7 @@ internal fun SmokeEngine(
 
             fun drawWisp(wisp: SmokeWispSeed, offset: Float) {
                 val heightFrac = phase01(t * wisp.riseSpeedFactor * driftScale + wisp.startOffset + offset)
-                val sway = sin(time * wisp.swayFreq + wisp.swayPhase) * wisp.swayAmpFrac * heightFrac * w
+                val sway = sin(time * wisp.swayCycles + wisp.swayPhase) * wisp.swayAmpFrac * heightFrac * w
                 val wind = phase01(t * wisp.windMul * driftScale) * w * 0.35f
                 val x = phase01(wisp.x0 + wind / w) * w + sway
                 val y = (1f - heightFrac) * h
@@ -127,7 +128,7 @@ private data class SmokeWispSeed(
     val startOffset: Float,
     val riseSpeedFactor: Float,
     val radiusBaseFrac: Float,
-    val swayFreq: Float,
+    val swayCycles: Int,
     val swayPhase: Float,
     val swayAmpFrac: Float,
     val alphaBase: Float,

@@ -117,10 +117,10 @@ internal fun BrickCascadeEngine(
         )
 
         // Ball bounce (triangle-ish path)
-        val bx = marginX + abs(sin01(cycle * 2.4f * PI.toFloat()) * 2f - 1f) * (w - marginX * 2f)
+        val bx = marginX + abs(sin01(cycle * 2f * PI.toFloat() * 2f) * 2f - 1f) * (w - marginX * 2f)
         val byTop = marginTop + brickAreaH + h * 0.05f
         val byBot = paddleY - h * 0.03f
-        val by = byTop + abs(sin01(cycle * 3.6f * PI.toFloat() + 0.6f) * 2f - 1f) * (byBot - byTop)
+        val by = byTop + abs(sin01(cycle * 2f * PI.toFloat() * 2f + 0.6f) * 2f - 1f) * (byBot - byTop)
         val ballR = minOf(w, h) * 0.012f
         val ball = TonalPalette.brightness(Color(0xFFFFF6E8), brightness * dim)
         drawCircle(color = TonalPalette.withAlpha(ball, 0.25f * dim), radius = ballR * 2.2f, center = Offset(bx, by))

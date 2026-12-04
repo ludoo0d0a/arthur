@@ -6,6 +6,8 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -26,7 +28,8 @@ internal object HeatHazeStill {
         val rnd = Random(generation)
         val w = size.toFloat()
         val h = size.toFloat()
-        val t01 = ((phase / (2f * PI.toFloat()) + rotationDeg / 360f) % 1f + 1f) % 1f
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         val groundTop = palette.colorAt(0)
         val groundMid = palette.colorAt(1)
@@ -50,16 +53,17 @@ internal object HeatHazeStill {
             val thicknessFrac = 0.02f + rnd.nextFloat() * 0.025f
             val widthFrac = 0.82f + rnd.nextFloat() * 0.15f
             val shimmerAmpFrac = 0.025f + rnd.nextFloat() * 0.045f
-            val shimmerFreq = 1.4f + rnd.nextFloat() * 1.8f
-            val shimmerPhase = rnd.nextFloat() * 2f * PI.toFloat()
-            val driftSpeed = 0.05f + rnd.nextFloat() * 0.09f
+            val shimmerCycles = seededCycles(i * 29 + 17, 1, 3)
+            val shimmerPhase = rnd.nextFloat() * twoPi
+            val driftCycles = seededCycles(i * 31 + 7, 1, 2)
             val verticalWobble = 0.004f + rnd.nextFloat() * 0.014f
             val alphaBase = 0.06f + rnd.nextFloat() * 0.1f
 
-            val drift = ((t01 * driftSpeed) % 1f + 1f) % 1f * 2f * PI.toFloat()
-            val shimmer = sin(t01 * shimmerFreq * 2f * PI.toFloat() + shimmerPhase) *
+            val drift = t01 * twoPi * driftCycles
+            val shimmer = sin(t01 * twoPi * shimmerCycles + shimmerPhase) *
                 shimmerAmpFrac * shimmerScale
-            val yWobble = sin(t01 * shimmerFreq * PI.toFloat() + shimmerPhase) *
+            // Full-period 2π (not half-period PI) so yWobble matches at loop seam.
+            val yWobble = sin(t01 * twoPi * shimmerCycles + shimmerPhase) *
                 verticalWobble * shimmerScale
             val bandWidth = widthFrac * w
             val centerX = w * 0.5f + (shimmer + sin(drift) * 0.01f) * w

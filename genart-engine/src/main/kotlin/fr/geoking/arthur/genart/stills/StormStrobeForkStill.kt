@@ -29,7 +29,8 @@ internal object StormStrobeForkStill {
         val h = size.toFloat()
         val minDim = minOf(w, h)
         val t01 = ((phase % (2f * PI.toFloat())) / (2f * PI.toFloat())).let { if (it < 0f) it + 1f else it }
-        val drift = (loopedFbm(t01, radius = 1.3f, octaves = 2, seedOffset = 9) - 0.5f) * w * 0.04f
+        val cloudDrift = loopedFbm(t01, radius = 1.3f, octaves = 2, seedOffset = 9)
+        val drift = (cloudDrift - 0.5f) * w * 0.18f + kotlin.math.sin(t01 * 2f * PI.toFloat()) * w * 0.11f
 
         paint.style = Paint.Style.FILL
         paint.shader = android.graphics.LinearGradient(

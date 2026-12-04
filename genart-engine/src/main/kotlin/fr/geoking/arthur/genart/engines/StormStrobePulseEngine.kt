@@ -75,8 +75,9 @@ internal fun StormStrobePulseEngine(
             size = Size(w * 1.16f, h * 0.38f),
         )
         for (i in 0 until count) {
-            val xRaw = (i + 0.5f) / count * w + (loopedFbm(time, radius = 1.25f, seedOffset = 37 + i * 11) - 0.5f) * w * 0.22f + time * w * 0.32f
-            val x = ((xRaw % (w * 1.2f)) + w * 1.2f) % (w * 1.2f) - w * 0.1f
+            val span = w * 1.2f
+            val xRaw = (i + 0.5f) / count * w + (loopedFbm(time, radius = 1.25f, seedOffset = 37 + i * 11) - 0.5f) * w * 0.22f + time * span
+            val x = ((xRaw % span) + span) % span - w * 0.1f
             val y = cloudY + h * (0.01f + 0.035f * (i % 2))
             val cloudWidth = w * (0.30f + 0.14f * loopedFbm(time, seedOffset = 71 + i * 7))
             drawOval(

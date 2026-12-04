@@ -97,7 +97,7 @@ internal fun CourtBounceEngine(
 
         // Ball path: triangle-wave bounce in x/y for a calm rally
         val bx = margin * 2.2f + abs(sin01(cycle * 2f * PI.toFloat()) * 2f - 1f) * (w - margin * 4.4f)
-        val by = margin * 2f + abs(sin01(cycle * 3.2f * PI.toFloat() + 0.4f) * 2f - 1f) * (h - margin * 4f)
+        val by = margin * 2f + abs(sin01(cycle * 2f * PI.toFloat() * 2f + 0.4f) * 2f - 1f) * (h - margin * 4f)
         val ballR = minOf(w, h) * 0.014f
         drawCircle(
             color = TonalPalette.withAlpha(green, 0.95f * dim),

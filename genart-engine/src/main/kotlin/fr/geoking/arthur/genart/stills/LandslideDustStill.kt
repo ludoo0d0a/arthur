@@ -47,12 +47,12 @@ internal object LandslideDustStill {
             val widthFrac = 0.4f + rnd.nextFloat() * 0.45f
             val heightFrac = 0.1f + rnd.nextFloat() * 0.12f
             val bobAmp = 0.006f + rnd.nextFloat() * 0.016f
-            val bobFreq = 0.15f + rnd.nextFloat() * 0.35f
+            val bobCycles = 1
             val alphaBase = 0.1f + rnd.nextFloat() * 0.14f
             val x = (((x0 + drift * speedMul) % 1f) + 1f) % 1f * w
             val puffUp = (dim - 0.75f) * 0.08f * h
-            val settle = (((drift % 1f) + 1f) % 1f) * 0.03f * h
-            val y = (yFrac * h + sin(drift * bobFreq) * bobAmp * h - puffUp + settle).coerceIn(h * 0.58f, h)
+            val settle = sin(drift) * 0.015f * h
+            val y = (yFrac * h + sin(drift * bobCycles) * bobAmp * h - puffUp + settle).coerceIn(h * 0.58f, h)
             val rw = widthFrac * w
             val rh = heightFrac * h * (0.9f + 0.2f * dim)
             val tint = palette.colorAt(i)

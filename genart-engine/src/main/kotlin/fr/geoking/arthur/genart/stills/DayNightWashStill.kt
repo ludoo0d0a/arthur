@@ -54,9 +54,9 @@ internal object DayNightWashStill {
                 val x = rnd.nextFloat() * w
                 val y = rnd.nextFloat() * h
                 val radius = 1.0f + rnd.nextFloat() * 1.6f
-                val twinkleFreq = 0.3f + rnd.nextFloat() * 0.7f
+                val twinkleCycles = 1
                 val phaseOffset = rnd.nextFloat() * 2f * PI.toFloat()
-                val twinkle = 0.5f + 0.5f * sin(phase * twinkleFreq + phaseOffset)
+                val twinkle = 0.5f + 0.5f * sin(phase * twinkleCycles + phaseOffset)
                 val tint = palette.colorAt(i)
                 val alpha = nightAmount * (0.25f + 0.55f * twinkle) * (0.6f + 0.4f * pulse)
                 paint.color = Color.argb(

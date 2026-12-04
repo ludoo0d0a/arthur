@@ -9,6 +9,9 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.loopedFbm
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -35,7 +38,8 @@ internal object LavaSunStill {
         val cy = h * 0.5f
         val sunR = minDim * 0.34f
         val dim = 0.65f + 0.35f * pulse
-        val time = phase + rotationDeg * PI.toFloat() / 180f
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         paint.color = 0xFF080204.toInt()
         paint.style = Paint.Style.FILL
@@ -62,12 +66,14 @@ internal object LavaSunStill {
         paint.shader = null
 
         for (i in 0 until 6) {
-            val angle = rnd.nextFloat() * 2f * PI.toFloat()
+            val angle = rnd.nextFloat() * twoPi
             val lengthFrac = 0.18f + rnd.nextFloat() * 0.24f
             val widthFrac = 0.04f + rnd.nextFloat() * 0.06f
-            val sway = sin(time * (0.8f + rnd.nextFloat()) + angle) * 0.12f
+            val swayCycles = seededCycles(i * 67 + 19, 1, 2)
+            val noise = loopedFbm(t01, radius = 1f, octaves = 2, seedOffset = i * 307)
+            val sway = sin(t01 * twoPi * swayCycles + angle) * 0.12f * (0.7f + 0.3f * noise)
             val a = angle + sway
-            val length = lengthFrac * minDim
+            val length = lengthFrac * minDim * (0.82f + 0.18f * noise)
             val halfW = widthFrac * minDim
             val baseX = cx + cos(a) * sunR * 0.92f
             val baseY = cy + sin(a) * sunR * 0.92f
@@ -123,7 +129,7 @@ internal object LavaSunStill {
         paint.shader = null
 
         for (i in 0 until 6) {
-            val a = rnd.nextFloat() * 2f * PI.toFloat()
+            val a = rnd.nextFloat() * twoPi
             val d = (0.15f + rnd.nextFloat() * 0.55f) * sunR
             val r = (0.08f + rnd.nextFloat() * 0.1f) * sunR
             paint.color = Color.argb((0.34f * dim * 255).toInt().coerceIn(0, 255), 255, 68, 17)

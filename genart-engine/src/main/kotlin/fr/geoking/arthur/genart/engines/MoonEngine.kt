@@ -23,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.genartSoftBlur
+import fr.geoking.arthur.genart.loopSin01
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -86,7 +88,7 @@ internal fun MoonEngine(
                 alpha = seededRange(i * 31 + 11, 0.12f, 0.34f),
                 radius = 0.8f + seededRange(i * 37 + 13, 0f, 0.9f),
                 phase = seededUnit(i * 41 + 15) * 2f * PI.toFloat(),
-                twinkleSpeed = seededRange(i * 43 + 17, 1.8f, 3.4f),
+                twinkleCycles = seededCycles(i * 43 + 17, 2, 3),
             )
         }
     }
@@ -129,7 +131,7 @@ internal fun MoonEngine(
                 ),
             )
             stars.forEach { star ->
-                val twinkle = sin01(phase01(glowT) * 2f * PI.toFloat() * star.twinkleSpeed + star.phase)
+                val twinkle = loopSin01(phase01(glowT), cycles = star.twinkleCycles, phase = star.phase)
                 val alpha = (star.alpha * (0.5f + 0.5f * twinkle) * 0.7f * dim).coerceIn(0f, 1f)
                 drawCircle(
                     color = Color.White.copy(alpha = alpha),
@@ -168,7 +170,24 @@ internal fun MoonEngine(
             val drift = sin01(phase01(t) * 2f * PI.toFloat()) * minDim * 0.02f
             val cx = w * 0.64f + drift
             val cy = h * 0.5f
-            val bandOffset = (phase01(t) - 0.5f) * 2f * moonR * 1.3f
+            // Twin cloud bands cross-faded for a seamless continuous sweep under Restart.
+            fun drawCloudBand(offset: Float, alphaMul: Float) {
+                val bandOffset = (phase01(offset) - 0.5f) * 2f * moonR * 1.3f
+                val bandPath = Path().apply {
+                    moveTo(cx - moonR * 1.7f - bandOffset, cy - moonR * 0.5f)
+                    quadraticTo(
+                        cx - bandOffset,
+                        cy - moonR * 1.25f,
+                        cx + moonR * 1.7f - bandOffset,
+                        cy - moonR * 0.5f,
+                    )
+                }
+                drawPath(
+                    path = bandPath,
+                    color = TonalPalette.withAlpha(Color(0xFF3E4A66), 0.36f * dim * haloPulse * alphaMul),
+                    style = Stroke(width = moonR * 0.22f, cap = StrokeCap.Round),
+                )
+            }
 
             drawCircle(
                 brush = Brush.radialGradient(
@@ -203,20 +222,12 @@ internal fun MoonEngine(
                 )
             }
 
-            val bandPath = Path().apply {
-                moveTo(cx - moonR * 1.7f - bandOffset, cy - moonR * 0.5f)
-                quadraticBezierTo(
-                    cx - bandOffset,
-                    cy - moonR * 1.25f,
-                    cx + moonR * 1.7f - bandOffset,
-                    cy - moonR * 0.5f,
-                )
-            }
-            drawPath(
-                path = bandPath,
-                color = TonalPalette.withAlpha(Color(0xFF3E4A66), 0.36f * dim * haloPulse),
-                style = Stroke(width = moonR * 0.22f, cap = StrokeCap.Round),
-            )
+            val u = phase01(t)
+            // Soft triangular crossfade so twins meet at the loop seam.
+            val a0 = (1f - kotlin.math.abs(u - 0.5f) * 2f).coerceIn(0.25f, 1f)
+            val a1 = (1f - kotlin.math.abs(phase01(u + 0.5f) - 0.5f) * 2f).coerceIn(0.25f, 1f) // twin
+            drawCloudBand(u, a0)
+            drawCloudBand(u + 0.5f, a1 * 0.55f)
 
             craters.forEach { crater ->
                 val dx = crater.xFrac * moonR
@@ -271,5 +282,5 @@ private data class MoonStarSeed(
     val alpha: Float,
     val radius: Float,
     val phase: Float,
-    val twinkleSpeed: Float,
+    val twinkleCycles: Int,
 )

@@ -105,13 +105,13 @@ internal object DunesStill {
                 val x0 = rnd.nextFloat()
                 val y0Frac = yMin + rnd.nextFloat() * ySpan
                 val jitterAmpFrac = rnd.nextFloat() * 0.022f + 0.006f
-                val jitterFreq = rnd.nextFloat() * 1.6f + 0.6f
+                val jitterCycles = 1 + (rnd.nextFloat() * 2f).toInt().coerceIn(0, 1)
                 val jitterPhase = rnd.nextFloat() * 2f * PI.toFloat()
                 val length = rnd.nextFloat() * 11f + 7f
                 val stroke = 1.6f + rnd.nextFloat() * 1.0f
 
                 val x = (((x0 + phase * speed) % 1f + 1f) % 1f) * w
-                val y = y0Frac * h + sin(phase * jitterFreq * 2f * PI.toFloat() + jitterPhase) * jitterAmpFrac * h
+                val y = y0Frac * h + sin(phase * jitterCycles * 2f * PI.toFloat() + jitterPhase) * jitterAmpFrac * h
                 val alpha = ((0.22f + 0.28f * (1f - y0Frac)) * alphaBoost * 255).toInt().coerceIn(0, 190)
 
                 paint.style = Paint.Style.STROKE

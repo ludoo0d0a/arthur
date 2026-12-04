@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.sin01
 import kotlin.math.PI
@@ -49,7 +50,7 @@ internal fun MarbleCausticsEngine(
                 y0 = seededRange(i * 29 + 7, 0.28f, 0.52f),
                 radiusFrac = seededRange(i * 41 + 11, 0.1f, 0.18f),
                 bobAmp = seededRange(i * 53 + 13, 0.008f, 0.02f),
-                bobFreq = seededRange(i * 67 + 19, 0.2f, 0.5f),
+                bobCycles = seededCycles(i * 67 + 19, 1, 1),
                 bobPhase = seededRange(i * 79 + 23, 0f, 2f * PI.toFloat()),
                 highlightAngle = seededRange(i * 89 + 29, -1.1f, -0.4f),
                 colorIndex = i,
@@ -65,7 +66,7 @@ internal fun MarbleCausticsEngine(
                 lengthFrac = seededRange(j * 31 + 11, 0.08f, 0.22f),
                 curve = seededRange(j * 43 + 13, 0.02f, 0.07f),
                 thicknessFrac = seededRange(j * 59 + 17, 0.008f, 0.02f),
-                shimmerFreq = seededRange(j * 71 + 19, 0.3f, 0.9f),
+                shimmerCycles = seededCycles(j * 71 + 19, 1, 1),
                 shimmerPhase = seededRange(j * 83 + 23, 0f, 2f * PI.toFloat()),
                 alpha = seededRange(j * 97 + 29, 0.12f, 0.32f),
             )
@@ -108,12 +109,12 @@ internal fun MarbleCausticsEngine(
         // Caustic pools under orbs (drawn first)
         caustics.forEach { bloom ->
             val orb = orbs[bloom.orbIndex]
-            val bob = orb.bobAmp * sin(time * orb.bobFreq + orb.bobPhase)
+            val bob = orb.bobAmp * sin(time * orb.bobCycles + orb.bobPhase)
             val cx = orb.x0 * w
             val cy = (orb.y0 + bob) * h
             val r = orb.radiusFrac * minDim
             val floorY = cy + r * 1.15f
-            val shimmer = 0.55f + 0.45f * sin01(time * bloom.shimmerFreq + bloom.shimmerPhase)
+            val shimmer = 0.55f + 0.45f * sin01(time * bloom.shimmerCycles + bloom.shimmerPhase)
             val tint = TonalPalette.brightness(
                 TonalPalette.pick(paletteColors, orb.colorIndex),
                 brightness,
@@ -160,7 +161,7 @@ internal fun MarbleCausticsEngine(
         }
 
         orbs.forEach { orb ->
-            val bob = orb.bobAmp * sin(time * orb.bobFreq + orb.bobPhase)
+            val bob = orb.bobAmp * sin(time * orb.bobCycles + orb.bobPhase)
             val cx = orb.x0 * w
             val cy = (orb.y0 + bob) * h
             val r = orb.radiusFrac * minDim
@@ -235,7 +236,7 @@ private data class CausticOrbSeed(
     val y0: Float,
     val radiusFrac: Float,
     val bobAmp: Float,
-    val bobFreq: Float,
+    val bobCycles: Int,
     val bobPhase: Float,
     val highlightAngle: Float,
     val colorIndex: Int,
@@ -247,7 +248,7 @@ private data class CausticBloomSeed(
     val lengthFrac: Float,
     val curve: Float,
     val thicknessFrac: Float,
-    val shimmerFreq: Float,
+    val shimmerCycles: Int,
     val shimmerPhase: Float,
     val alpha: Float,
 )

@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.loopedFbm
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -34,7 +35,7 @@ private data class GlassOrbLayout(
     val y0: Float = 0.46f,
     val radiusFrac: Float = 0.35f,
     val highlightAngle: Float = -0.72f,
-    val swirlSpin: Float = 1.05f,
+    val swirlCycles: Int = 1,
     val breathAmp: Float = 0.015f,
 )
 
@@ -61,7 +62,7 @@ internal fun GlassOrbEngine(
                 sizeFrac = seededRange(j * 31 + 13, 0.0015f, 0.0045f),
                 driftAmp = seededRange(j * 37 + 17, 0.01f, 0.04f),
                 twinklePhase = seededRange(j * 43 + 23, 0f, 2f * PI.toFloat()),
-                twinkleFreq = seededRange(j * 47 + 29, 0.4f, 1.5f),
+                twinkleCycles = seededCycles(j * 47 + 29, 1, 2),
                 seedOffset = j * 619 + 41,
             )
         }
@@ -149,9 +150,9 @@ internal fun GlassOrbEngine(
             center = Offset(cx, cy),
         )
 
-        val swirl = timeAngle * orb.swirlSpin
+        val swirl = timeAngle * orb.swirlCycles
         val sx = cx + cos(swirl) * r * 0.26f
-        val sy = cy + sin(swirl * 0.88f) * r * 0.2f
+        val sy = cy + sin(swirl) * r * 0.2f
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -182,8 +183,8 @@ internal fun GlassOrbEngine(
             center = Offset(sx2, sy2),
         )
 
-        val sx3 = cx + cos(swirl * 1.35f - 0.9f) * r * 0.18f
-        val sy3 = cy + sin(swirl * 1.1f + 2.6f) * r * 0.14f
+        val sx3 = cx + cos(swirl - 0.9f) * r * 0.18f
+        val sy3 = cy + sin(swirl + 2.6f) * r * 0.14f
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
@@ -204,7 +205,7 @@ internal fun GlassOrbEngine(
             style = Stroke(width = (r * 0.04f).coerceAtLeast(1f)),
         )
 
-        val highlightDrift = sin(timeAngle * 2f) * 0.2f + cos(timeAngle * 0.65f) * 0.14f
+        val highlightDrift = sin(timeAngle * 2f) * 0.2f + cos(timeAngle) * 0.14f
         val highlightAngle = orb.highlightAngle + highlightDrift
         val hx = cx + cos(highlightAngle) * r * 0.42f
         val hy = cy + sin(highlightAngle) * r * 0.42f
@@ -222,8 +223,8 @@ internal fun GlassOrbEngine(
             center = Offset(hx, hy),
         )
 
-        val glintX = cx + r * (0.36f + 0.06f * sin(timeAngle * 1.8f))
-        val glintY = cy - r * (0.14f + 0.04f * cos(timeAngle * 2.2f))
+        val glintX = cx + r * (0.36f + 0.06f * sin(timeAngle * 2f))
+        val glintY = cy - r * (0.14f + 0.04f * cos(timeAngle * 2f))
         drawCircle(
             color = TonalPalette.withAlpha(Color.White, a * 0.58f),
             radius = r * 0.06f,
@@ -235,7 +236,7 @@ internal fun GlassOrbEngine(
             val driftY = (loopedFbm(time, radius = 1.5f, seedOffset = mote.seedOffset + 3) * 2f - 1f) * mote.driftAmp
             val px = phase01(mote.x0 + driftX) * w
             val py = phase01(mote.y0 + driftY) * h
-            val twinkle = 0.35f + 0.65f * (0.5f + 0.5f * sin(timeAngle * mote.twinkleFreq + mote.twinklePhase))
+            val twinkle = 0.35f + 0.65f * (0.5f + 0.5f * sin(timeAngle * mote.twinkleCycles + mote.twinklePhase))
             val mr = mote.sizeFrac * minDim * (0.7f + 0.5f * twinkle)
             drawCircle(
                 color = TonalPalette.withAlpha(Color(0xFFE8E0F0), 0.4f * twinkle * dim),
@@ -252,6 +253,6 @@ private data class GlassOrbDustSeed(
     val sizeFrac: Float,
     val driftAmp: Float,
     val twinklePhase: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val seedOffset: Int,
 )

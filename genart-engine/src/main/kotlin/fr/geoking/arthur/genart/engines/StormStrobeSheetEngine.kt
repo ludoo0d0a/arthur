@@ -99,9 +99,10 @@ internal fun StormStrobeSheetEngine(
         }
 
         clouds.forEachIndexed { index, bank ->
-            val drift = (loopedFbm(time, radius = 1.15f, octaves = 2, seedOffset = index * 37 + 19) - 0.5f) * w * 0.18f + time * w * 0.28f
-            val bob = sin(time * 2f * PI.toFloat() + bank.phase) * h * 0.018f
             val span = w + bank.width * w
+            // Exactly one span wrap per loop so Restart seams match.
+            val drift = (loopedFbm(time, radius = 1.15f, octaves = 2, seedOffset = index * 37 + 19) - 0.5f) * w * 0.18f + time * span
+            val bob = sin(time * 2f * PI.toFloat() + bank.phase) * h * 0.018f
             val cx = ((bank.x * w + drift) % span + span) % span - bank.width * w * 0.25f
             val cy = bank.y * h + bob
             val cloudAlpha = (0.55f + flashAmt * 0.22f) * dim

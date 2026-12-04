@@ -10,6 +10,8 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.GenartStillFx
+import fr.geoking.arthur.genart.loopSin01
+import fr.geoking.arthur.genart.phase01
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -32,10 +34,12 @@ internal object MoonStill {
         val h = size.toFloat()
         val minDim = w.coerceAtMost(h)
         val moonR = minDim * 0.30f
-        val glowPulse = 0.88f + 0.12f * ((sin(phase + rotationDeg * PI.toFloat() / 180f) + 1f) / 2f)
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val glowPulse = 0.88f + 0.12f * loopSin01(t01)
         val dim = 0.65f + 0.35f * pulse
-        val drift = ((sin(phase * 2f * PI.toFloat()) + 1f) / 2f) * minDim * 0.02f
-        val bandOffset = (phase - 0.5f) * 2f * moonR * 1.3f
+        val drift = loopSin01(t01) * minDim * 0.02f
+        // Sin oscillation (not linear sweep) so t=0 and t=1 match for preview video seams.
+        val bandOffset = sin(t01 * 2f * PI.toFloat()) * moonR * 1.3f
         val cx = w * 0.64f + drift
         val cy = h * 0.5f
         val tint = palette.colorAt(0)

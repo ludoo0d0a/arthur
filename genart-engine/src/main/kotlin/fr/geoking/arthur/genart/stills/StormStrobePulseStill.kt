@@ -48,7 +48,9 @@ internal object StormStrobePulseStill {
         canvas.drawOval(-w * 0.08f, cloudY - h * 0.10f, w * 1.08f, cloudY + h * 0.28f, paint)
         paint.shader = null
         for (i in 0..3) {
-            val x = w * (i / 3f) + (loopedFbm(t01, radius = 1.3f, seedOffset = 31 + i * 13) - 0.5f) * w * 0.12f
+            val span = w * 1.2f
+            val xRaw = w * (i / 3f) + (loopedFbm(t01, radius = 1.3f, seedOffset = 31 + i * 13) - 0.5f) * w * 0.12f + t01 * span
+            val x = ((xRaw % span) + span) % span - w * 0.1f
             val y = cloudY + h * (0.015f + (i % 2) * 0.04f)
             val radius = w * (0.14f + 0.025f * loopedFbm(t01, seedOffset = 71 + i * 5))
             paint.shader = RadialGradient(

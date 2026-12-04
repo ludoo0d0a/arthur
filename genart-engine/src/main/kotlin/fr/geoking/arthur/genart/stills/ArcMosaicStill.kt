@@ -5,7 +5,9 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import fr.geoking.arthur.genart.AnimationPalette
-import fr.geoking.arthur.genart.sin01
+import fr.geoking.arthur.genart.loopSin01
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
@@ -32,8 +34,8 @@ internal object ArcMosaicStill {
         paint.style = Paint.Style.FILL
         canvas.drawRect(0f, 0f, w, h, paint)
 
-        val time = ((phase / (2f * PI.toFloat())) + rotationDeg / 360f)
-        val loop = ((time % 1f) + 1f) % 1f
+        val loop = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
         val dim = 0.65f + 0.35f * pulse
         val cols = 7
         val cell = min(w, h) / cols
@@ -46,14 +48,16 @@ internal object ArcMosaicStill {
             val cx = originX + (col + 0.5f) * cell
             val cy = originY + (row + 0.5f) * cell
             val rot0 = rnd.nextFloat() * 4f
-            val speedMul = 0.15f + rnd.nextFloat() * 0.3f
+            // Even quarter-turns (2 or 4) → 180°/360° so opposite 90° arcs look identical at seam.
+            val quarterTurns = seededCycles(index * 17 + 5, 1, 2) * 2
+            val pulseCycles = seededCycles(index * 19 + 7, 1, 2)
             val strokeFrac = 0.06f + rnd.nextFloat() * 0.06f
-            val rotDeg = (rot0 + loop * speedMul * 4f) * 90f
-            val envelope = sin01((loop + rot0 * 0.25f) * speedMul * 2f * PI.toFloat())
+            val rotDeg = (rot0 + loop * quarterTurns) * 90f
+            val envelope = loopSin01(loop, pulseCycles, rot0)
             val appear = if (envelope < 0.05f) 0f else envelope
             if (appear <= 0f) continue
             val tint = palette.colorAt(index)
-            val strokePulse = 0.85f + 0.3f * sin(loop * 2f * PI.toFloat() * speedMul + rot0)
+            val strokePulse = 0.85f + 0.3f * sin(loop * twoPi * pulseCycles + rot0)
             val stroke = cell * strokeFrac * strokePulse
             val arcSize = cell * 0.92f
             oval.set(cx - arcSize * 0.5f, cy - arcSize * 0.5f, cx + arcSize * 0.5f, cy + arcSize * 0.5f)

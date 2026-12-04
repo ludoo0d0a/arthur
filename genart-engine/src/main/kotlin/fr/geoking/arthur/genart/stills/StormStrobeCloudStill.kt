@@ -89,7 +89,8 @@ internal object StormStrobeCloudStill {
         repeat(6) { index ->
             val stagger = (index + 0.5f) / 6f
             val noise = loopedFbm(t01, radius = 1.1f + stagger, octaves = 2, seedOffset = index * 29 + 7)
-            val x = w * (stagger + (drift - 0.5f) * 0.14f)
+            val xRaw = stagger + (drift - 0.5f) * 0.14f + t01
+            val x = w * (((xRaw % 1f) + 1f) % 1f)
             val y = h * (0.46f + (index % 3) * 0.075f + (noise - 0.5f) * 0.025f)
             val rx = minDim * (0.20f + (index % 3) * 0.18f)
             val ry = minDim * (0.11f + (index % 2) * 0.04f)

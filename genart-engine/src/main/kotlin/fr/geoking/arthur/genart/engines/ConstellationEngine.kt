@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -43,7 +44,7 @@ internal fun ConstellationEngine(
                 x = seededUnit(i * 17 + 3),
                 y = seededUnit(i * 29 + 7),
                 radius = seededRange(i * 41 + 11, 1.2f, 3.2f),
-                twinkleFreq = seededRange(i * 53 + 13, 0.4f, 1.6f),
+                twinkleCycles = seededCycles(i * 53 + 13, 1, 2),
                 phaseOffset = seededRange(i * 67 + 19, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -115,7 +116,7 @@ internal fun ConstellationEngine(
             )
         }
         stars.forEachIndexed { i, s ->
-            val twinkle = 0.5f + amplitude * sin(t * 2f * PI.toFloat() * s.twinkleFreq + s.phaseOffset)
+            val twinkle = 0.5f + amplitude * sin(phase01(t) * 2f * PI.toFloat() * s.twinkleCycles + s.phaseOffset)
             val base = TonalPalette.pick(paletteColors, s.colorIndex)
             val color = TonalPalette.brightness(base, brightness)
             drawCircle(
@@ -213,7 +214,7 @@ private data class ConstellationStar(
     val x: Float,
     val y: Float,
     val radius: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val phaseOffset: Float,
     val colorIndex: Int,
 )

@@ -57,19 +57,19 @@ internal object FireEmbersStill {
             val phaseOffset = rnd.nextFloat()
             val riseSpeedFactor = rnd.nextFloat() * 0.8f + 0.6f
             val jitterAmp = rnd.nextFloat() * 0.03f + 0.01f
-            val jitterFreq = rnd.nextFloat() * 2f + 0.5f
-            val flickerFreq = rnd.nextFloat() * 2f + 0.5f
+            val jitterCycles = 1 + (rnd.nextFloat() * 2f).toInt().coerceIn(0, 1)
+            val flickerCycles = 1 + (rnd.nextFloat() * 2f).toInt().coerceIn(0, 1)
             val flickerPhase = rnd.nextFloat() * 2f * PI.toFloat()
             val radius = rnd.nextFloat() * 6f + 3f
 
             val raw = phase * riseSpeedFactor + phaseOffset
             val life = raw - floor(raw)
 
-            val jitterX = jitterAmp * sin(time * jitterFreq + phaseOffset * 10f)
+            val jitterX = jitterAmp * sin(time * jitterCycles + phaseOffset * 10f)
             val x = (startX + jitterX) * w
             val y = (1f - life) * h
 
-            val flicker = 0.75f + 0.25f * sin(time * flickerFreq + flickerPhase)
+            val flicker = 0.75f + 0.25f * sin(time * flickerCycles + flickerPhase)
             val fadeIn = (life / 0.12f).coerceIn(0f, 1f)
             val fadeOut = ((1f - life) / 0.55f).coerceIn(0f, 1f)
             val alphaLife = (fadeIn * fadeOut).coerceIn(0f, 1f)

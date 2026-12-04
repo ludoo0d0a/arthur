@@ -23,6 +23,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -150,7 +151,7 @@ private fun starLayer(count: Int, seedBase: Int): List<StarSeed> = List(count) {
         yFrac = seededUnit(s + 23),
         sizeUnit = seededUnit(s + 37),
         alphaUnit = seededRange(s + 47, 0.35f, 1f),
-        twinkleFreq = seededRange(s + 59, 0.5f, 1.6f),
+        twinkleCycles = seededCycles(s + 59, 1, 2),
         twinklePhase = seededRange(s + 71, 0f, 2f * PI.toFloat()),
         colorIndex = i,
     )
@@ -223,7 +224,7 @@ private fun DrawScope.drawStarLayer(
     stars.forEach { star ->
         val x = phase01(star.xFrac + drift * driftScale) * w
         val y = phase01(star.yFrac + drift * yDriftScale) * h
-        val twinkle = 0.5f + 0.5f * sin01(twinkleAngle * star.twinkleFreq + star.twinklePhase)
+        val twinkle = 0.5f + 0.5f * sin01(twinkleAngle * star.twinkleCycles + star.twinklePhase)
         val minDim = size.minDimension
         val radius = (0.0011f + star.sizeUnit * 0.0034f) * minDim * sizeScale
         val base = TonalPalette.mix(Color.White, TonalPalette.pick(paletteColors, star.colorIndex), 0.18f)
@@ -242,7 +243,7 @@ private data class StarSeed(
     val yFrac: Float,
     val sizeUnit: Float,
     val alphaUnit: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val twinklePhase: Float,
     val colorIndex: Int,
 )

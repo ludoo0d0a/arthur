@@ -7,10 +7,10 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.loopedFbm
+import fr.geoking.arthur.genart.phase01
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 internal object ReactionMitosisStill {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
@@ -27,7 +27,8 @@ internal object ReactionMitosisStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = size.toFloat()
-        val t = ((phase % (2f * PI.toFloat())) / (2f * PI.toFloat())).let { if (it < 0f) it + 1f else it }
+        val t = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
         paint.style = Paint.Style.FILL
         paint.shader = null
         paint.color = 0xFF08060C.toInt()
@@ -37,11 +38,12 @@ internal object ReactionMitosisStill {
             val n = loopedFbm(t, radius = 1.15f, octaves = 2, seedOffset = i * 29)
             val angle0 = (i * 2.3999632f) + 0.35f
             val orbit = minDim * (0.08f + (i % 3) * 0.14f)
-            val cx = w * (0.5f + cos(angle0) * orbit / minDim) + sin(t * 2f * PI.toFloat() + i) * minDim * 0.006f
-            val cy = h * (0.5f + sin(angle0) * orbit / minDim) + cos(t * 2f * PI.toFloat() * 0.7f + i) * minDim * 0.005f
+            val cx = w * (0.5f + cos(angle0) * orbit / minDim) + sin(t * twoPi + i) * minDim * 0.006f
+            // Integer 1-cycle (was 0.7 fractional).
+            val cy = h * (0.5f + sin(angle0) * orbit / minDim) + cos(t * twoPi + i) * minDim * 0.005f
             val cellRadius = minDim * (0.075f + 0.012f * n) * (0.94f + 0.06f * pulse)
-            val axis = angle0 + 0.10f * sin(t * 2f * PI.toFloat() + i)
-            val separation = cellRadius * (0.12f + 0.56f * (0.5f + 0.5f * sin(t * 2f * PI.toFloat() + i * 0.8f)))
+            val axis = angle0 + 0.10f * sin(t * twoPi + i)
+            val separation = cellRadius * (0.12f + 0.56f * (0.5f + 0.5f * sin(t * twoPi + i * 0.8f)))
             val dx = cos(axis) * separation
             val dy = sin(axis) * separation
             val accent = palette.colorAt(i)

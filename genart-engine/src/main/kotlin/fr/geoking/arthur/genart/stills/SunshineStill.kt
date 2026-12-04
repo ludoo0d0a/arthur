@@ -8,6 +8,8 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -44,17 +46,20 @@ internal object SunshineStill {
         val sunY = h * 0.18f
         val reach = maxOf(w, h) * 1.3f
         val dim = 0.75f + 0.25f * pulse
-        val swayBase = phase + rotationDeg * PI.toFloat() / 180f * 0.2f
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         for (i in 0 until 7) {
             val angle = -1.8f + rnd.nextFloat() * 3.6f
             val widthHalf = 0.1f + rnd.nextFloat() * 0.1f
             val swayAmp = 0.05f + rnd.nextFloat() * 0.09f
-            val swayFreq = 0.15f + rnd.nextFloat() * 0.3f
+            val swayCycles = seededCycles(i * 59 + 17, 1, 2)
+            val twinkleCycles = seededCycles(i * 61 + 3, 1, 2)
             val alphaBase = 0.06f + rnd.nextFloat() * 0.08f
-            val globalSpin = swayBase * 0.08f
-            val twinkle = 0.7f + 0.3f * sin(swayBase * (0.35f + rnd.nextFloat() * 0.75f) + i)
-            val a = -PI.toFloat() / 4f + angle + swayAmp * sin(swayBase * swayFreq) + globalSpin
+            // Integer full turn — sin/cos of ray angle match at t=0 and t=1.
+            val globalSpin = t01 * twoPi
+            val twinkle = 0.7f + 0.3f * sin(t01 * twoPi * twinkleCycles + i)
+            val a = -PI.toFloat() / 4f + angle + swayAmp * sin(t01 * twoPi * swayCycles) + globalSpin
             val leftX = sunX + sin(a - widthHalf) * reach
             val leftY = sunY + cos(a - widthHalf) * reach
             val rightX = sunX + sin(a + widthHalf) * reach

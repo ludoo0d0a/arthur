@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -55,8 +56,8 @@ internal fun SilkBloomEngine(
                 twist = seededRange(i * 53 + 13, -0.85f, 0.85f),
                 bend = seededRange(i * 67 + 19, 0.35f, 0.95f),
                 openPhase = seededRange(i * 79 + 23, 0f, 2f * PI.toFloat()),
-                openSpeed = seededRange(i * 89 + 29, 0.45f, 0.95f),
-                spinMul = seededRange(i * 97 + 31, 0.55f, 1.15f),
+                openCycles = seededCycles(i * 89 + 29, 1, 1),
+                spinCycles = seededCycles(i * 97 + 31, 1, 1),
                 tone = tone,
                 colorMix = seededUnit(i * 103 + 37),
                 alpha = when (tone) {
@@ -107,15 +108,15 @@ internal fun SilkBloomEngine(
         val h = size.height
         val minDim = w.coerceAtMost(h)
         val time = phase01(t)
-        val spin = time * 2f * PI.toFloat() * 0.28f
+        val spin = time * 2f * PI.toFloat()
         // Center-weighted like the watch face (clock sits in lower third).
         val origin = Offset(w * 0.5f, h * 0.48f)
 
         drawRect(Color(0xFF000000))
 
         petals.forEach { petal ->
-            val open = 0.35f + 0.65f * sin01(time * 2f * PI.toFloat() * petal.openSpeed + petal.openPhase)
-            val angle = petal.angle0 + spin * petal.spinMul + petal.twist * (1.15f - open) * 0.55f
+            val open = 0.35f + 0.65f * sin01(time * 2f * PI.toFloat() * petal.openCycles + petal.openPhase)
+            val angle = petal.angle0 + spin * petal.spinCycles + petal.twist * (1.15f - open) * 0.55f
             val len = minDim * petal.lengthFrac * (0.7f + 0.3f * open)
             val wid = minDim * petal.widthFrac * (0.55f + 0.45f * open)
 
@@ -176,8 +177,8 @@ internal fun SilkBloomEngine(
         // Dew / vapor spray — dense on pale translucent sheets (watch-face left mist).
         mist.forEach { m ->
             val petal = petals.getOrNull(m.petalIndex) ?: return@forEach
-            val open = 0.35f + 0.65f * sin01(time * 2f * PI.toFloat() * petal.openSpeed + petal.openPhase)
-            val angle = petal.angle0 + spin * petal.spinMul + petal.twist * (1.15f - open) * 0.55f
+            val open = 0.35f + 0.65f * sin01(time * 2f * PI.toFloat() * petal.openCycles + petal.openPhase)
+            val angle = petal.angle0 + spin * petal.spinCycles + petal.twist * (1.15f - open) * 0.55f
             val len = minDim * petal.lengthFrac * (0.7f + 0.3f * open)
             val wid = minDim * petal.widthFrac * (0.55f + 0.45f * open)
             val life = phase01(m.phase + time * m.drift)
@@ -292,8 +293,8 @@ private data class SilkBloomPetal(
     val twist: Float,
     val bend: Float,
     val openPhase: Float,
-    val openSpeed: Float,
-    val spinMul: Float,
+    val openCycles: Int,
+    val spinCycles: Int,
     val tone: Int,
     val colorMix: Float,
     val alpha: Float,

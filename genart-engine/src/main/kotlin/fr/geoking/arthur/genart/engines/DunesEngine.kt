@@ -20,6 +20,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -62,7 +63,7 @@ internal fun DunesEngine(
                 y0Frac = seededRange(i * 47 + 7, 0.08f, 0.62f),
                 speedMul = seededRange(i * 53 + 11, 0.7f, 2.0f),
                 jitterAmpFrac = seededRange(i * 59 + 13, 0.006f, 0.028f),
-                jitterFreq = seededRange(i * 61 + 17, 0.6f, 2.2f),
+                jitterCycles = seededCycles(i * 61 + 17, 1, 2),
                 jitterPhase = seededRange(i * 67 + 19, 0f, 2f * PI.toFloat()),
                 length = seededRange(i * 71 + 23, 7f, 18f),
                 stroke = seededRange(i * 73 + 27, 1.6f, 2.6f),
@@ -77,7 +78,7 @@ internal fun DunesEngine(
                 y0Frac = seededRange(i * 87 + 9, 0.05f, 0.38f),
                 speedMul = seededRange(i * 91 + 13, 1.6f, 3.2f),
                 jitterAmpFrac = seededRange(i * 97 + 17, 0.008f, 0.03f),
-                jitterFreq = seededRange(i * 101 + 19, 1.0f, 2.8f),
+                jitterCycles = seededCycles(i * 101 + 19, 1, 3),
                 jitterPhase = seededRange(i * 103 + 23, 0f, 2f * PI.toFloat()),
                 length = seededRange(i * 107 + 29, 10f, 22f),
                 stroke = seededRange(i * 109 + 31, 1.8f, 3.0f),
@@ -148,7 +149,7 @@ internal fun DunesEngine(
             list.forEach { grain ->
                 val xFrac = phase01(grain.x0 + t * grain.speedMul * driftScale)
                 val x = xFrac * w
-                val jitterT = t * grain.jitterFreq * 2f * PI.toFloat() + grain.jitterPhase
+                val jitterT = phase01(t) * grain.jitterCycles * 2f * PI.toFloat() + grain.jitterPhase
                 val y = grain.y0Frac * h + sin(jitterT) * grain.jitterAmpFrac * h
                 val alpha = (0.22f + 0.28f * (1f - grain.y0Frac)) * sandAlphaScale * brightness.coerceAtMost(1f) * alphaBoost
                 drawLine(
@@ -183,7 +184,7 @@ private data class SandGrainSeed(
     val y0Frac: Float,
     val speedMul: Float,
     val jitterAmpFrac: Float,
-    val jitterFreq: Float,
+    val jitterCycles: Int,
     val jitterPhase: Float,
     val length: Float,
     val stroke: Float,

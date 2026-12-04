@@ -27,6 +27,7 @@ import fr.geoking.arthur.genart.genartSoftBlur
 import fr.geoking.arthur.genart.loopedFbm
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -98,7 +99,7 @@ internal fun TadpoleNebulaEngine(
                 y = seededUnit(j * 23 + 9),
                 size = seededRange(j * 37 + 13, 0.0007f, 0.0035f),
                 alpha = seededRange(j * 43 + 17, 0.18f, 0.9f),
-                twinkleFreq = seededRange(j * 47 + 19, 0.3f, 1.8f),
+                twinkleCycles = seededCycles(j * 47 + 19, 1, 2),
                 phase = seededRange(j * 53 + 23, 0f, 2f * PI.toFloat()),
                 colorBias = seededUnit(j * 59 + 29),
                 hasSpike = j % 17 == 0,
@@ -192,8 +193,8 @@ internal fun TadpoleNebulaEngine(
             )
 
             stars.forEach { s ->
-                val n = loopedFbm(time, radius = 1.1f + s.twinkleFreq * 0.2f, seedOffset = (s.x * 997).toInt())
-                val tw = 0.55f + 0.45f * sin(time * 2f * PI.toFloat() * s.twinkleFreq + s.phase)
+                val n = loopedFbm(time, radius = 1.1f + s.twinkleCycles * 0.2f, seedOffset = (s.x * 997).toInt())
+                val tw = 0.55f + 0.45f * sin(time * 2f * PI.toFloat() * s.twinkleCycles + s.phase)
                 val dx = (n * 2f - 1f) * 0.012f
                 val dy = (loopedFbm(time, 1.3f, seedOffset = (s.y * 991).toInt()) * 2f - 1f) * 0.012f
                 val x = ((s.x + dx + 1f) % 1f) * w
@@ -238,8 +239,9 @@ internal fun TadpoleNebulaEngine(
             cluster.forEach { c ->
                 val breath = 0.9f + 0.1f * loopedFbm(time, 1.4f, seedOffset = (c.angle * 100).toInt())
                 val rr = c.radiusFrac * minDim * breath
-                val x = clusterCx + cos(c.angle + time * 0.15f) * rr
-                val y = clusterCy + sin(c.angle + time * 0.15f) * rr
+                val spin = (loopedFbm(time, 1.1f, seedOffset = (c.angle * 100).toInt() + 19) * 2f - 1f) * 0.15f
+                val x = clusterCx + cos(c.angle + spin) * rr
+                val y = clusterCy + sin(c.angle + spin) * rr
                 val tint = TonalPalette.brightness(
                     TonalPalette.mix(Color(0xFFE0F2FE), TonalPalette.pick(paletteColors, 1), 0.2f),
                     brightness,
@@ -484,7 +486,7 @@ private data class NebulaStar(
     val y: Float,
     val size: Float,
     val alpha: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val phase: Float,
     val colorBias: Float,
     val hasSpike: Boolean,

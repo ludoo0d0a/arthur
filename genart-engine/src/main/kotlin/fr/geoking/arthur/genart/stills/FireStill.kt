@@ -8,8 +8,10 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.loopedFbm
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
-import kotlin.math.floor
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -47,20 +49,21 @@ internal object FireStill {
         paint.shader = null
 
         val glowMult = 0.75f + 0.25f * pulse.coerceIn(0f, 1f)
-        val time = phase * 2f * PI.toFloat()
-        val drift = rotationDeg * PI.toFloat() / 180f
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         for (i in 0 until TONGUE_COUNT) {
             val baseXFrac = rnd.nextFloat()
             val widthFrac = rnd.nextFloat() * 0.08f + 0.04f
             val heightFrac = rnd.nextFloat() * 0.45f + 0.55f
             val swayAmp = rnd.nextFloat() * 0.06f + 0.02f
-            val flickerFreq = rnd.nextFloat() * 2.5f + 1.5f
-            val flickerPhase = rnd.nextFloat() * 2f * PI.toFloat()
+            val swayCycles = seededCycles(i * 67 + 19, 1, 2)
+            val flickerCycles = seededCycles(i * 79 + 23, 2, 4)
+            val flickerPhase = rnd.nextFloat() * twoPi
             val colorIndex = i
 
-            val sway = sin(time * 1.2f + flickerPhase) * swayAmp
-            val breath = 0.85f + 0.15f * sin(time * 0.4f + flickerPhase * 0.5f)
+            val sway = sin(t01 * twoPi * swayCycles + flickerPhase) * swayAmp
+            val breath = 0.85f + 0.15f * loopedFbm(t01, radius = 1.0f, octaves = 2, seedOffset = i * 307)
             val height = heightFrac * breath * minDim
             val halfWidth = widthFrac * minDim
             val tipY = (1f - height / minDim * 0.9f) * h
@@ -71,7 +74,7 @@ internal object FireStill {
             val r = (Color.red(tint) * 0.55f + 255f * 0.45f).toInt().coerceIn(0, 255)
             val g = (Color.green(tint) * 0.55f + 194f * 0.45f).toInt().coerceIn(0, 255)
             val b = (Color.blue(tint) * 0.55f + 102f * 0.45f).toInt().coerceIn(0, 255)
-            val flicker = 0.7f + 0.3f * sin(time * flickerFreq + flickerPhase)
+            val flicker = 0.7f + 0.3f * sin(t01 * twoPi * flickerCycles + flickerPhase)
             val alphaMult = glowMult * flicker
 
             val outerAlpha = (alphaMult * 0.55f * 255).toInt().coerceIn(0, 255)

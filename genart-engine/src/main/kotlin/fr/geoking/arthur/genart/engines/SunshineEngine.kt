@@ -17,10 +17,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
+import fr.geoking.arthur.genart.loopSin01
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
-import fr.geoking.arthur.genart.sin01
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -42,9 +43,9 @@ internal fun SunshineEngine(
                 angle = seededRange(i * 19 + 5, -1.8f, 1.8f),
                 widthHalf = seededRange(i * 31 + 9, 0.1f, 0.2f),
                 swayAmp = seededRange(i * 43 + 13, 0.05f, 0.14f),
-                swayFreq = seededRange(i * 59 + 17, 0.15f, 0.45f),
+                swayCycles = seededCycles(i * 59 + 17, 1, 1),
                 alphaBase = seededRange(i * 71 + 23, 0.06f, 0.14f),
-                twinkleFreq = seededRange(i * 83 + 29, 0.35f, 1.1f),
+                twinkleCycles = seededCycles(i * 83 + 29, 1, 1),
                 twinklePhase = seededRange(i * 97 + 31, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -69,13 +70,14 @@ internal fun SunshineEngine(
             ),
         )
         val sun = Offset(w * 0.82f, h * 0.18f)
-        val time = phase01(t) * 2f * PI.toFloat()
+        val t01 = phase01(t)
+        val time = t01 * 2f * PI.toFloat()
         val dim = if (isActive) 1f else 0.6f
-        val breathe = 0.9f + 0.1f * sin01(time * 0.4f)
-        val globalSpin = time * 0.08f
+        val breathe = 0.9f + 0.1f * loopSin01(t01, cycles = 1)
+        val globalSpin = time // one full turn per loop — seamless under Restart
         val reach = maxOf(w, h) * 1.3f
         rays.forEach { ray ->
-            val sway = ray.swayAmp * sin(time * ray.swayFreq)
+            val sway = ray.swayAmp * sin(time * ray.swayCycles)
             val a = -PI.toFloat() / 4f + ray.angle + sway + globalSpin
             val half = ray.widthHalf
             val left = Offset(
@@ -92,7 +94,7 @@ internal fun SunshineEngine(
                 lineTo(right.x, right.y)
                 close()
             }
-            val twinkle = 0.7f + 0.3f * sin(time * ray.twinkleFreq + ray.twinklePhase)
+            val twinkle = 0.7f + 0.3f * sin(time * ray.twinkleCycles + ray.twinklePhase)
             val base = TonalPalette.mix(Color(0xFFFFF6D9), TonalPalette.pick(paletteColors, ray.colorIndex), 0.25f)
             val tint = TonalPalette.brightness(base, brightness)
             drawPath(
@@ -128,9 +130,9 @@ private data class RaySeed(
     val angle: Float,
     val widthHalf: Float,
     val swayAmp: Float,
-    val swayFreq: Float,
+    val swayCycles: Int,
     val alphaBase: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val twinklePhase: Float,
     val colorIndex: Int,
 )

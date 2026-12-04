@@ -23,6 +23,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -54,7 +55,7 @@ internal fun DepthShaftsEngine(
                 angle = seededRange(i * 17 + 3, -0.45f, 0.45f),
                 width = seededRange(i * 29 + 7, 0.035f, 0.09f),
                 swayAmp = seededRange(i * 41 + 11, 0.015f, 0.045f),
-                swayFreq = seededRange(i * 53 + 13, 0.12f, 0.4f),
+                swayCycles = seededCycles(i * 53 + 13, 1, 1),
                 alphaBase = seededRange(i * 67 + 19, 0.07f, 0.2f),
                 colorIndex = i,
             )
@@ -69,11 +70,11 @@ internal fun DepthShaftsEngine(
                 curveFrac = seededRange(i * 43 + 13, 0.025f, 0.08f),
                 angle = seededRange(i * 53 + 17, 0f, 2f * PI.toFloat()),
                 thicknessFrac = seededRange(i * 61 + 19, 0.0035f, 0.009f),
-                driftFreq1 = seededRange(i * 71 + 23, 0.35f, 0.85f),
-                driftFreq2 = seededRange(i * 79 + 29, 0.85f, 1.6f),
+                driftCycles1 = seededCycles(i * 71 + 23, 1, 1),
+                driftCycles2 = seededCycles(i * 79 + 29, 1, 2),
                 driftPhase1 = seededRange(i * 97 + 37, 0f, 2f * PI.toFloat()),
                 driftPhase2 = seededRange(i * 103 + 41, 0f, 2f * PI.toFloat()),
-                shimmerFreq = seededRange(i * 113 + 47, 0.25f, 0.7f),
+                shimmerCycles = seededCycles(i * 113 + 47, 1, 1),
                 shimmerPhase = seededRange(i * 127 + 53, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -88,7 +89,7 @@ internal fun DepthShaftsEngine(
                 driftX = seededRange(j * 37 + 17, -0.04f, 0.04f),
                 driftY = seededRange(j * 41 + 19, -0.06f, -0.01f),
                 twinklePhase = seededRange(j * 43 + 23, 0f, 2f * PI.toFloat()),
-                twinkleFreq = seededRange(j * 47 + 29, 0.5f, 1.8f),
+                twinkleCycles = seededCycles(j * 47 + 29, 1, 2),
             )
         }
     }
@@ -122,7 +123,7 @@ internal fun DepthShaftsEngine(
             val reach = h * 1.4f
 
             shafts.forEach { beam ->
-                val sway = beam.swayAmp * sin(time * beam.swayFreq)
+                val sway = beam.swayAmp * sin(time * beam.swayCycles)
                 val a = beam.angle + sway
                 val left = Offset(
                     origin.x + sin(a - beam.width) * reach,
@@ -174,7 +175,7 @@ internal fun DepthShaftsEngine(
             motes.forEach { mote ->
                 val x = phase01(mote.x0 + t * mote.driftX * dim) * w
                 val y = phase01(mote.y0 + t * mote.driftY * dim) * h
-                val twinkle = 0.3f + 0.7f * (0.5f + 0.5f * sin(time * mote.twinkleFreq + mote.twinklePhase))
+                val twinkle = 0.3f + 0.7f * (0.5f + 0.5f * sin(time * mote.twinkleCycles + mote.twinklePhase))
                 val r = mote.sizeFrac * minDim * (0.7f + 0.5f * twinkle)
                 val depthFade = 0.35f + 0.65f * (1f - y / h)
                 drawCircle(
@@ -195,9 +196,9 @@ internal fun DepthShaftsEngine(
             val timeAngle = phase01(t) * 2f * PI.toFloat()
 
             streaks.forEach { streak ->
-                val driftX = sin(timeAngle * streak.driftFreq1 + streak.driftPhase1) * 0.018f +
-                    sin(timeAngle * streak.driftFreq2 + streak.driftPhase2) * 0.01f
-                val driftY = sin(timeAngle * streak.driftFreq2 + streak.driftPhase1) * 0.014f
+                val driftX = sin(timeAngle * streak.driftCycles1 + streak.driftPhase1) * 0.018f +
+                    sin(timeAngle * streak.driftCycles2 + streak.driftPhase2) * 0.01f
+                val driftY = sin(timeAngle * streak.driftCycles2 + streak.driftPhase1) * 0.014f
                 val cx = phase01(streak.xFrac + driftX * dim) * w
                 val cy = phase01(streak.yFrac + driftY * dim) * h
                 val len = streak.lengthFrac * minDim
@@ -215,7 +216,7 @@ internal fun DepthShaftsEngine(
                         cy + dirY * len / 2f,
                     )
                 }
-                val shimmer = sin01(timeAngle * streak.shimmerFreq + streak.shimmerPhase)
+                val shimmer = sin01(timeAngle * streak.shimmerCycles + streak.shimmerPhase)
                 val baseColor = TonalPalette.mix(
                     Color(0xFF7FE9FF),
                     TonalPalette.pick(paletteColors, streak.colorIndex),
@@ -237,7 +238,7 @@ private data class DepthShaftBeamSeed(
     val angle: Float,
     val width: Float,
     val swayAmp: Float,
-    val swayFreq: Float,
+    val swayCycles: Int,
     val alphaBase: Float,
     val colorIndex: Int,
 )
@@ -249,11 +250,11 @@ private data class DepthShaftStreakSeed(
     val curveFrac: Float,
     val angle: Float,
     val thicknessFrac: Float,
-    val driftFreq1: Float,
-    val driftFreq2: Float,
+    val driftCycles1: Int,
+    val driftCycles2: Int,
     val driftPhase1: Float,
     val driftPhase2: Float,
-    val shimmerFreq: Float,
+    val shimmerCycles: Int,
     val shimmerPhase: Float,
     val colorIndex: Int,
 )
@@ -265,5 +266,5 @@ private data class DepthShaftMoteSeed(
     val driftX: Float,
     val driftY: Float,
     val twinklePhase: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
 )

@@ -158,7 +158,7 @@ internal fun KanizsaTriangleEngine(
             arcTo(
                 rect = Rect(c.x - r, c.y - r, c.x + r, c.y + r),
                 startAngleDegrees = Math.toDegrees((aim - openRad * 0.5f).toDouble()).toFloat(),
-                sweepAngleDegrees = Math.toDegrees((2f * PI - openRad).toDouble()).toFloat(),
+                sweepAngleDegrees = Math.toDegrees((2f * PI - openRad)).toFloat(),
                 forceMoveTo = false,
             )
             close()
@@ -258,7 +258,7 @@ internal fun KanizsaTriangleEngine(
                 arcTo(
                     rect = Rect(c.x - r, c.y - r, c.x + r, c.y + r),
                     startAngleDegrees = Math.toDegrees(startA.toDouble()).toFloat(),
-                    sweepAngleDegrees = Math.toDegrees((2f * PI - openRad).toDouble()).toFloat(),
+                    sweepAngleDegrees = Math.toDegrees((2f * PI - openRad)).toFloat(),
                     forceMoveTo = true,
                 )
             }

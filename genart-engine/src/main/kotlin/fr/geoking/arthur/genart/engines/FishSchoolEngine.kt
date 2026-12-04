@@ -21,6 +21,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -46,7 +47,7 @@ internal fun FishSchoolEngine(
             FishSeed(
                 orbitRadius = seededRange(i * 17 + 3, 0.06f, 0.14f),
                 angleOffset = arc + arcSpread,
-                angularSpeed = seededRange(i * 41 + 11, 0.55f, 0.85f),
+                angularCycles = seededCycles(i * 41 + 11, 1, 1),
                 scale = if (i < 3) {
                     seededRange(i * 53 + 13, 1.05f, 1.35f)
                 } else {
@@ -77,19 +78,21 @@ internal fun FishSchoolEngine(
                 colors = listOf(Color(0xFF061525), Color(0xFF020810)),
             ),
         )
-        val time = phase01(t) * 2f * PI.toFloat()
-        val schoolX = (0.5f + 0.28f * cos(time * 0.45f)) * w
-        val schoolY = (0.5f + 0.18f * sin(time * 0.6f)) * h
+        val t01 = phase01(t)
+        val time = t01 * 2f * PI.toFloat()
+        // One full ellipse per loop so school centre matches at the seam.
+        val schoolX = (0.5f + 0.28f * cos(time)) * w
+        val schoolY = (0.5f + 0.18f * sin(time)) * h
         // Shared school heading from centre velocity.
         val schoolHeading = atan2(
-            0.18f * 0.6f * cos(time * 0.6f),
-            -0.28f * 0.45f * sin(time * 0.45f),
+            0.18f * cos(time),
+            -0.28f * sin(time),
         ) * 180f / PI.toFloat()
         val minDim = minOf(w, h)
         val dim = if (isActive) 1f else 0.65f
 
         fish.forEach { f ->
-            val angle = f.angleOffset + time * f.angularSpeed * 0.55f
+            val angle = f.angleOffset + time * f.angularCycles
             val fx = schoolX + cos(angle) * f.orbitRadius * minDim
             val fy = schoolY + sin(angle) * f.orbitRadius * minDim * f.verticalTilt
             val localHeading = atan2(
@@ -168,7 +171,7 @@ private fun DrawScope.drawFishSilhouette(
 private data class FishSeed(
     val orbitRadius: Float,
     val angleOffset: Float,
-    val angularSpeed: Float,
+    val angularCycles: Int,
     val scale: Float,
     val verticalTilt: Float,
     val colorIndex: Int,

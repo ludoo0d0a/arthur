@@ -47,12 +47,12 @@ internal object VoronoiWashStill {
             val radiusFrac = 0.12f + rnd.nextFloat() * 0.1f
             val sides = 5 + i % 3
             val rot0 = rnd.nextFloat() * 2f * PI.toFloat()
-            val rotSpeed = 0.1f + rnd.nextFloat() * 0.3f
-            val pulseFreq = 0.15f + rnd.nextFloat() * 0.45f
+            val rotCycles = 1
+            val pulseCycles = 1
             val x = (((x0 + loop * driftX) % 1f) + 1f) % 1f * w
             val y = (((y0 + loop * driftY) % 1f) + 1f) % 1f * h
             positions.add(x to y)
-            seeds.add(SiteSeed(radiusFrac, sides, rot0, rotSpeed, pulseFreq))
+            seeds.add(SiteSeed(radiusFrac, sides, rot0, rotCycles, pulseCycles))
         }
 
         for (i in 0 until count) {
@@ -65,10 +65,10 @@ internal object VoronoiWashStill {
                 val d = hypot(cx - ox, cy - oy)
                 if (d < nearest) nearest = d
             }
-            val pulse = 0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * seed.pulseFreq + seed.rot0)
+            val pulse = 0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * seed.pulseCycles + seed.rot0)
             val radius = (nearest * 0.48f).coerceIn(minDim * 0.08f, seed.radiusFrac * minDim * 1.4f) *
                 (0.88f + 0.16f * pulse)
-            val rot = seed.rot0 + loop * 2f * PI.toFloat() * seed.rotSpeed
+            val rot = seed.rot0 + loop * 2f * PI.toFloat() * seed.rotCycles
             path.reset()
             for (k in 0 until seed.sides) {
                 val a = rot + k * 2f * PI.toFloat() / seed.sides
@@ -107,7 +107,7 @@ internal object VoronoiWashStill {
         val radiusFrac: Float,
         val sides: Int,
         val rot0: Float,
-        val rotSpeed: Float,
-        val pulseFreq: Float,
+        val rotCycles: Int,
+        val pulseCycles: Int,
     )
 }

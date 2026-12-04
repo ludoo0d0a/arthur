@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -40,13 +42,15 @@ internal object FishSchoolStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        val time = phase
-        val schoolX = (0.5f + 0.28f * cos(time * 0.45f)) * w
-        val schoolY = (0.5f + 0.18f * sin(time * 0.6f)) * h
+        val t01 = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
+        // Closed ellipse: integer 1-cycle sins so school center matches at loop seam.
+        val schoolX = (0.5f + 0.28f * cos(t01 * twoPi)) * w
+        val schoolY = (0.5f + 0.18f * sin(t01 * twoPi)) * h
         val schoolHeading = Math.toDegrees(
             atan2(
-                0.18f * 0.6f * cos(time * 0.6f),
-                -0.28f * 0.45f * sin(time * 0.45f),
+                0.18f * cos(t01 * twoPi),
+                -0.28f * sin(t01 * twoPi),
             ).toDouble(),
         ).toFloat()
         val minDim = minOf(w, h)
@@ -57,7 +61,7 @@ internal object FishSchoolStill {
             val arcSpread = (rnd.nextFloat() - 0.5f) * 0.7f
             val orbitRadius = 0.06f + rnd.nextFloat() * 0.08f
             val angleOffset = arc + arcSpread
-            val angularSpeed = 0.55f + rnd.nextFloat() * 0.3f
+            val angleCycles = seededCycles(i * 41 + 11, 1, 2)
             val leadBoost = if (i < 3) 1.15f else 1f
             val scale = if (i < 3) {
                 1.05f + rnd.nextFloat() * 0.3f
@@ -65,7 +69,8 @@ internal object FishSchoolStill {
                 0.55f + rnd.nextFloat() * 0.5f
             }
             val verticalTilt = 0.45f + rnd.nextFloat() * 0.3f
-            val angle = angleOffset + time * angularSpeed * 0.55f + rotationDeg * PI.toFloat() / 180f * 0.1f
+            // Wrap orbit angle into [0, 2π) so cos/sin land on the same point at t=0/1.
+            val angle = phase01(angleOffset / twoPi + t01 * angleCycles) * twoPi
             val fx = schoolX + cos(angle) * orbitRadius * minDim
             val fy = schoolY + sin(angle) * orbitRadius * minDim * verticalTilt
             val localHeading = Math.toDegrees(

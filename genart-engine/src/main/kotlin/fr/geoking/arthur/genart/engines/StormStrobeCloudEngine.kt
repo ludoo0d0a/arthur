@@ -108,7 +108,8 @@ internal fun StormStrobeCloudEngine(
         repeat(cloudCount) { index ->
             val stagger = (index + 0.5f) / cloudCount
             val cloudNoise = loopedFbm(time, radius = 1.1f + stagger, octaves = 2, seedOffset = index * 29 + 7)
-            val xRaw = stagger + (drift - 0.5f) * 0.18f + time * 0.30f
+            // Integer wrap of [0,1) so t=0 and t=1 land on the same x.
+            val xRaw = stagger + (drift - 0.5f) * 0.18f + time
             val x = w * (((xRaw % 1f) + 1f) % 1f)
             val y = h * (0.46f + (index % 3) * 0.075f + (cloudNoise - 0.5f) * 0.04f)
             val rx = minDim * (0.24f + (index % 3) * 0.06f)

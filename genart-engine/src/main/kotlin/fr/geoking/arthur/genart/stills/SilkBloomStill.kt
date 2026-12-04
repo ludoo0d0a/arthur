@@ -34,7 +34,7 @@ internal object SilkBloomStill {
         val dim = 0.65f + 0.35f * pulse
         val time = ((phase / (2f * PI.toFloat())) + rotationDeg / 360f)
         val loop = ((time % 1f) + 1f) % 1f
-        val spin = loop * 2f * PI.toFloat() * 0.28f
+        val spin = loop * 2f * PI.toFloat()
         val originX = w * 0.5f
         val originY = h * 0.48f
 
@@ -52,8 +52,8 @@ internal object SilkBloomStill {
                 twist = (rnd.nextFloat() - 0.5f) * 1.7f,
                 bend = 0.35f + rnd.nextFloat() * 0.6f,
                 openPhase = rnd.nextFloat() * 2f * PI.toFloat(),
-                openSpeed = 0.45f + rnd.nextFloat() * 0.5f,
-                spinMul = 0.55f + rnd.nextFloat() * 0.6f,
+                openCycles = 1,
+                spinCycles = 1,
                 tone = tone,
                 colorMix = rnd.nextFloat(),
                 alpha = if (tone == 2) 0.35f + rnd.nextFloat() * 0.23f else 0.62f + rnd.nextFloat() * 0.26f,
@@ -64,8 +64,8 @@ internal object SilkBloomStill {
         }.sortedBy { it.layer }
 
         petals.forEach { petal ->
-            val open = 0.35f + 0.65f * (0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * petal.openSpeed + petal.openPhase))
-            val angle = petal.angle0 + spin * petal.spinMul + petal.twist * (1.15f - open) * 0.55f
+            val open = 0.35f + 0.65f * (0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * petal.openCycles + petal.openPhase))
+            val angle = petal.angle0 + spin * petal.spinCycles + petal.twist * (1.15f - open) * 0.55f
             val len = minDim * petal.lengthFrac * (0.7f + 0.3f * open)
             val wid = minDim * petal.widthFrac * (0.55f + 0.45f * open)
             val (cA, cB, cC) = petalColors(petal, palette)
@@ -108,8 +108,8 @@ internal object SilkBloomStill {
         paint.style = Paint.Style.FILL
         petals.forEachIndexed { idx, petal ->
             if (!petal.misty) return@forEachIndexed
-            val open = 0.35f + 0.65f * (0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * petal.openSpeed + petal.openPhase))
-            val angle = petal.angle0 + spin * petal.spinMul + petal.twist * (1.15f - open) * 0.55f
+            val open = 0.35f + 0.65f * (0.5f + 0.5f * sin(loop * 2f * PI.toFloat() * petal.openCycles + petal.openPhase))
+            val angle = petal.angle0 + spin * petal.spinCycles + petal.twist * (1.15f - open) * 0.55f
             val len = minDim * petal.lengthFrac * (0.7f + 0.3f * open)
             val wid = minDim * petal.widthFrac * (0.55f + 0.45f * open)
             val cosA = cos(angle)
@@ -234,8 +234,8 @@ internal object SilkBloomStill {
         val twist: Float,
         val bend: Float,
         val openPhase: Float,
-        val openSpeed: Float,
-        val spinMul: Float,
+        val openCycles: Int,
+        val spinCycles: Int,
         val tone: Int,
         val colorMix: Float,
         val alpha: Float,

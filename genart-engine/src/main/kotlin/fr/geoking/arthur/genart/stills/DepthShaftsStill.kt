@@ -53,9 +53,9 @@ internal object DepthShaftsStill {
             val angle = -0.45f + rnd.nextFloat() * 0.9f
             val width = 0.035f + rnd.nextFloat() * 0.055f
             val swayAmp = 0.015f + rnd.nextFloat() * 0.03f
-            val swayFreq = 0.12f + rnd.nextFloat() * 0.28f
+            val swayCycles = 1
             val alphaBase = 0.07f + rnd.nextFloat() * 0.13f
-            val a = angle + swayAmp * sin(time * swayFreq)
+            val a = angle + swayAmp * sin(time * swayCycles)
             val leftX = originX + sin(a - width) * reach
             val leftY = originY + cos(a - width) * reach
             val rightX = originX + sin(a + width) * reach
@@ -106,7 +106,7 @@ internal object DepthShaftsStill {
             val curveFrac = 0.025f + rnd.nextFloat() * 0.055f
             val angle = rnd.nextFloat() * 2f * PI.toFloat()
             val thicknessFrac = 0.0035f + rnd.nextFloat() * 0.0055f
-            val shimmerFreq = 0.25f + rnd.nextFloat() * 0.45f
+            val shimmerCycles = 1
             val shimmerPhase = rnd.nextFloat() * 2f * PI.toFloat()
             val cx = xFrac * w
             val cy = yFrac * h
@@ -119,7 +119,7 @@ internal object DepthShaftsStill {
             path.reset()
             path.moveTo(cx - dirX * len / 2f, cy - dirY * len / 2f)
             path.quadTo(cx + normX * curve, cy + normY * curve, cx + dirX * len / 2f, cy + dirY * len / 2f)
-            val shimmer = (sin(time * shimmerFreq + shimmerPhase) + 1f) / 2f
+            val shimmer = (sin(time * shimmerCycles + shimmerPhase) + 1f) / 2f
             val alpha = (0.14f + 0.2f * shimmer) * dim
             val tint = palette.colorAt(i)
             paint.strokeWidth = thicknessFrac * minDim

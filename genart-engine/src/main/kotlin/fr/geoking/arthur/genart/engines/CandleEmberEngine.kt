@@ -16,8 +16,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
+import fr.geoking.arthur.genart.loopSin01
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -40,7 +42,7 @@ internal fun CandleEmberEngine(
             CandleSparkSeed(
                 x0 = seededRange(i * 17 + 3, -0.08f, 0.08f),
                 phaseOffset = seededUnit(i * 29 + 7),
-                riseSpeed = seededRange(i * 41 + 11, 0.6f, 1.3f),
+                riseCycles = seededCycles(i * 41 + 11, 1, 1),
                 sizeFrac = seededRange(i * 53 + 13, 0.004f, 0.01f),
                 alphaBase = seededRange(i * 67 + 19, 0.25f, 0.55f),
                 colorIndex = i,
@@ -69,17 +71,18 @@ internal fun CandleEmberEngine(
                 endY = h,
             ),
         )
-        val time = phase01(t) * (2f * PI.toFloat())
+        val t01 = phase01(t)
+        val time = t01 * (2f * PI.toFloat())
         val dim = if (isActive) 1f else 0.6f
         val flicker = 0.5f +
-            0.2f * sin(time * 1.3f) +
-            0.18f * sin(time * 2.1f + 1.7f) +
-            0.12f * sin(time * 0.7f + 4.1f) +
-            0.08f * sin(time * 4.3f + 2.2f)
+            0.2f * loopSin01(t01, cycles = 1) +
+            0.18f * loopSin01(t01, cycles = 2, phase = 1.7f) +
+            0.12f * loopSin01(t01, cycles = 1, phase = 4.1f) +
+            0.08f * loopSin01(t01, cycles = 4, phase = 2.2f)
         val flickerNorm = flicker.coerceIn(0.15f, 1f)
 
-        val jitterX = sin(time * 3.7f) * w * 0.008f + sin(time * 6.1f + 1.2f) * w * 0.004f
-        val jitterY = sin(time * 2.9f + 0.8f) * h * 0.006f
+        val jitterX = sin(time * 4) * w * 0.008f + sin(time * 6 + 1.2f) * w * 0.004f
+        val jitterY = sin(time * 3 + 0.8f) * h * 0.006f
         val cx = w * 0.5f + jitterX
         val cy = h * 0.72f + jitterY
         val baseColor = TonalPalette.mix(Color(0xFFFFC266), TonalPalette.pick(paletteColors, 0), 0.35f)
@@ -111,8 +114,8 @@ internal fun CandleEmberEngine(
         // Rising ember sparks.
         val minDim = minOf(w, h)
         embers.forEach { ember ->
-            val life = phase01(phase01(t) * ember.riseSpeed + ember.phaseOffset)
-            val ex = cx + ember.x0 * w + sin(time * 2.2f + ember.phaseOffset * 6f) * w * 0.015f
+            val life = phase01(t01 * ember.riseCycles + ember.phaseOffset)
+            val ex = cx + ember.x0 * w + sin(time * 2 + ember.phaseOffset * 6f) * w * 0.015f
             val ey = cy - life * h * 0.28f
             val fade = (1f - life).coerceIn(0f, 1f) * (life / 0.12f).coerceIn(0f, 1f)
             val tint = TonalPalette.brightness(
@@ -131,7 +134,7 @@ internal fun CandleEmberEngine(
 private data class CandleSparkSeed(
     val x0: Float,
     val phaseOffset: Float,
-    val riseSpeed: Float,
+    val riseCycles: Int,
     val sizeFrac: Float,
     val alphaBase: Float,
     val colorIndex: Int,

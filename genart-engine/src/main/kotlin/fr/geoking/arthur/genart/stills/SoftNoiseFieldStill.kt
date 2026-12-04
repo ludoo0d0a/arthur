@@ -41,12 +41,12 @@ internal object SoftNoiseFieldStill {
             val driftX = (rnd.nextFloat() - 0.5f) * 0.32f
             val driftY = (rnd.nextFloat() - 0.5f) * 0.28f
             val radiusFrac = 0.18f + rnd.nextFloat() * 0.24f
-            val wobbleFreq = 0.15f + rnd.nextFloat() * 0.4f
-            val breatheFreq = 0.2f + rnd.nextFloat() * 0.4f
+            val wobbleCycles = 1
+            val breatheCycles = 1
             val wobblePhase = rnd.nextFloat() * 2f * PI.toFloat()
             val alphaBase = 0.08f + rnd.nextFloat() * 0.14f
-            val wobble = sin(loop * 2f * PI.toFloat() * wobbleFreq + wobblePhase)
-            val breathe = sin(loop * 2f * PI.toFloat() * breatheFreq + wobblePhase)
+            val wobble = sin(loop * 2f * PI.toFloat() * wobbleCycles + wobblePhase)
+            val breathe = sin(loop * 2f * PI.toFloat() * breatheCycles + wobblePhase)
             val x = (((x0 + loop * driftX + wobble * 0.05f) % 1f) + 1f) % 1f * w
             val y = (((y0 + loop * driftY + wobble * 0.04f) % 1f) + 1f) % 1f * h
             val radius = radiusFrac * minDim * (0.85f + 0.2f * breathe)

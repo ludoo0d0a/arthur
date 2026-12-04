@@ -7,6 +7,7 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.loopedFbm
+import fr.geoking.arthur.genart.phase01
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -26,7 +27,8 @@ internal object ReactionBlobsStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
-        val t = ((phase % (2f * PI.toFloat())) / (2f * PI.toFloat())).let { if (it < 0f) it + 1f else it }
+        val t = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
         paint.style = Paint.Style.FILL
         paint.shader = null
         paint.color = 0xFF08060C.toInt()
@@ -47,10 +49,11 @@ internal object ReactionBlobsStill {
 
         for (i in 0 until 9) {
             val n = loopedFbm(t, radius = 1.25f, seedOffset = i * 23)
-            val angle = t * 2f * PI.toFloat() + i * 0.85f
+            val angle = t * twoPi + i * 0.85f
             val orbit = minDim * (0.02f + (i % 4) * 0.012f)
             val x = w * (0.18f + (i % 3) * 0.32f) + cos(angle) * orbit
-            val y = h * (0.22f + (i / 3) * 0.28f) + sin(angle * 0.85f) * orbit
+            // Full-period sin (not angle*0.85) so y matches at loop seam.
+            val y = h * (0.22f + (i / 3) * 0.28f) + sin(angle) * orbit
             val r = minDim * (0.10f + 0.06f * n) * (0.9f + 0.1f * pulse)
             val accent = if (i % 2 == 0) rose else cyan
 

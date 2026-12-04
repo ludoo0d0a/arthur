@@ -94,6 +94,23 @@ internal fun phase01(t: Float): Float = ((t % 1f) + 1f) % 1f
 internal fun sin01(t: Float): Float = ((kotlin.math.sin(t.toDouble()) + 1.0) / 2.0).toFloat()
 
 /**
+ * Integer cycle count in `[min, max]` for seamless `sin(phase01 * 2π * cycles)` under
+ * `RepeatMode.Restart`. Prefer this over [seededRange] whenever the value multiplies loop phase.
+ */
+internal fun seededCycles(seed: Int, min: Int, max: Int): Int {
+    require(max >= min) { "max ($max) must be >= min ($min)" }
+    if (min == max) return min
+    return min + (seededUnit(seed) * (max - min + 1)).toInt().coerceIn(0, max - min)
+}
+
+/**
+ * Seamless sine mapped to `[0, 1]` over a `[0, 1]` loop phase with an integer number of cycles.
+ * `t=0` and `t=1` land on the same value when [cycles] is an integer.
+ */
+internal fun loopSin01(t01: Float, cycles: Int = 1, phase: Float = 0f): Float =
+    sin01(phase01(t01) * 2f * kotlin.math.PI.toFloat() * cycles + phase)
+
+/**
  * Android [android.graphics.RadialGradient] requires radius > 0; Compose brushes crash
  * the process with IllegalArgumentException otherwise (no ErrorLogger hook in draw).
  */

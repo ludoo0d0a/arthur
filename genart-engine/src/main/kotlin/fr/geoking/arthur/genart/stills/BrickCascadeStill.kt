@@ -4,6 +4,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.loopSin01
+import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -27,7 +30,8 @@ internal object BrickCascadeStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val dim = 0.65f + 0.35f * pulse
-        val cycle = (((phase / (2f * PI.toFloat())) + rotationDeg / 360f) % 1f + 1f) % 1f
+        val cycle = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
+        val twoPi = 2f * PI.toFloat()
 
         paint.style = Paint.Style.FILL
         paint.color = Color.rgb(10, 12, 20)
@@ -44,9 +48,9 @@ internal object BrickCascadeStill {
 
         for (row in 0 until rows) {
             for (col in 0 until cols) {
-                val fadePhase = rnd.nextFloat()
-                val fadeSpeed = 0.15f + rnd.nextFloat() * 0.4f
-                val life = ((sin((cycle * fadeSpeed + fadePhase) * 2f * PI.toFloat()) + 1.0) / 2.0).toFloat()
+                val fadePhase = rnd.nextFloat() * twoPi
+                val fadeCycles = seededCycles(row * cols + col, 1, 2)
+                val life = loopSin01(cycle, fadeCycles, fadePhase)
                 val alpha = (0.15f + 0.7f * life) * dim
                 if (alpha < 0.05f) continue
                 val hue = hues[(row * cols + col) % hues.size]
@@ -65,15 +69,16 @@ internal object BrickCascadeStill {
 
         val paddleY = h * 0.88f
         val paddleW = w * 0.18f
-        val tri = abs(((sin(cycle * 2f * PI.toFloat()) + 1.0) / 2.0).toFloat() * 2f - 1f)
+        val tri = abs(((sin(cycle * twoPi) + 1.0) / 2.0).toFloat() * 2f - 1f)
         val paddleX = w * 0.5f + (tri - 0.5f) * w * 0.5f
         paint.color = Color.argb((220 * dim).toInt(), 0xE8, 0xE4, 0xD8)
         canvas.drawRect(paddleX - paddleW * 0.5f, paddleY, paddleX + paddleW * 0.5f, paddleY + h * 0.018f, paint)
 
-        val bx = marginX + abs(((sin(cycle * 2.4f * PI.toFloat()) + 1.0) / 2.0).toFloat() * 2f - 1f) * (w - marginX * 2f)
+        // Integer-cycle ball bounce (was 2.4*PI / 3.6*PI fractional).
+        val bx = marginX + abs(((sin(cycle * twoPi) + 1.0) / 2.0).toFloat() * 2f - 1f) * (w - marginX * 2f)
         val byTop = marginTop + brickAreaH + h * 0.05f
         val byBot = paddleY - h * 0.03f
-        val by = byTop + abs(((sin(cycle * 3.6f * PI.toFloat() + 0.6f) + 1.0) / 2.0).toFloat() * 2f - 1f) * (byBot - byTop)
+        val by = byTop + abs(((sin(cycle * twoPi * 2 + 0.6f) + 1.0) / 2.0).toFloat() * 2f - 1f) * (byBot - byTop)
         val ballR = minOf(w, h) * 0.012f
         paint.color = Color.argb((60 * dim).toInt(), 0xFF, 0xF6, 0xE8)
         canvas.drawCircle(bx, by, ballR * 2.2f, paint)

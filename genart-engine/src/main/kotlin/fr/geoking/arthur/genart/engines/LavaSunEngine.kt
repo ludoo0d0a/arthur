@@ -21,10 +21,10 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.unit.dp
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
-import fr.geoking.arthur.genart.fbm2D
 import fr.geoking.arthur.genart.loopedFbm
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.sin01
 import fr.geoking.arthur.genart.genartSoftBlur
@@ -52,7 +52,7 @@ internal fun LavaSunEngine(
                 lengthFrac = seededRange(i * 29 + 7, 0.18f, 0.42f),
                 widthFrac = seededRange(i * 41 + 11, 0.04f, 0.1f),
                 swayAmp = seededRange(i * 53 + 13, 0.08f, 0.22f),
-                swayFreq = seededRange(i * 67 + 19, 0.8f, 2.2f),
+                swayCycles = seededCycles(i * 67 + 19, 1, 2),
                 flickerPhase = seededRange(i * 79 + 23, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -89,7 +89,8 @@ internal fun LavaSunEngine(
     )
 
     val dim = if (isActive) 1f else 0.55f
-    val time = phase01(t) * 2f * PI.toFloat()
+    val t01 = phase01(t)
+    val time = t01 * 2f * PI.toFloat()
     val pulse = 0.8f + 0.2f * sin01(phase01(pulseT) * 2f * PI.toFloat())
 
     Box(modifier = modifier) {
@@ -132,10 +133,10 @@ internal fun LavaSunEngine(
             val sunR = minDim * 0.34f
 
             tongues.forEach { tongue ->
-                val noise = fbm2D(time * 0.58f, tongue.angle * 3f, octaves = 2, seedOffset = tongue.colorIndex * 101)
-                val sway = sin(time * tongue.swayFreq + tongue.flickerPhase) * tongue.swayAmp * noise
+                val noise = loopedFbm(t01, radius = 1.2f, octaves = 2, seedOffset = tongue.colorIndex * 101)
+                val sway = sin(time * tongue.swayCycles + tongue.flickerPhase) * tongue.swayAmp * noise
                 val angle = tongue.angle + sway
-                val breath = 0.82f + 0.18f * loopedFbm(time * 0.4f, radius = 1f, octaves = 2, seedOffset = tongue.colorIndex * 307)
+                val breath = 0.82f + 0.18f * loopedFbm(t01, radius = 1f, octaves = 2, seedOffset = tongue.colorIndex * 307)
                 val length = tongue.lengthFrac * minDim * breath * pulse
                 val halfW = tongue.widthFrac * minDim
                 val baseX = cx + cos(angle) * sunR * 0.92f
@@ -218,7 +219,7 @@ private data class LavaSunTongueSeed(
     val lengthFrac: Float,
     val widthFrac: Float,
     val swayAmp: Float,
-    val swayFreq: Float,
+    val swayCycles: Int,
     val flickerPhase: Float,
     val colorIndex: Int,
 )

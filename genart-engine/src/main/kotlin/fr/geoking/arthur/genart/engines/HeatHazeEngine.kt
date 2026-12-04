@@ -19,6 +19,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import kotlin.math.PI
 import kotlin.math.sin
@@ -43,9 +44,9 @@ internal fun HeatHazeEngine(
                 thicknessFrac = seededRange(i * 17 + 7, 0.02f, 0.045f),
                 widthFrac = seededRange(i * 19 + 11, 0.82f, 0.97f),
                 shimmerAmpFrac = seededRange(i * 23 + 13, 0.025f, 0.07f),
-                shimmerFreq = seededRange(i * 29 + 17, 1.4f, 3.2f),
+                shimmerCycles = seededCycles(i * 29 + 17, 1, 3),
                 shimmerPhase = seededRange(i * 31 + 19, 0f, 2f * PI.toFloat()),
-                driftSpeed = seededRange(i * 37 + 23, 0.05f, 0.14f),
+                driftCycles = seededCycles(i * 37 + 23, 1, 1),
                 verticalWobble = seededRange(i * 39 + 27, 0.004f, 0.018f),
                 alphaBase = seededRange(i * 41 + 29, 0.06f, 0.16f),
                 colorIndex = i,
@@ -80,10 +81,11 @@ internal fun HeatHazeEngine(
         )
 
         bands.forEach { band ->
-            val drift = phase01(t * band.driftSpeed) * 2f * PI.toFloat()
-            val shimmer = sin(t * band.shimmerFreq * 2f * PI.toFloat() + band.shimmerPhase) *
+            val t01 = phase01(t)
+            val drift = t01 * 2f * PI.toFloat() * band.driftCycles
+            val shimmer = sin(t01 * band.shimmerCycles * 2f * PI.toFloat() + band.shimmerPhase) *
                 band.shimmerAmpFrac * shimmerScale
-            val yWobble = sin(t * band.shimmerFreq * PI.toFloat() + band.shimmerPhase) *
+            val yWobble = sin(t01 * band.shimmerCycles * 2f * PI.toFloat() + band.shimmerPhase) *
                 band.verticalWobble * shimmerScale
             val bandWidth = band.widthFrac * w
             val centerX = w * 0.5f + (shimmer + sin(drift) * 0.01f) * w
@@ -107,9 +109,9 @@ private data class HeatBandSeed(
     val thicknessFrac: Float,
     val widthFrac: Float,
     val shimmerAmpFrac: Float,
-    val shimmerFreq: Float,
+    val shimmerCycles: Int,
     val shimmerPhase: Float,
-    val driftSpeed: Float,
+    val driftCycles: Int,
     val verticalWobble: Float,
     val alphaBase: Float,
     val colorIndex: Int,

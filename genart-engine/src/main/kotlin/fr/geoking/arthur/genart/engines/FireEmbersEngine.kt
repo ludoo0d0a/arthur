@@ -18,6 +18,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import kotlin.math.PI
@@ -40,8 +41,8 @@ internal fun FireEmbersEngine(
                 phaseOffset = seededUnit(i * 29 + 7),
                 riseSpeedFactor = seededRange(i * 41 + 11, 0.6f, 1.4f),
                 jitterAmp = seededRange(i * 53 + 13, 0.01f, 0.035f),
-                jitterFreq = seededRange(i * 67 + 19, 0.5f, 2.2f),
-                flickerFreq = seededRange(i * 79 + 23, 0.5f, 2.4f),
+                jitterCycles = seededCycles(i * 67 + 19, 1, 2),
+                flickerCycles = seededCycles(i * 79 + 23, 1, 2),
                 flickerPhase = seededRange(i * 89 + 29, 0f, 2f * PI.toFloat()),
                 radius = seededRange(i * 97 + 31, 3f, 9f),
                 colorIndex = i,
@@ -77,10 +78,10 @@ internal fun FireEmbersEngine(
         for (index in 0 until renderCount) {
             val ember = embers[index]
             val life = phase01(t * ember.riseSpeedFactor + ember.phaseOffset)
-            val jitterX = ember.jitterAmp * sin(time * ember.jitterFreq + ember.phaseOffset * 10f)
+            val jitterX = ember.jitterAmp * sin(time * ember.jitterCycles + ember.phaseOffset * 10f)
             val x = (ember.startX + jitterX) * w
             val y = (1f - life) * h
-            val flicker = (1f - flickerRange) + flickerRange * sin(time * ember.flickerFreq + ember.flickerPhase)
+            val flicker = (1f - flickerRange) + flickerRange * sin(time * ember.flickerCycles + ember.flickerPhase)
             val fadeIn = (life / 0.12f).coerceIn(0f, 1f)
             val fadeOut = ((1f - life) / 0.55f).coerceIn(0f, 1f)
             val alphaLife = (fadeIn * fadeOut).coerceIn(0f, 1f) * activeDim
@@ -112,8 +113,8 @@ private data class EmberSeed(
     val phaseOffset: Float,
     val riseSpeedFactor: Float,
     val jitterAmp: Float,
-    val jitterFreq: Float,
-    val flickerFreq: Float,
+    val jitterCycles: Int,
+    val flickerCycles: Int,
     val flickerPhase: Float,
     val radius: Float,
     val colorIndex: Int,

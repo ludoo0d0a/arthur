@@ -127,7 +127,8 @@ internal fun StormStrobeHorizonEngine(
 
         clouds.forEach { cloud ->
             val sway = (loopedFbm(time, radius = 1.0f + cloud.phase, octaves = 2, seedOffset = (cloud.phase * 1000).toInt() + 37) - 0.5f)
-            val cx = ((cloud.x + 1f + sway * 0.16f + time * 0.28f) % 1.25f - 0.12f) * w
+            // Travel exactly one 1.25-period wrap per loop for a seamless Restart.
+            val cx = ((cloud.x + 1f + sway * 0.16f + time * 1.25f) % 1.25f - 0.12f) * w
             val cy = cloud.y * h + (drift - 0.5f) * h * 0.028f
             val cw = cloud.width * w
             val ch = cloud.height * h

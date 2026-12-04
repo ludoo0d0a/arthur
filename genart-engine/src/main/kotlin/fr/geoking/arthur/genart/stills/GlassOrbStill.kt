@@ -23,7 +23,7 @@ internal object GlassOrbStill {
     private const val ORB_Y = 0.46f
     private const val ORB_RADIUS_FRAC = 0.35f
     private const val ORB_HIGHLIGHT_ANGLE = -0.72f
-    private const val ORB_SWIRL_SPIN = 1.05f
+    private const val ORB_SWIRL_CYCLES = 1
     private const val ORB_BREATH_AMP = 0.015f
 
     fun draw(
@@ -101,9 +101,9 @@ internal object GlassOrbStill {
         canvas.drawCircle(cx, cy, r, paint)
         paint.shader = null
 
-        val swirl = timeAngle * ORB_SWIRL_SPIN
+        val swirl = timeAngle * ORB_SWIRL_CYCLES
         val sx = cx + cos(swirl) * r * 0.26f
-        val sy = cy + sin(swirl * 0.88f) * r * 0.2f
+        val sy = cy + sin(swirl) * r * 0.2f
         paint.shader = RadialGradient(
             sx, sy, (r * 0.52f).coerceAtLeast(1f),
             intArrayOf(
@@ -132,8 +132,8 @@ internal object GlassOrbStill {
         canvas.drawCircle(sx2, sy2, r * 0.36f, paint)
         paint.shader = null
 
-        val sx3 = cx + cos(swirl * 1.35f - 0.9f) * r * 0.18f
-        val sy3 = cy + sin(swirl * 1.1f + 2.6f) * r * 0.14f
+        val sx3 = cx + cos(swirl - 0.9f) * r * 0.18f
+        val sy3 = cy + sin(swirl + 2.6f) * r * 0.14f
         paint.shader = RadialGradient(
             sx3, sy3, (r * 0.22f).coerceAtLeast(1f),
             Color.argb((a * 0.35f * 255).toInt().coerceIn(0, 255), cr, cg, cb),
@@ -149,7 +149,7 @@ internal object GlassOrbStill {
         canvas.drawCircle(cx, cy, r, paint)
         paint.style = Paint.Style.FILL
 
-        val highlightDrift = sin(timeAngle * 2f) * 0.2f + cos(timeAngle * 0.65f) * 0.14f
+        val highlightDrift = sin(timeAngle * 2f) * 0.2f + cos(timeAngle) * 0.14f
         val highlightAngle = ORB_HIGHLIGHT_ANGLE + highlightDrift
         val hx = cx + cos(highlightAngle) * r * 0.42f
         val hy = cy + sin(highlightAngle) * r * 0.42f
@@ -166,8 +166,8 @@ internal object GlassOrbStill {
         canvas.drawCircle(hx, hy, r * 0.3f, paint)
         paint.shader = null
 
-        val glintX = cx + r * (0.36f + 0.06f * sin(timeAngle * 1.8f))
-        val glintY = cy - r * (0.14f + 0.04f * cos(timeAngle * 2.2f))
+        val glintX = cx + r * (0.36f + 0.06f * sin(timeAngle * 2f))
+        val glintY = cy - r * (0.14f + 0.04f * cos(timeAngle * 2f))
         paint.color = Color.argb((a * 0.58f * 255).toInt().coerceIn(0, 255), 255, 255, 255)
         canvas.drawCircle(glintX, glintY, r * 0.06f, paint)
 

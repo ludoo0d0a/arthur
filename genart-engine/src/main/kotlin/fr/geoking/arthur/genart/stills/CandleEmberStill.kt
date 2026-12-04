@@ -7,7 +7,9 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.loopSin01
 import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -52,17 +54,18 @@ internal object CandleEmberStill {
         paint.shader = null
 
         val loop = phase01((phase / (2f * PI.toFloat())) + rotationDeg / 360f)
-        val time = loop * 2f * PI.toFloat()
+        val twoPi = 2f * PI.toFloat()
+        // Integer-cycle harmonics only — fractional freqs jump at RepeatMode.Restart.
         val flicker = 0.5f +
-            0.2f * sin(time * 1.3f) +
-            0.18f * sin(time * 2.1f + 1.7f) +
-            0.12f * sin(time * 0.7f + 4.1f) +
-            0.08f * sin(time * 4.3f + 2.2f)
+            0.2f * (loopSin01(loop, 1) * 2f - 1f) +
+            0.18f * (loopSin01(loop, 2, 1.7f) * 2f - 1f) +
+            0.12f * (loopSin01(loop, 1, 4.1f) * 2f - 1f) +
+            0.08f * (loopSin01(loop, 4, 2.2f) * 2f - 1f)
         val flickerNorm = flicker.coerceIn(0.15f, 1f)
         val glowMult = (0.7f + 0.3f * flickerNorm) * (0.75f + 0.25f * pulse.coerceIn(0f, 1f))
 
-        val jitterX = sin(time * 3.7f) * w * 0.008f + sin(time * 6.1f + 1.2f) * w * 0.004f
-        val jitterY = sin(time * 2.9f + 0.8f) * h * 0.006f
+        val jitterX = sin(loop * twoPi * 4) * w * 0.008f + sin(loop * twoPi * 6 + 1.2f) * w * 0.004f
+        val jitterY = sin(loop * twoPi * 3 + 0.8f) * h * 0.006f
         val cx = w * 0.5f + jitterX
         val cy = h * 0.72f + jitterY
 
@@ -105,11 +108,11 @@ internal object CandleEmberStill {
         for (i in 0 until EMBER_COUNT) {
             val x0 = (rnd.nextFloat() - 0.5f) * 0.16f
             val phaseOffset = rnd.nextFloat()
-            val riseSpeed = 0.6f + rnd.nextFloat() * 0.7f
+            val riseCycles = seededCycles(i * 41 + 11, 1, 2)
             val sizeFrac = 0.004f + rnd.nextFloat() * 0.006f
             val alphaBase = 0.25f + rnd.nextFloat() * 0.3f
-            val life = phase01(loop * riseSpeed + phaseOffset)
-            val ex = cx + x0 * w + sin(time * 2.2f + phaseOffset * 6f) * w * 0.015f
+            val life = phase01(loop * riseCycles + phaseOffset)
+            val ex = cx + x0 * w + sin(loop * twoPi * 2 + phaseOffset * 6f) * w * 0.015f
             val ey = cy - life * h * 0.28f
             val fade = (1f - life).coerceIn(0f, 1f) * (life / 0.12f).coerceIn(0f, 1f)
             val emberTint = palette.colorAt(i)

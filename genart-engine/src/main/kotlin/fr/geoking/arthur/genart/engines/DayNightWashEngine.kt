@@ -16,7 +16,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
+import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -39,7 +41,7 @@ internal fun DayNightWashEngine(
                 x = seededUnit(i * 17 + 3),
                 y = seededUnit(i * 29 + 7),
                 radius = seededRange(i * 41 + 11, 1.0f, 2.6f),
-                twinkleFreq = seededRange(i * 53 + 13, 0.3f, 1.0f),
+                twinkleCycles = seededCycles(i * 53 + 13, 1, 1),
                 phaseOffset = seededRange(i * 67 + 19, 0f, 2f * PI.toFloat()),
                 colorIndex = i,
             )
@@ -59,7 +61,7 @@ internal fun DayNightWashEngine(
     )
 
     val activeScale = if (isActive) 1f else 0.55f
-    val dayNightT = sin01(t * 2f * PI.toFloat() - PI.toFloat() / 2f)
+    val dayNightT = sin01(phase01(t) * 2f * PI.toFloat() - PI.toFloat() / 2f)
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -82,7 +84,7 @@ internal fun DayNightWashEngine(
         val nightAmount = (dayNightT * activeScale).coerceIn(0f, 1f)
         if (nightAmount > 0.02f) {
             stars.forEach { star ->
-                val twinkle = 0.5f + 0.5f * sin01(t * 2f * PI.toFloat() * star.twinkleFreq + star.phaseOffset)
+                val twinkle = 0.5f + 0.5f * sin01(phase01(t) * 2f * PI.toFloat() * star.twinkleCycles + star.phaseOffset)
                 val base = TonalPalette.pick(paletteColors, star.colorIndex)
                 val color = TonalPalette.brightness(base, brightness.coerceAtMost(1.2f))
                 val alpha = nightAmount * (0.25f + 0.55f * twinkle)
@@ -100,7 +102,7 @@ private data class DayNightStar(
     val x: Float,
     val y: Float,
     val radius: Float,
-    val twinkleFreq: Float,
+    val twinkleCycles: Int,
     val phaseOffset: Float,
     val colorIndex: Int,
 )

@@ -12,6 +12,7 @@ import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.lerp
 import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.sin01
@@ -83,7 +84,7 @@ internal object CityLightsStill {
         paint.shader = null
 
         val horizonY = h * 0.8f
-        val halo = (0.30f + 0.16f * sin01(time01 * TWO_PI * 1.3f + 0.8f)) * dim
+        val halo = (0.30f + 0.16f * sin01(time01 * TWO_PI + 0.8f)) * dim
         val haloColor = TonalPalette.mix(
             ComposeColor(0xFFFFC98A),
             TonalPalette.pick(palette.colorsAsComposeColor, 0),
@@ -104,7 +105,7 @@ internal object CityLightsStill {
             val x = seededUnit(i * 13 + 7) * w
             val y = seededUnit(i * 29 + 3) * h * 0.62f
             val r = minDim * (0.0009f + seededUnit(i * 37 + 11) * 0.0013f)
-            val tw = sin01(time01 * TWO_PI * 1.6f + seededUnit(i * 41 + 5) * TWO_PI)
+            val tw = sin01(time01 * TWO_PI * seededCycles(i * 41 + 5, 1, 2) + seededUnit(i * 41 + 5) * TWO_PI)
             val a = (0.16f + 0.5f * tw * tw) * dim
             paint.color = Color.argb((a * 255f).toInt().coerceIn(0, 255), 232, 242, 255)
             canvas.drawCircle(x, y, r, paint)
@@ -151,10 +152,10 @@ internal object CityLightsStill {
             val radiusFrac = 0.011f + seededRange(i * 71 + 19, 0f, 0.008f)
             val cold = seededRange(i * 89 + 31, 0f, 1f) > 0.38f
             val lightPhase = seededRange(i * 83 + 23, 0f, TWO_PI)
-            val breathe = seededRange(i * 97 + 37, 0.5f, 1.2f)
+            val breatheCycles = seededCycles(i * 97 + 37, 1, 1)
             val lit = smooth01(sin01(time01 * TWO_PI * lightTurn + lightPhase))
             if (lit < 0.02f) continue
-            val intensity = (0.62f + 0.38f * sin01(time01 * TWO_PI * breathe + lightPhase * 0.8f)) * dim
+            val intensity = (0.62f + 0.38f * sin01(time01 * TWO_PI * breatheCycles + lightPhase * 0.8f)) * dim
             val color = if (cold) mixArgb(windowWarm, windowCold, 0.35f) else mixArgb(windowWarm, palette.colorAt(i), 0.2f)
             val coreAlpha = (lit * intensity * 0.85f).coerceIn(0f, 1f)
             val glowAlpha = (lit * intensity * 1.15f).coerceIn(0f, 1f)

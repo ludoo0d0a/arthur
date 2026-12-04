@@ -48,14 +48,14 @@ internal object ConstellationStill {
         val xs = FloatArray(count)
         val ys = FloatArray(count)
         val radii = FloatArray(count)
-        val freqs = FloatArray(count)
+        val cycles = IntArray(count)
         val phases = FloatArray(count)
         val colorIndices = IntArray(count)
         for (i in 0 until count) {
             xs[i] = rnd.nextFloat() * w
             ys[i] = rnd.nextFloat() * h
             radii[i] = 1.2f + rnd.nextFloat() * 2f
-            freqs[i] = 0.4f + rnd.nextFloat() * 1.2f
+            cycles[i] = 1 + (rnd.nextFloat() * 2f).toInt().coerceIn(0, 1)
             phases[i] = rnd.nextFloat() * 2f * PI.toFloat()
             colorIndices[i] = i
         }
@@ -77,7 +77,7 @@ internal object ConstellationStill {
 
         paint.style = Paint.Style.FILL
         for (i in 0 until count) {
-            val twinkle = 0.5f + 0.5f * sin(phase * freqs[i] + phases[i])
+            val twinkle = 0.5f + 0.5f * sin(phase * cycles[i] + phases[i])
             val c = palette.colorAt(colorIndices[i])
             val alpha = (0.25f + 0.65f * twinkle).coerceIn(0f, 1f)
             paint.color = Color.argb(

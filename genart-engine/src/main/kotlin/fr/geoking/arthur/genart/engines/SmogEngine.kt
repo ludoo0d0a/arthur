@@ -22,6 +22,7 @@ import fr.geoking.arthur.genart.GenartQuality
 import fr.geoking.arthur.genart.TonalPalette
 import fr.geoking.arthur.genart.phase01
 import fr.geoking.arthur.genart.qualityCount
+import fr.geoking.arthur.genart.seededCycles
 import fr.geoking.arthur.genart.seededRange
 import fr.geoking.arthur.genart.seededUnit
 import fr.geoking.arthur.genart.genartSoftBlur
@@ -50,7 +51,7 @@ internal fun SmogEngine(
                 widthFrac = seededRange(i * 53 + 13, 0.40f, 0.85f),
                 heightFrac = seededRange(i * 67 + 19, 0.08f, 0.22f),
                 bobAmp = seededRange(i * 79 + 23, 0.004f, 0.02f),
-                bobFreq = seededRange(i * 89 + 29, 0.2f, 0.8f),
+                bobCycles = seededCycles(i * 89 + 29, 1, 1),
                 alphaBase = if (foreground) {
                     seededRange(i * 97 + 31, 0.12f, 0.28f)
                 } else {
@@ -86,8 +87,8 @@ internal fun SmogEngine(
             val dim = if (isActive) 1f else 0.6f
             banks.forEach { bank ->
                 val x = phase01(bank.x0 + time * bank.speedMul) * w
-                val bob = sin(time * bank.bobFreq * 2f * PI.toFloat()) * bank.bobAmp * h
-                val y = bank.yFrac * h + bob + time * 0.02f * h * if (bank.speedMul >= 0f) 1f else -1f
+                val bob = sin(time * bank.bobCycles * 2f * PI.toFloat()) * bank.bobAmp * h
+                val y = bank.yFrac * h + bob
                 val rw = bank.widthFrac * w
                 val rh = bank.heightFrac * h
                 val base = TonalPalette.mix(Color(0xFFB8AD90), TonalPalette.pick(paletteColors, bank.colorIndex), 0.15f)
@@ -122,7 +123,7 @@ private data class SmogBank(
     val widthFrac: Float,
     val heightFrac: Float,
     val bobAmp: Float,
-    val bobFreq: Float,
+    val bobCycles: Int,
     val alphaBase: Float,
     val colorIndex: Int,
 )

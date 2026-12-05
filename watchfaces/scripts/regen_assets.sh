@@ -5,15 +5,15 @@
 #   1. bakeWffAssets             genart WebP/ambient/thumb, watch_preview, option previews,
 #                                bitmap fonts, watchface.xml (hand-authored faces: genart_*_0 only)
 #   2. generateWatchFaceScreenshots   screenshots/watchfaces/<slug>/{interactive,ambient}.png
-#   3. watchface_encode_loop_videos   screenshots/watchfaces/<slug>/loop.mp4
-#   4. watchface_gen_listing_assets   Play listing texts + feature graphic (only with --listings)
+#   3. encode_loop_videos   screenshots/watchfaces/<slug>/loop.mp4
+#   4. gen_listing_assets   Play listing texts + feature graphic (only with --listings)
 #
 # Usage:
-#   scripts/watchfaces/watchface-regen-assets.sh                    # all faces
-#   scripts/watchfaces/watchface-regen-assets.sh --face futurist    # single face
-#   scripts/watchfaces/watchface-regen-assets.sh --frames 48        # faster bake (default 96)
-#   scripts/watchfaces/watchface-regen-assets.sh --skip-screenshots --skip-videos
-#   scripts/watchfaces/watchface-regen-assets.sh --listings
+#   watchfaces/scripts/regen-assets.sh                    # all faces
+#   watchfaces/scripts/regen-assets.sh --face futurist    # single face
+#   watchfaces/scripts/regen-assets.sh --frames 48        # faster bake (default 96)
+#   watchfaces/scripts/regen-assets.sh --skip-screenshots --skip-videos
+#   watchfaces/scripts/regen-assets.sh --listings
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -62,7 +62,7 @@ fi
 
 if [[ "$VIDEOS" == 1 ]]; then
   echo "==> [3/4] loop videos ${FACE:-(all faces)}"
-  scripts/watchfaces/watchface_encode_loop_videos.sh \
+  watchfaces/scripts/encode_loop_videos.sh \
     "$ROOT/watchfaces/watchface-core/build/wff-bake" ${FACE:+"$FACE"}
 else
   echo "==> [3/4] loop videos skipped"
@@ -70,7 +70,7 @@ fi
 
 if [[ "$LISTINGS" == 1 ]]; then
   echo "==> [4/4] Play listing assets ${FACE:-(all faces)}"
-  python3 scripts/playstore/watchface_gen_listing_assets.py ${FACE:+--slug "$FACE"}
+  python3 watchfaces/scripts/gen_listing_assets.py ${FACE:+--slug "$FACE"}
 else
   echo "==> [4/4] Play listing assets skipped (use --listings)"
 fi

@@ -118,21 +118,27 @@ async function clickRe(page, patterns, meta = {}) {
   const list = Array.isArray(patterns) ? patterns : [patterns];
   for (const p of list) {
     const re = typeof p === "string" ? new RegExp(p, "i") : p;
+    // Prefer roles before getByText — free text often matches help copy
+    // (e.g. "aucune connexion…") instead of the Non radio.
     for (const loc of [
-      page.getByRole("button", { name: re }),
-      page.getByRole("link", { name: re }),
       page.getByRole("radio", { name: re }),
       page.getByRole("checkbox", { name: re }),
-      page.getByText(re),
+      page.getByRole("button", { name: re }),
+      page.getByRole("link", { name: re }),
+      page.getByText(re, { exact: Boolean(re.source?.startsWith("^") && re.source?.endsWith("$")) }),
     ]) {
       try {
         const el = loc.first();
         if (await el.isVisible({ timeout: 1200 })) {
           const handle = await el.elementHandle();
-          await el.click({ timeout: 8000 });
+          if (await el.evaluate((n) => n.getAttribute?.("role") === "radio" || n.type === "radio").catch(() => false)) {
+            await el.check({ force: true }).catch(() => el.click({ timeout: 8000 }));
+          } else {
+            await el.click({ timeout: 8000 });
+          }
           await rec(page, {
             op: "click",
-            name: String(p),
+            name: p instanceof RegExp ? `/${p.source}/${p.flags || "i"}` : String(p),
             xpath: await xpathFor(handle),
             ...meta,
           });
@@ -309,21 +315,25 @@ async function fillByKind(page, kind) {
       await chooseYes(page, { section: kind });
       await saveNext(page, { section: kind });
       break;
-    case "app-access":
-      // All features available without special access → often the first option / Yes
-      (await clickRe(
-        page,
-        [
-          /toutes les fonctionnalités/i,
-          /all functionality/i,
-          /accessible sans/i,
-          /no special access/i,
-          /pas.*connexion/i,
-        ],
-        { section: kind },
-      )) || (await chooseYes(page, { section: kind }));
+    case "app-access": {
+      // "Une partie de votre appli est-elle limitée ?" → Non
+      // Do NOT match help text like "aucune connexion…" (that caused infinite overview loops).
+      const non = page.getByRole("radio", { name: /^(Non|No)$/i });
+      if (await non.first().isVisible().catch(() => false)) {
+        await non.first().check({ force: true }).catch(() => non.first().click());
+        await rec(page, {
+          op: "click",
+          name: "/^Non$/i",
+          roles: ["radio"],
+          alts: ["No"],
+          section: kind,
+        });
+      } else {
+        await clickRe(page, [/^Non$/i, /^No$/i], { section: kind });
+      }
       await saveNext(page, { section: kind });
       break;
+    }
     case "target": {
       // All age bands including minors (watch faces are for everyone)
       const ageBands = page.locator("[debug-id=age-band-checkboxes]");

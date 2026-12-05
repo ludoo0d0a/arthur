@@ -131,357 +131,34 @@
       "name": "overview"
     },
     {
-      "at": "2026-12-05T11:27:37.601Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:27:40.612Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
+      "op": "goto",
       "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
+      "value": "https://play.google.com/console/u/0/developers/{{developerId}}/app/{{appId}}/app-content/testing-credentials",
+      "section": "app-access",
+      "note": "Informations de connexion — limited access? Non"
     },
     {
-      "at": "2026-12-05T11:27:40.682Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:28:00.558Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:28:03.658Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:28:06.668Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:28:06.739Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:28:26.540Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:28:29.638Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:28:32.649Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:28:32.723Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:28:52.554Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:28:55.647Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:28:58.656Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:28:58.736Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:29:18.530Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:29:21.630Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:29:24.653Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:29:24.728Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:29:44.581Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:29:47.690Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:29:50.700Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:29:50.771Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:30:11.037Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:30:14.153Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:30:17.169Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:30:17.239Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:30:37.106Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:30:40.229Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:30:43.236Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:30:43.315Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:31:03.131Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:31:06.227Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:31:09.236Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:31:09.305Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:31:29.113Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:31:32.218Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:31:35.228Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:31:35.308Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:31:55.579Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:31:58.684Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "click",
-      "name": "Commencer la déclaration",
-      "sectionHint": "Informations de connexion",
-      "xpath": "//div[1]/to-do-policies-list[1]/div[1]/div[1]/policy-summary[1]/console-section[1]/div[1]/div[1]/console-block-1-column[2]/div[1]/div[1]/console-button-set[1]/div[1]/button[1]"
-    },
-    {
-      "at": "2026-12-05T11:32:01.701Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "section",
-      "name": "app-access",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials"
-    },
-    {
-      "at": "2026-12-05T11:32:01.774Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "click",
-      "name": "/pas.*connexion/i",
-      "xpath": "//console-chrome[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/page-router-outlet[1]/page-wrapper[1]/div[1]/app-content-sign-in-details-page[1]/console-block-1-column[1]/div[1]/div[1]",
-      "section": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:32:21.593Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
-      "name": "overview"
-    },
-    {
-      "at": "2026-12-05T11:32:58.840Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
-      "name": "app-access"
-    },
-    {
-      "at": "2026-12-05T11:33:01.442Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
       "op": "click",
       "name": "/^Non$/i",
-      "xpath": "//*[@id=\"aF71F420B-B758-4B62-BDEB-1279479616DE--32\"]",
-      "section": "app-access"
+      "roles": [
+        "radio"
+      ],
+      "section": "app-access",
+      "alts": [
+        "No"
+      ]
     },
     {
-      "at": "2026-12-05T11:33:01.997Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
       "op": "click",
-      "name": "/^Enregistrer$/",
-      "xpath": "//overflowable-item[1]/button[1]",
-      "section": "app-access"
+      "name": "/^Enregistrer$/i",
+      "roles": [
+        "button"
+      ],
+      "section": "app-access",
+      "alts": [
+        "Save"
+      ],
+      "waitMs": 2000
     },
     {
       "at": "2026-12-05T11:33:13.867Z",
@@ -2665,5 +2342,6 @@
     "health": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/health",
     "adId": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/ad-id-declaration"
   },
-  "dataSafetyCsv": "configs/watchface-data-safety-none.csv"
+  "dataSafetyCsv": "configs/watchface-data-safety-none.csv",
+  "notes": " Fixed app-access infinite loop: click Non radio + Enregistrer (not /pas.*connexion/ text)."
 }

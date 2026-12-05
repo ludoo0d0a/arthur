@@ -59,7 +59,8 @@ export class FlowRunner {
         `→ ${op} ${name || ""} ${value != null && op !== "goto" ? value : ""}`.trimEnd(),
       );
 
-      if (op === "section") {
+      if (op === "section" || op === "discover") {
+        // markers / badges from recorder — no UI action
         i++;
         continue;
       }

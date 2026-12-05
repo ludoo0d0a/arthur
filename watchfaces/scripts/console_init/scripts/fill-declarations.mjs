@@ -153,6 +153,7 @@ async function clickRe(page, patterns, meta = {}) {
       try {
         const el = loc.first();
         if (await el.isVisible({ timeout: 1200 })) {
+          if (await el.isDisabled().catch(() => false)) continue;
           const handle = await el.elementHandle();
           if (await el.evaluate((n) => n.getAttribute?.("role") === "radio" || n.type === "radio").catch(() => false)) {
             await el.check({ force: true }).catch(() => el.click({ timeout: 8000 }));
@@ -447,29 +448,124 @@ async function fillByKind(page, kind) {
       break;
     }
     case "content-rating": {
-      await fillRe(page, [/e-?mail|courriel/i], email, { section: kind });
-      await clickRe(page, [/Commencer|Start|Continuer|Continue|Suivant|Next/i], { section: kind });
-      await sleep(page, 2000);
-      await clickRe(
-        page,
-        [/tous les autres/i, /all other/i, /^Other$/i, /Personnalisation/i, /Personalization/i],
-        { section: kind },
-      );
-      for (let i = 0; i < 30; i++) {
-        if (/app-content\/overview/.test(page.url())) break;
-        await snap(page, `rating-${i}`);
-        const body = await page.locator("body").innerText();
-        if (/ESRB|PEGI|classification attribuée|rating assigned|résultat/i.test(body)) {
-          await clickRe(page, [/Enregistrer|Save|Confirmer|Confirm|Terminer|Done|Soumettre|Submit/i], {
+      // Overview → IARC form:
+      // - fresh: « Répondre au questionnaire »
+      // - incomplete: « Modifier » ( « Répondre au nouveau questionnaire » is often disabled)
+      const ratingBody = await page.locator("body").innerText();
+      if (
+        /content-rating-overview/i.test(page.url()) ||
+        /Répondre au (nouveau )?questionnaire|Answer the (new )?questionnaire|Questionnaire incomplet/i.test(
+          ratingBody,
+        )
+      ) {
+        const candidates = [
+          page.getByRole("button", { name: /^Modifier$/i }),
+          page.getByRole("button", { name: /^Edit$/i }),
+          page.getByRole("button", { name: /^Répondre au questionnaire$/i }),
+          page.getByRole("button", { name: /^Answer the questionnaire$/i }),
+          page.getByRole("button", { name: /Répondre au nouveau questionnaire/i }),
+          page.getByRole("button", { name: /Answer the new questionnaire/i }),
+        ];
+        let clicked = false;
+        for (const loc of candidates) {
+          const el = loc.first();
+          if (!(await el.isVisible().catch(() => false))) continue;
+          if (await el.isDisabled().catch(() => true)) continue;
+          const handle = await el.elementHandle();
+          await el.click();
+          await rec(page, {
+            op: "click",
+            name: "/Répondre au questionnaire|Modifier/i",
+            xpath: await xpathFor(handle),
             section: kind,
           });
+          clicked = true;
+          break;
+        }
+        if (!clicked) {
+          // last resort: force-click first matching visible button
+          await clickRe(
+            page,
+            [
+              /^Modifier$/i,
+              /^Edit$/i,
+              /^Répondre au questionnaire$/i,
+              /Répondre au nouveau questionnaire/i,
+              /Answer the questionnaire/i,
+            ],
+            { section: kind },
+          );
+        }
+        await sleep(page, 2500);
+      }
+
+      // Category step: email + "Tous les autres types d'applications" + IARC ToS
+      if (!(await fillRe(page, [/e-?mail|courriel|Adresse e-mail/i], email, { section: kind }))) {
+        const emailBox = page.locator("input[type=email]").first();
+        if (await emailBox.isVisible().catch(() => false)) {
+          await emailBox.fill(String(email));
+          await rec(page, { op: "fill", name: "email", value: String(email), section: kind });
+        }
+      }
+      await clickRe(
+        page,
+        [
+          /tous les autres types d['']applications/i,
+          /all other app types/i,
+          /tous les autres/i,
+          /all other/i,
+        ],
+        { section: kind },
+      );
+      // Accept IARC terms if present
+      const tos = page.getByRole("checkbox").filter({
+        hasText: /Conditions d['']utilisation|IARC|terms/i,
+      });
+      if (await tos.first().isVisible().catch(() => false)) {
+        await tos.first().check({ force: true }).catch(() => tos.first().click());
+        await rec(page, { op: "check", name: "IARC terms", section: kind });
+      } else {
+        const anyCheck = page.locator("material-checkbox, [role=checkbox], input[type=checkbox]");
+        const n = await anyCheck.count();
+        for (let i = 0; i < n; i++) {
+          const el = anyCheck.nth(i);
+          const t = ((await el.innerText().catch(() => "")) +
+            (await el.evaluate((e) => e.closest("label")?.innerText || "").catch(() => "")))
+            .toLowerCase();
+          if (/condition|iarc|terms/.test(t)) {
+            await el.click({ force: true });
+            await rec(page, { op: "check", name: "IARC terms", section: kind });
+            break;
+          }
+        }
+      }
+      await clickRe(page, [/^Suivant$/i, /^Next$/i, /Continuer|Continue/i], { section: kind });
+      await sleep(page, 2000);
+
+      for (let i = 0; i < 35; i++) {
+        const href = page.url();
+        if (/\/app-content\/overview\/?(\?|$)/.test(href)) break;
+        await snap(page, `rating-${i}`);
+        const body = await page.locator("body").innerText();
+        if (/ESRB|PEGI|classification attribuée|rating assigned|résultat|Récapitulatif/i.test(body)) {
+          await clickRe(
+            page,
+            [/Enregistrer|Save|Confirmer|Confirm|Terminer|Done|Soumettre|Submit/i],
+            { section: kind },
+          );
           await sleep(page, 2000);
           break;
         }
-        if (/violence|sexe|sexual|drogue|drug|arme|weapon|terrori|user.generated|généré par|achat in.?app|purchase|localisation|location/i.test(body)) {
+        if (
+          /violence|sexe|sexual|drogue|drug|arme|weapon|terrori|user.generated|généré par|achat in.?app|purchase|localisation|location|langage|language|humour|humor|peur|fear|thèmes|theme/i.test(
+            body,
+          )
+        ) {
           await chooseNo(page, { section: kind });
         }
-        if (!(await clickRe(page, [/^Suivant$/, /^Next$/, /Continuer|Continue/i], { section: kind }))) {
+        if (
+          !(await clickRe(page, [/^Suivant$/, /^Next$/, /Continuer|Continue/i], { section: kind }))
+        ) {
           await saveNext(page, { section: kind });
           break;
         }

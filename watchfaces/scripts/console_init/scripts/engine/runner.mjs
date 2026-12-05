@@ -65,11 +65,21 @@ export class FlowRunner {
       }
 
       if (op === "find-existing-app") {
+        const pkg = this.ctx.getVar("package");
+        const appName = this.ctx.getVar("appName");
+        const slug = this.ctx.getVar("slug");
+        // Search queries (short slug helps); hitTexts prefer unique package name.
         const queries = [
-          this.ctx.getVar("package"),
-          this.ctx.getVar("appName"),
-          ...(step.queries || []).map((q) => this.ctx.subst(q)),
-        ].filter(Boolean);
+          ...new Set(
+            [
+              pkg,
+              appName,
+              slug,
+              ...(step.queries || []).map((q) => this.ctx.subst(q)),
+            ].filter(Boolean),
+          ),
+        ];
+        const hitTexts = [pkg, appName].filter(Boolean);
         const home = step.listUrl
           ? this.ctx.subst(step.listUrl)
           : this.ctx.getVar("homeUrl");
@@ -78,7 +88,7 @@ export class FlowRunner {
         }
         const appId = await findInPaginatedList(this.page, {
           queries,
-          hitTexts: queries,
+          hitTexts,
           searchLabels: step.searchLabels || ["Rechercher", "Search"],
           nextPageLabels: step.nextPageLabels || ["page suivante", "next page"],
           firstPageLabels: step.firstPageLabels || ["première page", "first page"],

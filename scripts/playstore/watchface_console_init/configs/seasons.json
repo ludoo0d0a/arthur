@@ -157,5 +157,12 @@
       "DE": "2,39 EUR",
       "US": "2,19 USD"
     }
+  },
+  "storeSettings": {
+    "category": "PERSONALIZATION",
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html",
+    "status": "set"
   }
 }

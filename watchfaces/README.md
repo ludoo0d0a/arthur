@@ -125,7 +125,7 @@ Spring, autumn, and winter washes with weather + Flavors.
 - **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
 - **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
 - **Play Console:** [dashboard](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (`appId` 4974012808802023576)
-- **Init recorder:** [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/) — flow [`flows/seasons.flow.json`](../scripts/playstore/watchface_console_init/flows/seasons.flow.json); replay `./record.sh --slug seasons`
+- **Init recorder:** [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/) — flow [`flows/seasons.flow.json`](../scripts/playstore/watchface_console_init/flows/seasons.flow.json); replay `./replay.sh --slug seasons`
 - **Still manual:** App content declarations (trader, IARC, data safety, …) then `watchface_play_pipeline.py checklist --slug seasons`
 - **Loop video:** bake with `scripts/watchfaces/watchface_encode_loop_videos.sh` after a full `bakeWffAssets`
 

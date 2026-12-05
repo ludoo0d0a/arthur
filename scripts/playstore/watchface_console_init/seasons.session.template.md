@@ -1,6 +1,6 @@
 # Seasons recording session log
 
-Use this file while / after `./record.sh --slug seasons`.
+Use this file while / after `./record.sh --slug seasons --drive` (replay: `./replay.sh --slug seasons`).
 
 ## Status
 

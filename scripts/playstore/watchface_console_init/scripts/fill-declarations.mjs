@@ -5,6 +5,7 @@
  *
  *   node scripts/fill-declarations.mjs --slug seasons
  *   ./record.sh --slug seasons --declarations
+ * Replay: ./replay.sh --slug seasons --declarations
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
@@ -446,7 +447,7 @@ async function startButtons(page) {
 
 async function main() {
   if (replayOnly && fs.existsSync(flowPath)) {
-    console.log(`Replay mode uses ./record.sh --slug ${slug} --declarations`);
+    console.log(`Replay with: ./replay.sh --slug ${slug} --declarations`);
   }
 
   const { browser, context, page: p0 } = await connectConsoleBrowser(chromium);

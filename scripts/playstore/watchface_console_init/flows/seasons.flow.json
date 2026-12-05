@@ -6,7 +6,7 @@
   "recordedAt": "2026-12-05T11:14:12.122Z",
   "startUrl": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
   "locale": "fr-FR",
-  "notes": "Captured live via CDP against FR Play Console. Create is one-shot (package uniqueness). For a new face: copy config, substitute appName/package values in fill steps, run ./login.sh then ./record.sh --slug <slug> --drive. Replay uses role/text first, xpath fallback.",
+  "notes": "Captured live via CDP against FR Play Console. Create is one-shot (package uniqueness). For a new face: copy config, substitute appName/package values in fill steps, run ./login.sh then ./record.sh --slug <slug> --drive; replay with ./replay.sh. Replay uses role/text first, xpath fallback.",
   "steps": [
     {
       "op": "goto",

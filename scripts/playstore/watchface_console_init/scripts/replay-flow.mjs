@@ -37,7 +37,7 @@ function resolveFlowPath() {
 const flowPath = resolveFlowPath();
 if (!flowPath) {
   console.error(`Missing flow for ${slug} under flows/ or recordings/`);
-  console.error(`Capture with: ./record.sh --slug ${slug} --drive`);
+  console.error(`Record with: ./record.sh --slug ${slug} --drive`);
   process.exit(1);
 }
 

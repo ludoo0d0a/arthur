@@ -26,14 +26,16 @@ rejected with “This browser or app may not be secure”.
    creates the app and writes a replayable flow.
 4. Canonical flow (committed): [`flows/seasons.flow.json`](flows/seasons.flow.json)
    — role/text + xpath, `{{appName}}` / `{{package}}` placeholders.
-5. Later: `./record.sh --slug seasons` replays that flow (CDP, Chrome left open).
+5. Later: `./replay.sh --slug seasons` replays that flow (CDP, Chrome left open).
 
 ## Record Seasons (first face / UI drift)
 
 ```bash
-./login.sh                      # leave Chrome OPEN
-./record.sh --slug seasons --drive   # capture xpath/action flow
-./record.sh --slug seasons           # replay saved flow
+./login.sh                           # leave Chrome OPEN
+./record.sh --slug seasons --drive   # capture create-app flow
+./record.sh --slug seasons --declarations  # fill + capture declarations
+./replay.sh --slug seasons                 # replay create-app
+./replay.sh --slug seasons --declarations  # replay declarations
 ```
 
 1. Checklist prints from `configs/seasons.json` — keep it visible.
@@ -58,7 +60,7 @@ npm run listing -- --slug seasons
 Guided headed pass without codegen (pauses each step):
 
 ```bash
-npm run replay -- --slug seasons
+npm run replay:guided -- --slug seasons
 ```
 
 ## New watchface (reuse)
@@ -67,14 +69,14 @@ npm run replay -- --slug seasons
 cp configs/seasons.json configs/<slug>.json
 # edit: slug, package, appName, listingsDir paths if needed
 npm run checklist -- --slug <slug>
-./record.sh --slug <slug>          # re-record if Console UI changed
-# or: npm run replay -- --slug <slug>
+./record.sh --slug <slug> --drive          # re-record if Console UI changed
+./replay.sh --slug <slug>                  # or replay existing flow
 npm run bootstrap -- --slug <slug> --app-id <APP_ID>
 npm run listing -- --slug <slug>
 ```
 
-If selectors broke after a Google UI change: re-run `./record.sh`, then fold the
-new codegen into `replay.mjs` (prefer `getByRole` / `getByLabel` over CSS).
+If selectors broke after a Google UI change: re-run `./record.sh --drive`, then fold the
+new capture into `flows/` (prefer `getByRole` / `getByLabel` over CSS).
 
 ## Commands
 
@@ -84,8 +86,8 @@ new codegen into `replay.mjs` (prefer `getByRole` / `getByLabel` over CSS).
 | `npm run checklist -- --slug seasons` | Print declaration answers + Console steps |
 | `./record.sh --slug seasons --drive` | Create app + capture flow over CDP |
 | `./record.sh --slug seasons --declarations` | Fill App content declarations + record flow |
-| `./record.sh --slug seasons --replay-declarations` | Replay `flows/<slug>.declarations.flow.json` |
-| `./record.sh --slug seasons` | Replay `flows/<slug>.flow.json` over CDP |
+| `./replay.sh --slug seasons` | Replay `flows/<slug>.flow.json` (create app) |
+| `./replay.sh --slug seasons --declarations` | Replay `flows/<slug>.declarations.flow.json` |
 | `npm run bootstrap -- --slug seasons --app-id N` | Write `playConsole` into listing manifest + config |
 | `npm run listing -- --slug seasons` | `watchface_gen_listing_assets` + `watchface_publish_listings --draft` |
 
@@ -104,6 +106,7 @@ See `configs/seasons.json` → `declarations`. Highlights:
 - Privacy: `https://arthur.geoking.fr/privacy.html`
 - No ads, no Advertising ID, no health/gov/finance
 - Data safety: **does not** collect/share required user data (do not reuse Arthur phone `data_safety.csv`)
+- Target age: all ages including minors (COPPA cert; not Teacher Approved)
 - Trader: yes (GeoKing)
 - IARC: All other app types / Everyone-equivalent
 
@@ -112,10 +115,13 @@ See `configs/seasons.json` → `declarations`. Highlights:
 ```
 watchface_console_init/
   configs/seasons.json     # answers + consoleSteps
+  flows/                   # committed replayable JSON
   profile/                 # Google session (gitignored)
-  recordings/              # codegen output (gitignored except .gitkeep)
-  record.sh
-  replay.mjs
+  recordings/              # local captures (gitignored except .gitkeep)
+  login.sh
+  record.sh                # capture / fill
+  replay.sh                # replay saved flows
+  replay.mjs               # guided headed checklist pass
   scripts/
     checklist.mjs
     bootstrap-app-id.mjs

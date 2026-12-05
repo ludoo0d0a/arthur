@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Play Console init recorder / replay (CDP into ./login.sh Chrome).
+# Record Play Console init flows (CDP into ./login.sh Chrome).
+# Replay lives in ./replay.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 SLUG="seasons"
-MODE="replay"
+MODE="drive"
 OUT=""
 DEBUG_PORT="${PLAY_CONSOLE_CDP_PORT:-9222}"
 
@@ -16,20 +17,27 @@ while [[ $# -gt 0 ]]; do
     --out) OUT="${2:?}"; shift 2 ;;
     --drive|--capture) MODE="drive"; shift ;;
     --declarations) MODE="declarations"; shift ;;
-    --replay-declarations) MODE="replay-declarations"; shift ;;
     --codegen) MODE="codegen"; shift ;;
-    --replay) MODE="replay"; shift ;;
+    # Backward-compat → replay.sh
+    --replay)
+      echo "note: replay moved to ./replay.sh — forwarding" >&2
+      exec "$ROOT/replay.sh" --slug "$SLUG" --create
+      ;;
+    --replay-declarations)
+      echo "note: replay moved to ./replay.sh — forwarding" >&2
+      exec "$ROOT/replay.sh" --slug "$SLUG" --declarations
+      ;;
     -h|--help)
       cat <<'EOF'
 Usage: ./record.sh [--slug seasons] [mode]
 
 Prereq: ./login.sh  (leave Chrome OPEN — CDP :9222)
 
-  (default) --replay                 Replay flows/<slug>.flow.json (create app)
-            --drive                  Create app + capture flow
-            --declarations           Fill App content declarations + record flow
-            --replay-declarations    Replay flows/<slug>.declarations.flow.json
-            --codegen                Manual Playwright codegen
+  (default) --drive           Create app + capture flows/<slug>.flow.json
+            --declarations    Fill App content + capture declarations flow
+            --codegen         Manual Playwright codegen
+
+Replay saved flows with: ./replay.sh [--slug seasons] [--declarations]
 EOF
       exit 0
       ;;
@@ -38,14 +46,6 @@ EOF
 done
 
 CONFIG="$ROOT/configs/${SLUG}.json"
-FLOW=""
-for cand in "$ROOT/flows/${SLUG}.flow.json" "$ROOT/recordings/${SLUG}.flow.json"; do
-  if [[ -f "$cand" ]]; then FLOW="$cand"; break; fi
-done
-DECL_FLOW=""
-for cand in "$ROOT/flows/${SLUG}.declarations.flow.json" "$ROOT/recordings/${SLUG}.declarations.flow.json"; do
-  if [[ -f "$cand" ]]; then DECL_FLOW="$cand"; break; fi
-done
 if [[ ! -f "$CONFIG" ]]; then
   echo "Missing config: $CONFIG" >&2
   exit 1
@@ -69,15 +69,6 @@ require_cdp() {
 }
 
 case "$MODE" in
-  replay)
-    require_cdp
-    if [[ -z "${FLOW}" || ! -f "$FLOW" ]]; then
-      echo "No create-app flow — capturing with --drive…"
-      exec node "$ROOT/scripts/drive-capture.mjs" --slug "$SLUG"
-    fi
-    echo "Replaying $FLOW"
-    exec node "$ROOT/scripts/replay-flow.mjs" --slug "$SLUG"
-    ;;
   drive)
     require_cdp
     echo "Driving Console + capturing create-app flow"
@@ -87,15 +78,6 @@ case "$MODE" in
     require_cdp
     echo "Filling declarations + recording → flows/${SLUG}.declarations.flow.json"
     exec node "$ROOT/scripts/fill-declarations.mjs" --slug "$SLUG"
-    ;;
-  replay-declarations)
-    require_cdp
-    if [[ -z "${DECL_FLOW}" || ! -f "$DECL_FLOW" ]]; then
-      echo "No declarations flow yet — running fill+record…"
-      exec node "$ROOT/scripts/fill-declarations.mjs" --slug "$SLUG"
-    fi
-    echo "Replaying declarations $DECL_FLOW"
-    exec node "$ROOT/scripts/replay-flow.mjs" --slug "$SLUG" --flow "$DECL_FLOW"
     ;;
   codegen)
     OUT="${OUT:-$ROOT/recordings/${SLUG}.codegen.spec.js}"

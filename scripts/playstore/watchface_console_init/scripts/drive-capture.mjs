@@ -35,7 +35,7 @@ const flow = {
   recordedAt: new Date().toISOString(),
   startUrl: CONSOLE_HOME,
   notes:
-    "Selectors prefer role/text; xpath kept as fallback. Replay via ./record.sh --slug " +
+    "Selectors prefer role/text; xpath kept as fallback. Replay via ./replay.sh --slug " +
     slug,
   steps: [],
 };

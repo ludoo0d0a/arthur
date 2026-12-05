@@ -26,7 +26,7 @@
   "iarcStatus": "Terminée",
   "replay": [
     "./login.sh  # leave Chrome open on :9222",
-    "./record.sh --slug seasons --replay-declarations"
+    "./replay.sh --slug seasons --declarations"
   ],
   "answers": {
     "privacy": "https://arthur.geoking.fr/privacy.html",

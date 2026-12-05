@@ -128,111 +128,311 @@
     <ListConfiguration id="displayStyle">
       <ListOption id="0">
         <Group x="0" y="0" width="450" height="450" name="digital_root">
-          <ListConfiguration id="typeScale">
-            <ListOption id="0">
-              <Group x="0" y="0" width="450" height="450" name="type_t0">
-                <ListConfiguration id="clockFont">
-                  <ListOption id="0">
-                    <Group x="0" y="0" width="450" height="450" name="dig_t0_f0">
-                      <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
-                      <DigitalClock x="0" y="0" width="450" height="450">
+          <!-- User configurations cannot be nested: gate every type/font
+               combination with expressions instead. -->
+          <Group x="0" y="0" width="450" height="450" name="dig_t0_f0"
+                 alpha="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="255">
                           <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.0]" />
                         </TimeText>
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="0">
                           <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="THIN" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.1]" />
                         </TimeText>
-                      </DigitalClock>
-                    </Group>
-
-                  </ListOption>
-                  <ListOption id="1">
-                    <Group x="0" y="0" width="450" height="450" name="dig_t0_f1">
-                      <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
-                      <DigitalClock x="0" y="0" width="450" height="450">
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t0_f1"
+                 alpha="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="255">
                           <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="LIGHT" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.0]" />
                         </TimeText>
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="0">
                           <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="THIN" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.1]" />
                         </TimeText>
-                      </DigitalClock>
-                    </Group>
-
-                  </ListOption>
-                  <ListOption id="2">
-                    <Group x="0" y="0" width="450" height="450" name="dig_t0_f2">
-                      <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
-                      <DigitalClock x="0" y="0" width="450" height="450">
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t0_f2"
+                 alpha="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="255">
                           <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="MEDIUM" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.0]" />
                         </TimeText>
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="0">
                           <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="LIGHT" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.1]" />
                         </TimeText>
-                      </DigitalClock>
-                    </Group>
-
-                  </ListOption>
-                  <ListOption id="3">
-                    <Group x="0" y="0" width="450" height="450" name="dig_t0_f3">
-                      <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
-                      <DigitalClock x="0" y="0" width="450" height="450">
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t0_f3"
+                 alpha="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="255">
                           <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="BOLD" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.0]" />
                         </TimeText>
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="0">
                           <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" width="NORMAL" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.1]" />
                         </TimeText>
-                      </DigitalClock>
-                    </Group>
-
-                  </ListOption>
-                  <ListOption id="4">
-                    <Group x="0" y="0" width="450" height="450" name="dig_t0_f4">
-                      <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
-                      <DigitalClock x="0" y="0" width="450" height="450">
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t0_f4"
+                 alpha="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="255">
                           <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="SEMI_BOLD" width="CONDENSED" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.0]" />
                         </TimeText>
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="175" width="450" height="100" alpha="0">
                           <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
                           <Font family="SYNC_TO_DEVICE" size="72" weight="NORMAL" width="CONDENSED" slant="NORMAL"
                                 color="[CONFIGURATION.clockColor.1]" />
                         </TimeText>
-                      </DigitalClock>
-                    </Group>
-
-                  </ListOption>
-                </ListConfiguration>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t1_f0"
+                 alpha="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t1_f1"
+                 alpha="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="LIGHT" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="THIN" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t1_f2"
+                 alpha="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="MEDIUM" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="LIGHT" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t1_f3"
+                 alpha="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="BOLD" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t1_f4"
+                 alpha="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="SEMI_BOLD" width="CONDENSED" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="175" width="450" height="100" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 70 : ([CONFIGURATION.timePosition] == 1 ? 175 : 290))" />
+                          <Font family="SYNC_TO_DEVICE" size="96" weight="NORMAL" width="CONDENSED" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t2_f0"
+                 alpha="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="THIN" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t2_f1"
+                 alpha="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="LIGHT" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="THIN" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t2_f2"
+                 alpha="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="MEDIUM" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="LIGHT" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t2_f3"
+                 alpha="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="BOLD" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" width="NORMAL" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+          <Group x="0" y="0" width="450" height="450" name="dig_t2_f4"
+                 alpha="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)">
+            <DigitalClock x="0" y="0" width="450" height="450">
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="255">
+                          <Variant mode="AMBIENT" target="alpha" value="0" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="SEMI_BOLD" width="CONDENSED" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.0]" />
+                        </TimeText>
+                        <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
+                                  x="0" y="165" width="450" height="120" alpha="0">
+                          <Variant mode="AMBIENT" target="alpha" value="255" />
+                          <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 60 : ([CONFIGURATION.timePosition] == 1 ? 165 : 280))" />
+                          <Font family="SYNC_TO_DEVICE" size="112" weight="NORMAL" width="CONDENSED" slant="NORMAL"
+                                color="[CONFIGURATION.clockColor.1]" />
+                        </TimeText>
+            </DigitalClock>
+          </Group>
+        </Group>
+      </ListOption>
+      <ListOption id="1">
+        <Group x="0" y="0" width="450" height="450" name="analog_root">
+          <AnalogClock x="0" y="0" width="450" height="450">
+            <HourHand resource="hand_hour" x="215" y="50" width="20" height="190"
+                      pivotX="0.5" pivotY="0.921" tintColor="[CONFIGURATION.clockColor.2]" />
+            <MinuteHand resource="hand_minute" x="217" y="25" width="16" height="220"
+                        pivotX="0.5" pivotY="0.9" tintColor="[CONFIGURATION.clockColor.2]" />
+            <SecondHand resource="hand_second" x="221" y="15" width="8" height="245"
+                        pivotX="0.5" pivotY="0.857" tintColor="[CONFIGURATION.clockColor.2]">
+              <Variant mode="AMBIENT" target="alpha" value="0" />
+              <Sweep frequency="15" />
+            </SecondHand>
+          </AnalogClock>
+        </Group>
+      </ListOption>
+    </ListConfiguration>
               </Group>
             </ListOption>
             <ListOption id="1">

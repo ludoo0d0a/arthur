@@ -91,10 +91,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install WebP / ffmpeg tools
+      - name: Install WebP / ffmpeg / Pillow tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg webp
+          sudo apt-get install -y -qq ffmpeg webp python3-pil
 
       - name: Bake WFF assets (${{ matrix.slug }})
         run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon

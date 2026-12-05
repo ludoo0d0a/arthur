@@ -25,7 +25,9 @@ tasks.register("clean", Delete::class) {
  * mirrors, retries, shared cache) and make Robolectric run in offline mode.
  *
  * Versions must match Robolectric's DefaultSdkProvider map for the SDK levels used in
- * `@Config(sdk = [...])`: 28 → 9-robolectric-4913185-2-i7, 34 → 14-robolectric-10818077-i7.
+ * `@Config(sdk = [...])` and `androidApp/src/test/resources/robolectric.properties`:
+ * 28 → 9-robolectric-4913185-2-i7, 34 → 14-robolectric-10818077-i7.
+ * Keep the properties default at 34 (not targetSdk) so unannotated tests stay offline.
  */
 val robolectricAndroidAllApi34 =
     configurations.create("robolectricAndroidAllApi34") {

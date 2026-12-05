@@ -2,7 +2,6 @@ package fr.geoking.arthur.genart.watchface
 
 import android.app.Application
 import android.graphics.Bitmap
-import fr.geoking.arthur.genart.AnimationPalettes
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -62,6 +61,10 @@ class WffAssetBakeTest {
                 entry.paletteLabels.forEachIndexed { i, label ->
                     appendLine("paletteLabel$i=$label")
                 }
+                entry.clockColors.forEachIndexed { i, opt ->
+                    appendLine("clockColor$i=${opt.colorsAttribute()}")
+                    appendLine("clockColorLabel$i=${opt.label}")
+                }
             }
 
             for (p in 0 until WatchFaceCustomization.PALETTE_COUNT) {
@@ -94,12 +97,6 @@ class WffAssetBakeTest {
                     ),
                 )
 
-                val palette = AnimationPalettes.fromGeneration(generation)
-                val clockI = WatchFaceTimeStyle.interactiveClockColorHex(palette)
-                val clockA = WatchFaceTimeStyle.ambientClockColorHex(palette)
-                meta.appendLine("clockInteractive$p=$clockI")
-                meta.appendLine("clockAmbient$p=$clockA")
-                meta.appendLine("handColor$p=$clockI")
                 meta.appendLine("generation$p=$generation")
                 meta.appendLine("engine$p=${config.engineId}")
             }

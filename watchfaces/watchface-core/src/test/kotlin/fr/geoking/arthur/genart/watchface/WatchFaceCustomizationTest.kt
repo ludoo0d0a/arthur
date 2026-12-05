@@ -27,13 +27,29 @@ class WatchFaceCustomizationTest {
     }
 
     @Test
+    fun catalogExposesThemeClockColors() {
+        for (entry in WatchFaceScreenshotCatalog.entries) {
+            assertEquals(
+                WatchFaceCustomization.CLOCK_COLOR_COUNT,
+                entry.clockColors.size,
+            )
+            entry.clockColors.forEach { opt ->
+                assertTrue(opt.label.isNotBlank())
+                assertTrue(opt.colorsAttribute().split(" ").size == 3)
+            }
+        }
+    }
+
+    @Test
     fun sharedAxesHaveExpectedOptionCounts() {
         assertEquals(3, WatchFaceCustomization.TimePosition.entries.size)
         assertEquals(2, WatchFaceCustomization.DisplayStyle.entries.size)
         assertEquals(3, WatchFaceCustomization.TypeScale.entries.size)
+        assertEquals(5, WatchFaceCustomization.ClockFont.entries.size)
         assertEquals("1", WatchFaceCustomization.TimePosition.Center.optionId)
-        assertEquals("0", WatchFaceCustomization.DisplayStyle.Classic.optionId)
+        assertEquals("0", WatchFaceCustomization.DisplayStyle.Digital.optionId)
         assertEquals(96, WatchFaceCustomization.TypeScale.Classic.fontSize)
+        assertEquals("CONDENSED", WatchFaceCustomization.ClockFont.Condensed.width)
     }
 
     @Test

@@ -11,7 +11,7 @@
     <string name="cfg_pos_center">Center</string>
     <string name="cfg_pos_lower">Lower</string>
     <string name="cfg_display_style">Display</string>
-    <string name="cfg_display_classic">Classic</string>
+    <string name="cfg_display_classic">Digital</string>
     <string name="cfg_display_analog">Analog</string>
     <string name="cfg_type_scale">Type size</string>
     <string name="cfg_type_compact">Compact</string>
@@ -24,4 +24,17 @@
     <string name="flavor_autumn_digital">Autumn Digital</string>
     <string name="flavor_winter_analog">Winter Analog</string>
     <string name="complication_one_label">Info</string>
+    <string name="cfg_display_digital">Digital</string>
+    <string name="cfg_clock_color">Time color</string>
+    <string name="cfg_clock_color_0">Soft White</string>
+    <string name="cfg_clock_color_1">Indigo</string>
+    <string name="cfg_clock_color_2">Violet</string>
+    <string name="cfg_clock_color_3">Deep Blue</string>
+    <string name="cfg_clock_color_4">Soft Pink</string>
+    <string name="cfg_clock_font">Time font</string>
+    <string name="cfg_clock_font_device">Device</string>
+    <string name="cfg_clock_font_light">Light</string>
+    <string name="cfg_clock_font_medium">Medium</string>
+    <string name="cfg_clock_font_bold">Bold</string>
+    <string name="cfg_clock_font_condensed">Condensed</string>
 </resources>

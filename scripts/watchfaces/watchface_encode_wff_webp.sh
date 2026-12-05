@@ -118,23 +118,19 @@ encode_one() {
     exit 1
   fi
 
-  local clock_i0 clock_a0 clock_i1 clock_a1 clock_i2 clock_a2
-  local hand0 hand1 hand2
-  clock_i0="$(meta_get "$meta" clockInteractive0 "#ffffffff")"
-  clock_a0="$(meta_get "$meta" clockAmbient0 "#ffcccccc")"
-  clock_i1="$(meta_get "$meta" clockInteractive1 "$clock_i0")"
-  clock_a1="$(meta_get "$meta" clockAmbient1 "$clock_a0")"
-  clock_i2="$(meta_get "$meta" clockInteractive2 "$clock_i0")"
-  clock_a2="$(meta_get "$meta" clockAmbient2 "$clock_a0")"
-  hand0="$(meta_get "$meta" handColor0 "$clock_i0")"
-  hand1="$(meta_get "$meta" handColor1 "$clock_i1")"
-  hand2="$(meta_get "$meta" handColor2 "$clock_i2")"
-
   local def_pal def_pos def_disp def_type
   def_pal="$(meta_get "$meta" defaultPalette 0)"
   def_pos="$(meta_get "$meta" defaultPosition 1)"
   def_disp="$(meta_get "$meta" defaultDisplay 0)"
   def_type="$(meta_get "$meta" defaultType 1)"
+
+  # Theme clock ColorConfiguration swatches (interactive ambient hand).
+  local cc0 cc1 cc2 cc3 cc4
+  cc0="$(meta_get "$meta" clockColor0 "#ffffffff #ffcccccc #ffffffff")"
+  cc1="$(meta_get "$meta" clockColor1 "$cc0")"
+  cc2="$(meta_get "$meta" clockColor2 "$cc0")"
+  cc3="$(meta_get "$meta" clockColor3 "$cc0")"
+  cc4="$(meta_get "$meta" clockColor4 "$cc0")"
 
   local template="$TEMPLATE_SHARED"
   if [[ "$slug" == "seasons" ]]; then
@@ -146,28 +142,30 @@ encode_one() {
   fi
 
   sed \
-    -e "s|__CLOCK_I_0__|${clock_i0}|g" \
-    -e "s|__CLOCK_A_0__|${clock_a0}|g" \
-    -e "s|__CLOCK_I_1__|${clock_i1}|g" \
-    -e "s|__CLOCK_A_1__|${clock_a1}|g" \
-    -e "s|__CLOCK_I_2__|${clock_i2}|g" \
-    -e "s|__CLOCK_A_2__|${clock_a2}|g" \
-    -e "s|__HAND_0__|${hand0}|g" \
-    -e "s|__HAND_1__|${hand1}|g" \
-    -e "s|__HAND_2__|${hand2}|g" \
+    -e "s|__CC_0__|${cc0}|g" \
+    -e "s|__CC_1__|${cc1}|g" \
+    -e "s|__CC_2__|${cc2}|g" \
+    -e "s|__CC_3__|${cc3}|g" \
+    -e "s|__CC_4__|${cc4}|g" \
     -e "s|__DEFAULT_PALETTE__|${def_pal}|g" \
     -e "s|__DEFAULT_POSITION__|${def_pos}|g" \
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
     -e "s|__DEFAULT_TYPE__|${def_type}|g" \
     "$template" >"$raw/watchface.xml"
 
-  # Palette option labels from bake meta (shared cfg_* strings live in face strings.xml)
+  # Palette + clock-color labels from bake meta (shared cfg_* strings live in face strings.xml)
   local label0 label1 label2
   label0="$(meta_get "$meta" paletteLabel0 "Palette 1")"
   label1="$(meta_get "$meta" paletteLabel1 "Palette 2")"
   label2="$(meta_get "$meta" paletteLabel2 "Palette 3")"
+  local cl0 cl1 cl2 cl3 cl4
+  cl0="$(meta_get "$meta" clockColorLabel0 "Soft White")"
+  cl1="$(meta_get "$meta" clockColorLabel1 "Accent 1")"
+  cl2="$(meta_get "$meta" clockColorLabel2 "Accent 2")"
+  cl3="$(meta_get "$meta" clockColorLabel3 "Accent 3")"
+  cl4="$(meta_get "$meta" clockColorLabel4 "Accent 4")"
 
-  # Merge palette labels into strings without wiping face identity strings.
+  # Merge labels into strings without wiping face identity strings.
   local strings="$values/strings.xml"
   if [[ ! -f "$strings" ]]; then
     cat >"$strings" <<EOF
@@ -180,11 +178,12 @@ EOF
   fi
 
   # Ensure customization string resources exist (idempotent via rewrite of known keys).
-  python3 - "$strings" "$label0" "$label1" "$label2" <<'PY'
+  python3 - "$strings" "$label0" "$label1" "$label2" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
 import re, sys
 from pathlib import Path
 path = Path(sys.argv[1])
 labels = sys.argv[2:5]
+clock_labels = sys.argv[5:10]
 text = path.read_text()
 entries = {
     "cfg_palette": "Palette",
@@ -196,12 +195,25 @@ entries = {
     "cfg_pos_center": "Center",
     "cfg_pos_lower": "Lower",
     "cfg_display_style": "Display",
-    "cfg_display_classic": "Classic",
+    "cfg_display_digital": "Digital",
+    "cfg_display_classic": "Digital",
     "cfg_display_analog": "Analog",
     "cfg_type_scale": "Type size",
     "cfg_type_compact": "Compact",
     "cfg_type_classic": "Classic",
     "cfg_type_bold": "Bold",
+    "cfg_clock_color": "Time color",
+    "cfg_clock_color_0": clock_labels[0],
+    "cfg_clock_color_1": clock_labels[1],
+    "cfg_clock_color_2": clock_labels[2],
+    "cfg_clock_color_3": clock_labels[3],
+    "cfg_clock_color_4": clock_labels[4],
+    "cfg_clock_font": "Time font",
+    "cfg_clock_font_device": "Device",
+    "cfg_clock_font_light": "Light",
+    "cfg_clock_font_medium": "Medium",
+    "cfg_clock_font_bold": "Bold",
+    "cfg_clock_font_condensed": "Condensed",
     "flavor_digital": "Digital",
     "flavor_digital_bold": "Digital Bold",
     "flavor_analog": "Analog",

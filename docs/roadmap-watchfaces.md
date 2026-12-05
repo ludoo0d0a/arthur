@@ -62,10 +62,12 @@ Add WFF complication slots that respect genart:
 Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.xml`
 (four discrete editor settings; per-face defaults in catalog):
 
-- [x] **Palette** — 3 baked genart variants + matching clock/hand colors
+- [x] **Palette** — 3 baked genart art variants
 - [x] **Time position** — upper / center / lower
-- [x] **Display** — classic digital / analog hands (XOR via `ListConfiguration`)
+- [x] **Display** — digital (numeric) / analog hands (XOR via `ListConfiguration`)
 - [x] **Type size** — compact / classic / bold
+- [x] **Time color** — theme `ColorConfiguration` swatches (5 suggestions per face)
+- [x] **Time font** — Device / Light / Medium / Bold / Condensed
 - [x] **Flavors** — Digital / Digital Bold / Analog presets (official Flavors sample shape)
 - Show / hide **seconds**; explicit 12h vs 24h (device sync already)
 - Animation on/off (hide `PartAnimatedImage`)

@@ -113,6 +113,9 @@ encode_one() {
   # Editor preview icons for position / display / type / font options
   python3 "$ROOT/scripts/watchfaces/watchface_option_previews.py" "$slug"
 
+  # Bundled OFL fonts → BitmapFont glyph PNGs + XML (idempotent; all faces)
+  python3 "$ROOT/scripts/watchfaces/watchface_bitmap_fonts.py" >/dev/null
+
   # Shared analog hands
   if [[ -d "$HANDS_DIR" ]]; then
     cp -f "$HANDS_DIR"/hand_*.png "$drawable/"

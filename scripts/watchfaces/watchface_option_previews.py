@@ -27,8 +27,19 @@ OUT_PX = 256
 SS = 3  # supersampling
 DIAL = 450.0  # WFF dial coordinate space
 
-SFNS = "/System/Library/Fonts/SFNS.ttf"
-CONDENSED = "/System/Library/Fonts/Supplemental/Avenir Next Condensed.ttc"
+# Font candidates, first existing file wins. macOS (local dev) first, then the
+# Linux packages used on CI (fonts-dejavu-core). If none exist, Pillow's built-in
+# font is used so the script never fails on a missing system font.
+SANS_CANDIDATES = [
+    "/System/Library/Fonts/SFNS.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/TTF/DejaVuSans.ttf",
+]
+CONDENSED_CANDIDATES = [
+    "/System/Library/Fonts/Supplemental/Avenir Next Condensed.ttc",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf",
+    "/usr/share/fonts/TTF/DejaVuSansCondensed.ttf",
+]
 
 POSITIONS = {0: 70, 1: 175, 2: 290}  # TimeText y (box height 100)
 TYPES = {0: (72, 400), 1: (96, 700), 2: (112, 700)}  # size, weight
@@ -42,12 +53,21 @@ FONTS = {  # weight, condensed
 TIME = (10, 8)
 
 
+def _first_existing(paths):
+    for p in paths:
+        if Path(p).exists():
+            return p
+    return None
+
+
 def font(size_px, weight, condensed):
-    if condensed and Path(CONDENSED).exists():
-        f = ImageFont.truetype(CONDENSED, size_px, index=0)
-        return f
-    f = ImageFont.truetype(SFNS, size_px)
+    path = _first_existing(CONDENSED_CANDIDATES if condensed else []) or _first_existing(SANS_CANDIDATES)
+    if path is None:
+        # Pillow >= 10.1 bundles a scalable default font.
+        return ImageFont.load_default(size=size_px)
+    f = ImageFont.truetype(path, size_px)
     try:
+        # Variable fonts (SFNS) take weight; static fonts (DejaVu) raise and keep their default.
         f.set_variation_by_axes([100, 28, 400, weight])
     except Exception:
         pass
@@ -61,10 +81,38 @@ def base(thumb_path):
     return art
 
 
-def draw_digital(img, y450, size450, weight, condensed):
+# Bundled OFL fonts (shared, next to the engine). Option 5..8 previews.
+FONT_DIR = ROOT / "genart-engine" / "fonts"
+BUNDLED = {
+    5: ("Inter.ttf", 600),
+    6: ("SpaceGrotesk.ttf", 500),
+    7: ("PlayfairDisplay.ttf", 600),
+    8: ("JetBrainsMono.ttf", 500),
+}
+
+
+def bundled_font(option_id, size_px):
+    ttf, weight = BUNDLED[option_id]
+    f = ImageFont.truetype(str(FONT_DIR / ttf), size_px)
+    axes = f.get_variation_axes()
+    if axes:
+        values = []
+        for a in axes:
+            name = a["name"].decode() if isinstance(a["name"], bytes) else a["name"]
+            if name.lower() == "weight":
+                values.append(max(a["minimum"], min(a["maximum"], weight)))
+            elif name.lower().startswith("optical"):
+                values.append(max(a["minimum"], min(a["maximum"], 28)))
+            else:
+                values.append(a["default"])
+        f.set_variation_by_axes(values)
+    return f
+
+
+def draw_digital(img, y450, size450, weight, condensed, factory=None):
     k = img.width / DIAL
     d = ImageDraw.Draw(img)
-    f = font(int(size450 * k), weight, condensed)
+    f = factory(int(size450 * k)) if factory else font(int(size450 * k), weight, condensed)
     box_h = 100 * k
     cy = (y450 * k) + box_h / 2
     d.text((img.width / 2, cy), "%02d:%02d" % TIME, font=f, fill=(255, 255, 255), anchor="mm")
@@ -125,7 +173,12 @@ def render_face(face_dir):
         img = base(thumb)
         draw_digital(img, POSITIONS[1], classic[0], weight, cond)
         finish(img, res / f"prev_font_{i}.png")
-    print(f"OK {face_dir.name}: 13 option previews")
+    for i in BUNDLED:
+        img = base(thumb)
+        draw_digital(img, POSITIONS[1], classic[0], 0, False,
+                     factory=lambda px, i=i: bundled_font(i, px))
+        finish(img, res / f"prev_font_{i}.png")
+    print(f"OK {face_dir.name}: {13 + len(BUNDLED)} option previews")
 
 
 def main():

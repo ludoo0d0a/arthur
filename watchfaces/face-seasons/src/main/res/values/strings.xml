@@ -37,4 +37,8 @@
     <string name="cfg_clock_font_medium">Medium</string>
     <string name="cfg_clock_font_bold">Bold</string>
     <string name="cfg_clock_font_condensed">Condensed</string>
+    <string name="cfg_clock_font_inter">Inter</string>
+    <string name="cfg_clock_font_space">Space Grotesk</string>
+    <string name="cfg_clock_font_playfair">Playfair Display</string>
+    <string name="cfg_clock_font_jetbrains">JetBrains Mono</string>
 </resources>

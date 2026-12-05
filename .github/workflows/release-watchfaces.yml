@@ -94,7 +94,7 @@ jobs:
       - name: Install WebP / ffmpeg / Pillow tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg webp python3-pil
+          sudo apt-get install -y -qq ffmpeg webp python3-pil fonts-dejavu-core
 
       - name: Bake WFF assets (${{ matrix.slug }})
         run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon

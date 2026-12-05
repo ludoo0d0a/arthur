@@ -45,7 +45,15 @@ class WatchFaceCustomizationTest {
         assertEquals(3, WatchFaceCustomization.TimePosition.entries.size)
         assertEquals(2, WatchFaceCustomization.DisplayStyle.entries.size)
         assertEquals(3, WatchFaceCustomization.TypeScale.entries.size)
-        assertEquals(5, WatchFaceCustomization.ClockFont.entries.size)
+        assertEquals(9, WatchFaceCustomization.ClockFont.entries.size)
+        assertEquals(
+            listOf("inter", "space", "playfair", "jetbrains"),
+            WatchFaceCustomization.ClockFont.entries.mapNotNull { it.bitmapSlug },
+        )
+        assertEquals(
+            WatchFaceCustomization.ClockFont.Inter,
+            WatchFaceCustomization.ClockFont.fromOptionId("5"),
+        )
         assertEquals("1", WatchFaceCustomization.TimePosition.Center.optionId)
         assertEquals("0", WatchFaceCustomization.DisplayStyle.Digital.optionId)
         assertEquals(96, WatchFaceCustomization.TypeScale.Classic.fontSize)

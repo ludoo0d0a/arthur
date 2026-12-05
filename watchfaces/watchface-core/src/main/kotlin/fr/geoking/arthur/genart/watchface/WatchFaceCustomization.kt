@@ -122,8 +122,11 @@ object WatchFaceCustomization {
     }
 
     /**
-     * Digital font style presets (WFF Font weight / width / slant on SYNC_TO_DEVICE).
-     * Size still comes from [TypeScale].
+     * Digital font style presets. Device options use WFF Font weight / width / slant
+     * on SYNC_TO_DEVICE. Bundled OFL fonts ([bitmapSlug] set) are baked into WFF
+     * BitmapFont glyphs by `scripts/watchfaces/watchface_bitmap_fonts.py`; their
+     * weight/width fields are nominal only. Size still comes from [TypeScale] for
+     * device fonts; bitmap fonts render at the classic size.
      */
     enum class ClockFont(
         val optionId: String,
@@ -131,12 +134,18 @@ object WatchFaceCustomization {
         val weightAmbient: String,
         val width: String,
         val slant: String,
+        /** `<BitmapFont name="bf_<slug>">` in WFF; null for device fonts. */
+        val bitmapSlug: String? = null,
     ) {
         Device("0", "NORMAL", "THIN", "NORMAL", "NORMAL"),
         Light("1", "LIGHT", "THIN", "NORMAL", "NORMAL"),
         Medium("2", "MEDIUM", "LIGHT", "NORMAL", "NORMAL"),
         Bold("3", "BOLD", "NORMAL", "NORMAL", "NORMAL"),
         Condensed("4", "SEMI_BOLD", "NORMAL", "CONDENSED", "NORMAL"),
+        Inter("5", "SEMI_BOLD", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "inter"),
+        SpaceGrotesk("6", "MEDIUM", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "space"),
+        PlayfairDisplay("7", "SEMI_BOLD", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "playfair"),
+        JetBrainsMono("8", "MEDIUM", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "jetbrains"),
         ;
 
         companion object {

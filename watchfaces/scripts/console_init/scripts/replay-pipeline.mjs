@@ -23,6 +23,7 @@ import {
   REPO_ROOT,
 } from "./lib.mjs";
 import { runFlow } from "./run-flow.mjs";
+import { runPendingDeclarations } from "./fill-declarations.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const slug = requireSlug(args);
@@ -58,8 +59,15 @@ function evalFlag(cfg, token) {
 
 function shouldSkip(cfg, stage) {
   if (force) return false;
+  // --from / --only declarations: always live-check pending Commencer buttons
+  if (
+    stage.kind === "live-declarations" &&
+    (fromId === "declarations" || onlyId === "declarations")
+  ) {
+    return false;
+  }
   const expr = stage.skipIf;
-  if (!expr) return false;
+  if (!expr || !String(expr).trim()) return false;
   // OR of alternatives separated by |
   return String(expr)
     .split("|")
@@ -144,7 +152,10 @@ async function main() {
   console.log();
 
   const needsCdp = stages.some(
-    (s) => s.kind === "flow" && requiresMet(cfg, s) && !shouldSkip(cfg, s),
+    (s) =>
+      (s.kind === "flow" || s.kind === "live-declarations") &&
+      requiresMet(cfg, s) &&
+      !shouldSkip(cfg, s),
   );
   let session = { browser: null, context: null, page: null };
   if (needsCdp) {
@@ -173,7 +184,33 @@ async function main() {
         continue;
       }
 
-      if (stage.kind === "flow") {
+      if (stage.kind === "live-declarations") {
+        if (!session.browser) {
+          const conn = await connectConsoleBrowser(chromium);
+          conn.page.setDefaultTimeout(30000);
+          session = conn;
+        }
+        const result = await runPendingDeclarations({
+          slug,
+          cfg,
+          page: session.page,
+          browser: session.browser,
+          keepOpen: true,
+        });
+        session.page = result.page || session.page;
+        cfg = loadConfig(slug);
+        if (result.done) {
+          cfg = markDone(cfg, stage);
+          console.log(`  ✓ ${stage.id} done (no pending Commencer)`);
+        } else {
+          console.warn(
+            `  ⚠ ${stage.id} incomplete — attention=${result.attentionRemaining} commencer=${result.commencerRemaining}`,
+          );
+          throw new Error(
+            `Declarations still pending (Attention requise / Commencer remaining). Re-run --from declarations.`,
+          );
+        }
+      } else if (stage.kind === "flow") {
         if (!session.browser) {
           const conn = await connectConsoleBrowser(chromium);
           conn.page.setDefaultTimeout(25000);

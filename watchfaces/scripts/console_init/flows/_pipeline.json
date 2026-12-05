@@ -12,12 +12,12 @@
     },
     {
       "id": "declarations",
-      "title": "App content declarations",
-      "kind": "flow",
-      "flowKind": "declarations",
+      "title": "App content declarations (pending « Commencer » only)",
+      "kind": "live-declarations",
       "requires": ["hasAppId"],
-      "skipIf": "initStatus.declarations=done",
-      "mark": "initStatus.declarations"
+      "skipIf": "",
+      "mark": "initStatus.declarations",
+      "note": "Live overview walk: only sections with Attention requise + Commencer la déclaration. Already-treated sections are ignored."
     },
     {
       "id": "store-settings",

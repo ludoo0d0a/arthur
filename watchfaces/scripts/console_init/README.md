@@ -92,7 +92,7 @@ new capture into `flows/_create.flow.json` / `flows/_declarations.flow.json`
 | `./record.sh --slug X --declarations` | Fill App content declarations + record flow |
 | `./replay.sh --slug X` | Full pipeline (skip done stages) |
 | `./replay.sh --slug X --create` | Create-app flow only |
-| `./replay.sh --slug X --declarations` | Declarations flow only |
+| `./replay.sh --slug X --from declarations` | Pending declarations only (`Commencer` + Attention requise) |
 | `./replay.sh --slug X --force` | Full pipeline without skips |
 | `npm run bootstrap -- --slug X --app-id N` | Write `playConsole` into listing manifest + config |
 | `npm run listing -- --slug X` | `gen_listing_assets` + `publish_listings --draft` |

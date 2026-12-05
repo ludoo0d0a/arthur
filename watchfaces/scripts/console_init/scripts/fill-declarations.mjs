@@ -5,11 +5,13 @@
  *
  *   node scripts/fill-declarations.mjs --slug <slug>
  *   ./record.sh --slug <slug> --declarations
- * Replay: ./replay.sh --slug <slug> --declarations
+ * Pending only (replay): ./replay.sh --slug <slug> --from declarations
+ *   node scripts/fill-declarations.mjs --slug <slug> --pending-only
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   loadConfig,
   requireSlug,
@@ -21,26 +23,39 @@ import {
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = requireSlug(args);
+const slug = args.slug || args._?.[0] || null;
+const pendingOnly = Boolean(args["pending-only"] || args.pending);
 const replayOnly = Boolean(args.replay);
-const cfg = loadConfig(slug);
-const appId = cfg.playConsole?.appId;
-if (!appId) throw new Error("Missing playConsole.appId");
-const dev = cfg.developerId || DEVELOPER_ID;
-const base = `https://play.google.com/console/u/0/developers/${dev}/app/${appId}`;
-const overview = `${base}/app-content/overview`;
-const privacyUrl = cfg.contact?.privacyPolicyUrl || "https://arthur.geoking.fr/privacy.html";
-const email = cfg.declarations?.contentRating?.iarcEmail || cfg.contact?.email;
+/** Set when running as CLI or via runPendingDeclarations(). */
+let cfg = null;
+let appId = null;
+let dev = null;
+let base = null;
+let overview = null;
+let privacyUrl = null;
+let email = null;
 
-const flowPath = path.join(INIT_ROOT, "flows", `${slug}.declarations.flow.json`);
+function bindConfig(config) {
+  cfg = config;
+  appId = cfg.playConsole?.appId;
+  if (!appId || !/^\d{6,}$/.test(String(appId))) {
+    throw new Error("Missing playConsole.appId");
+  }
+  dev = cfg.developerId || DEVELOPER_ID;
+  base = `https://play.google.com/console/u/0/developers/${dev}/app/${appId}`;
+  overview = `${base}/app-content/overview`;
+  privacyUrl = cfg.contact?.privacyPolicyUrl || "https://arthur.geoking.fr/privacy.html";
+  email = cfg.declarations?.contentRating?.iarcEmail || cfg.contact?.email;
+}
+
 const flow = {
   slug: "{{slug}}",
   appId: "{{appId}}",
   kind: "declarations",
   recordedAt: new Date().toISOString(),
-  overview: overview.replace(`/app/${appId}/`, "/app/{{appId}}/"),
+  overview: "",
   answers: {
-    privacyPolicyUrl: privacyUrl,
+    privacyPolicyUrl: "",
     containsAds: false,
     advertisingId: false,
     governmentApp: false,
@@ -53,10 +68,14 @@ const flow = {
     teacherApproved: false,
     trader: true,
     appAccessAllAvailable: true,
-    iarcEmail: email,
+    iarcEmail: "",
   },
   steps: [],
 };
+
+function flowPathFor(s) {
+  return path.join(INIT_ROOT, "flows", `${s}.declarations.flow.json`);
+}
 
 async function xpathFor(handle) {
   if (!handle) return null;
@@ -92,8 +111,12 @@ async function rec(page, step) {
   flow.steps.push(entry);
   console.log(`● ${step.op} ${step.name || step.section || ""} ${step.value ?? ""}`);
   // Persist incrementally so a crash still leaves a usable recording
-  fs.mkdirSync(path.dirname(flowPath), { recursive: true });
-  fs.writeFileSync(flowPath, JSON.stringify(flow, null, 2) + "\n");
+  const s = slug || cfg?.slug;
+  if (s) {
+    const fp = flowPathFor(s);
+    fs.mkdirSync(path.dirname(fp), { recursive: true });
+    fs.writeFileSync(fp, JSON.stringify(flow, null, 2) + "\n");
+  }
 }
 
 async function sleep(page, ms = 1500) {
@@ -463,12 +486,161 @@ async function fillByKind(page, kind) {
 }
 
 async function startButtons(page) {
-  return page.getByRole("button", { name: /Commencer la déclaration|Start declaration/i });
+  // Only "start declaration" — never Gérer/Manage (already treated).
+  return page.getByRole("button", {
+    name: /Commencer la déclaration|Start declaration/i,
+  });
+}
+
+/**
+ * Fill only declarations that still need attention (have "Commencer la déclaration").
+ * Skips already-treated sections. Returns { attentionRemaining, filled, done }.
+ */
+export async function fillPendingDeclarations(page, { maxRounds = 16 } = {}) {
+  if (!overview) throw new Error("bindConfig() required before fillPendingDeclarations");
+
+  let filled = 0;
+  for (let round = 0; round < maxRounds; round++) {
+    await gotoOverview(page);
+    const finalSnap = await snap(page, `overview-round-${round}`);
+    const attention = (finalSnap.text.match(/Attention requise \((\d+)\)/) || [])[1];
+    const btns = await startButtons(page);
+    const count = await btns.count();
+    console.log(
+      `\n--- overview round ${round}: attention=${attention || "?"} commencer=${count} ---`,
+    );
+
+    if (attention === "0" || count < 1) {
+      if (count < 1) {
+        console.log("No « Commencer la déclaration » left — pending declarations done.");
+      } else {
+        console.log("All declarations cleared (Attention requise = 0).");
+      }
+      break;
+    }
+
+    const btn = btns.first();
+    const handle = await btn.elementHandle();
+    const title = await btn.evaluate((el) => {
+      let root = el;
+      for (let i = 0; i < 8 && root; i++) {
+        const txt = (root.innerText || "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const cand = txt.find(
+          (t) =>
+            t.length > 3 &&
+            t.length < 60 &&
+            !/Commencer|Start|Conséquences|En savoir|Attention|Traitée/i.test(t),
+        );
+        if (cand) return cand;
+        root = root.parentElement;
+      }
+      return "";
+    });
+    console.log(`→ Commencer: ${title || "(section)"}`);
+    await btn.click();
+    await rec(page, {
+      op: "click",
+      name: "Commencer la déclaration",
+      sectionHint: title,
+      xpath: await xpathFor(handle),
+    });
+    await sleep(page, 3000);
+
+    const body = await page.locator("body").innerText();
+    const kind = classifyPage(body, page.url());
+    console.log(`Opened section kind=${kind} url=${page.url()}`);
+    await fillByKind(page, kind);
+    filled++;
+    await sleep(page, 1500);
+  }
+
+  await gotoOverview(page);
+  const done = await snap(page, "overview-final");
+  const left = (done.text.match(/Attention requise \((\d+)\)/) || [])[1];
+  const startLeft = await startButtons(page);
+  const commencerLeft = await startLeft.count();
+  console.log(`\n==========`);
+  console.log(`Filled this run: ${filled}`);
+  console.log(`Attention remaining: ${left ?? "unknown"}`);
+  console.log(`Commencer remaining: ${commencerLeft}`);
+  return {
+    attentionRemaining: left == null ? null : Number(left),
+    commencerRemaining: commencerLeft,
+    filled,
+    done: commencerLeft === 0 || left === "0",
+  };
+}
+
+/**
+ * Run pending-only declarations against an existing CDP page (pipeline) or new session.
+ */
+export async function runPendingDeclarations({
+  slug: slugArg,
+  cfg: cfgArg,
+  page = null,
+  browser = null,
+  keepOpen = false,
+} = {}) {
+  const s = slugArg || slug;
+  if (!s) throw new Error("Missing slug");
+  bindConfig(cfgArg || loadConfig(s));
+  flow.slug = "{{slug}}";
+  flow.appId = "{{appId}}";
+  flow.overview = overview.replace(`/app/${appId}/`, "/app/{{appId}}/");
+  flow.answers.privacyPolicyUrl = privacyUrl;
+  flow.answers.iarcEmail = email;
+  flow.steps = [];
+
+  let owns = false;
+  let b = browser;
+  let p = page;
+  if (!p) {
+    const conn = await connectConsoleBrowser(chromium);
+    b = conn.browser;
+    p = conn.context.pages().find((x) => /play\.google\.com\/console/.test(x.url())) || conn.page;
+    await p.bringToFront();
+    p.setDefaultTimeout(30000);
+    owns = true;
+  }
+
+  try {
+    const result = await fillPendingDeclarations(p);
+    flow.result = {
+      attentionRemaining: result.attentionRemaining,
+      commencerRemaining: result.commencerRemaining,
+      filled: result.filled,
+      done: result.done,
+    };
+    const outPath = path.join(INIT_ROOT, "flows", `${s}.declarations.flow.json`);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify(flow, null, 2) + "\n");
+    fs.copyFileSync(outPath, path.join(RECORDINGS_DIR, `${s}.declarations.flow.json`));
+    console.log(`Flow saved: ${outPath} (${flow.steps.length} steps)`);
+    return { ...result, page: p, browser: b, cfg };
+  } finally {
+    if (owns && !keepOpen && b) await b.close().catch(() => {});
+  }
 }
 
 async function main() {
-  if (replayOnly && fs.existsSync(flowPath)) {
-    console.log(`Replay with: ./replay.sh --slug ${slug} --declarations`);
+  const s = requireSlug(args);
+  bindConfig(loadConfig(s));
+
+  if (replayOnly) {
+    console.log(`Use: ./replay.sh --slug ${s} --from declarations`);
+    console.log("(pending-only: only sections with « Commencer la déclaration »)");
+  }
+
+  if (pendingOnly) {
+    const result = await runPendingDeclarations({ slug: s, keepOpen: false });
+    if (!result.done) {
+      console.warn("Some declarations still need attention.");
+      process.exitCode = 2;
+    }
+    return;
   }
 
   const { browser, context, page: p0 } = await connectConsoleBrowser(chromium);
@@ -477,7 +649,7 @@ async function main() {
   page.setDefaultTimeout(30000);
 
   try {
-    // Direct privacy first (known deep link)
+    // Record mode: deep links first, then pending Commencer buttons only
     console.log("\n=== privacy (deep link) ===");
     const privacyDeep = `${base}/app-content/privacy-policy`;
     await page.goto(privacyDeep, { waitUntil: "domcontentloaded" });
@@ -487,7 +659,6 @@ async function main() {
       await fillByKind(page, "privacy");
     }
 
-    // Target audience deep link
     console.log("\n=== target (deep link) ===");
     const targetDeep = `${base}/app-content/target-audience-content`;
     await page.goto(targetDeep, { waitUntil: "domcontentloaded" });
@@ -497,86 +668,24 @@ async function main() {
       await fillByKind(page, "target");
     }
 
-    // Walk remaining via overview start buttons
-    for (let round = 0; round < 12; round++) {
-      await gotoOverview(page);
-      const finalSnap = await snap(page, `overview-round-${round}`);
-      const attention = (finalSnap.text.match(/Attention requise \((\d+)\)/) || [])[1];
-      console.log(`\n--- overview round ${round}: attention=${attention || "?"} ---`);
-      if (attention === "0") {
-        console.log("All declarations cleared.");
-        break;
-      }
+    await fillPendingDeclarations(page);
 
-      const btns = await startButtons(page);
-      const count = await btns.count();
-      console.log(`Start buttons visible: ${count}`);
-      if (count < 1) {
-        // try Manage links
-        const manage = page.getByRole("button", { name: /Gérer|Manage|Modifier|Edit/i });
-        if (await manage.count()) {
-          await manage.first().click();
-          await rec(page, { op: "click", name: "Gérer/Manage first" });
-          await sleep(page, 2500);
-        } else {
-          console.log("No more start/manage buttons.");
-          break;
-        }
-      } else {
-        // Always click the first remaining "Commencer" (list shrinks as we complete)
-        const btn = btns.first();
-        const handle = await btn.elementHandle();
-        // Try to capture section title near button
-        const title = await btn.evaluate((el) => {
-          let root = el;
-          for (let i = 0; i < 8 && root; i++) {
-            const txt = (root.innerText || "").split("\n").map((s) => s.trim()).filter(Boolean);
-            const cand = txt.find(
-              (t) =>
-                t.length > 3 &&
-                t.length < 60 &&
-                !/Commencer|Start|Conséquences|En savoir|Attention|Traitée/i.test(t),
-            );
-            if (cand) return cand;
-            root = root.parentElement;
-          }
-          return "";
-        });
-        await btn.click();
-        await rec(page, {
-          op: "click",
-          name: "Commencer la déclaration",
-          sectionHint: title,
-          xpath: await xpathFor(handle),
-        });
-        await sleep(page, 3000);
-      }
-
-      const body = await page.locator("body").innerText();
-      const kind = classifyPage(body, page.url());
-      console.log(`Opened section kind=${kind} url=${page.url()} hint`);
-      await fillByKind(page, kind);
-      await sleep(page, 1500);
-    }
-
-    await gotoOverview(page);
-    const done = await snap(page, "overview-final");
-    const left = (done.text.match(/Attention requise \((\d+)\)/) || [])[1];
-    flow.result = { attentionRemaining: left || null, url: done.href };
-    fs.writeFileSync(flowPath, JSON.stringify(flow, null, 2) + "\n");
-    // also copy under recordings for local debug
-    fs.copyFileSync(flowPath, path.join(RECORDINGS_DIR, `${slug}.declarations.flow.json`));
-
-    console.log("\n==========");
-    console.log(`Attention remaining: ${left ?? "unknown"}`);
-    console.log(`Flow saved: ${flowPath} (${flow.steps.length} steps)`);
-    console.log(done.text.slice(0, 1200));
+    const outPath = path.join(INIT_ROOT, "flows", `${s}.declarations.flow.json`);
+    fs.writeFileSync(outPath, JSON.stringify(flow, null, 2) + "\n");
+    fs.copyFileSync(outPath, path.join(RECORDINGS_DIR, `${s}.declarations.flow.json`));
+    console.log(`Flow saved: ${outPath} (${flow.steps.length} steps)`);
   } finally {
     await browser.close().catch(() => {});
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+const isMain =
+  Boolean(process.argv[1]) &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMain) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

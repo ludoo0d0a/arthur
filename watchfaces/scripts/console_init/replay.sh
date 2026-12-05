@@ -38,7 +38,7 @@ Default: full pipeline (skips stages already done):
 
   --full                 Full pipeline (default)
   --create               Create-app flow only
-  --declarations         Declarations flow only
+  --declarations         Pending declarations only (Attention requise + Commencer)
   --store-settings       Store settings flow only
   --paid-app             Paid pricing flow only
   --listing              Listing API only
@@ -88,6 +88,12 @@ fi
 if [[ "$MODE" == "listing" ]]; then
   echo "Replaying listing API for ${SLUG}"
   exec node "$ROOT/scripts/listing-via-api.mjs" --slug "$SLUG"
+fi
+
+# Declarations: live overview — only « Commencer la déclaration » / Attention requise
+if [[ "$MODE" == "declarations" ]]; then
+  echo "Replaying pending declarations for ${SLUG} (Commencer only)"
+  exec node "$ROOT/scripts/fill-declarations.mjs" --slug "$SLUG" --pending-only
 fi
 
 FLOW_ARGS=(--slug "$SLUG" --kind "$MODE")

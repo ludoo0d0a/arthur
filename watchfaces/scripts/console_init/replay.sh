@@ -80,15 +80,12 @@ if [[ ! -d "$ROOT/node_modules/playwright" ]]; then
 fi
 
 mkdir -p "$ROOT/profile" "$ROOT/recordings" "$ROOT/flows"
-node "$ROOT/scripts/checklist.mjs" --slug "$SLUG"
-echo
 
 if ! curl -fsS "http://127.0.0.1:${DEBUG_PORT}/json/version" >/dev/null 2>&1; then
   echo "Chrome CDP not reachable on :${DEBUG_PORT}." >&2
   echo "Run ./login.sh, sign in, LEAVE Chrome open, then retry." >&2
   exit 1
 fi
-echo "CDP ok on :${DEBUG_PORT}"
 
 if [[ -z "$FLOW" || ! -f "$FLOW" ]]; then
   if [[ "$MODE" == "declarations" ]]; then

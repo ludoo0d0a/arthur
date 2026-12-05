@@ -111,16 +111,30 @@ async function main() {
 
       if (op === "capture-app-id") {
         let appId = value || extractAppId(page.url());
-        if (!appId) {
-          for (let i = 0; i < 20 && !appId; i++) {
-            await page.waitForTimeout(500);
-            for (const p of context.pages()) {
-              appId = extractAppId(p.url());
-              if (appId) {
-                page = p;
-                break;
-              }
+        // Create often takes several seconds; also try dashboard link if still on form.
+        for (let i = 0; i < 40 && !appId; i++) {
+          await page.waitForTimeout(500);
+          for (const p of context.pages()) {
+            appId = extractAppId(p.url());
+            if (appId) {
+              page = p;
+              break;
             }
+          }
+          if (!appId && i === 10) {
+            const dash = page.getByRole("link", { name: /dashboard|tableau de bord/i }).first();
+            if (await dash.isVisible().catch(() => false)) {
+              await dash.click().catch(() => {});
+              await page.waitForTimeout(1500);
+            }
+          }
+        }
+        if (!appId) {
+          try {
+            await page.waitForURL(/\/app\/\d+(?:\/|$)/, { timeout: 15000 });
+            appId = extractAppId(page.url());
+          } catch {
+            /* still missing */
           }
         }
         if (appId) {
@@ -132,7 +146,14 @@ async function main() {
           });
           console.log(`  appId=${appId}`);
         } else {
-          console.warn("  appId not found");
+          console.error(`  appId not found — url=${page.url()}`);
+          console.error(
+            "  Create may not have submitted (duplicate package, disabled button, or wrong Créer click).",
+          );
+          console.error(
+            `  Fix: open the app in Console, then: npm run bootstrap -- --slug ${slug} --app-id <APP_ID>`,
+          );
+          process.exit(1);
         }
         continue;
       }
@@ -163,42 +184,82 @@ async function main() {
       if (op === "click" || op === "check") {
         let done = false;
         const names = [name, ...(step.alts || [])].filter(Boolean);
-        for (const n of names) {
-          const raw = String(n).replace(/^radio\s+/i, "");
-          const re = new RegExp(`^${raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
-          const locs = [
-            page.getByRole("radio", { name: re }),
-            page.getByRole("button", { name: new RegExp(raw, "i") }),
-            page.getByRole("link", { name: new RegExp(raw, "i") }),
-            page.getByRole("checkbox", { name: new RegExp(raw, "i") }),
-            page.getByText(new RegExp(raw, "i")),
-          ];
-          for (const loc of locs) {
-            if (await loc.first().isVisible().catch(() => false)) {
-              if (op === "check") {
-                await loc.first().check({ force: true }).catch(() => loc.first().click());
-              } else {
-                await loc.first().click();
-              }
+        // "Créer une application" / "Create app" appears twice (header + form submit).
+        // Prefer xpath, else last matching button for the submit step.
+        const isCreateSubmit =
+          /cr[eé]er une application|create app/i.test(String(name || "")) &&
+          Boolean(xpath);
+
+        const act = async (loc) => {
+          if (op === "check") {
+            await loc.check({ force: true }).catch(() => loc.click());
+          } else {
+            await loc.click();
+          }
+        };
+
+        if (isCreateSubmit && xpath) {
+          const loc = page.locator(`xpath=${xpath}`);
+          if (await loc.first().isVisible().catch(() => false)) {
+            await act(loc.first());
+            done = true;
+          } else {
+            // xpath drifted — take last Create/Créer button on the form page
+            const buttons = page.getByRole("button", {
+              name: /cr[eé]er une application|create app/i,
+            });
+            const n = await buttons.count().catch(() => 0);
+            if (n > 0) {
+              await act(buttons.nth(n - 1));
               done = true;
-              break;
             }
           }
-          if (done) break;
+        }
+
+        if (!done) {
+          for (const n of names) {
+            const raw = String(n).replace(/^radio\s+/i, "");
+            const re = new RegExp(`^${raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+            const locs = [
+              page.getByRole("radio", { name: re }),
+              page.getByRole("button", { name: new RegExp(raw, "i") }),
+              page.getByRole("link", { name: new RegExp(raw, "i") }),
+              page.getByRole("checkbox", { name: new RegExp(raw, "i") }),
+              page.getByText(new RegExp(raw, "i")),
+            ];
+            for (const loc of locs) {
+              const count = await loc.count().catch(() => 0);
+              if (count === 0) continue;
+              // Ambiguous Create buttons without xpath: prefer last (bottom-bar submit)
+              const target =
+                count > 1 && /cr[eé]er une application|create app/i.test(raw)
+                  ? loc.nth(count - 1)
+                  : loc.first();
+              if (await target.isVisible().catch(() => false)) {
+                await act(target);
+                done = true;
+                break;
+              }
+            }
+            if (done) break;
+          }
         }
         if (!done && xpath) {
           const loc = page.locator(`xpath=${xpath}`);
           if (await loc.first().isVisible().catch(() => false)) {
-            if (op === "check") {
-              await loc.first().check({ force: true }).catch(() => loc.first().click());
-            } else {
-              await loc.first().click();
-            }
+            await act(loc.first());
             done = true;
           }
         }
         if (!done) console.warn(`  skip ${op}: ${name}`);
-        await page.waitForTimeout(800);
+        // Create submit needs longer before URL flips to /app/<id>/
+        const waitMs = isCreateSubmit ? 3000 : 800;
+        await page.waitForTimeout(waitMs);
+        if (isCreateSubmit) {
+          await page
+            .waitForURL(/\/app\/\d+(?:\/|$)/, { timeout: 45000 })
+            .catch(() => {});
+        }
         continue;
       }
 

@@ -17,4 +17,11 @@
     <string name="cfg_type_compact">Compact</string>
     <string name="cfg_type_classic">Classic</string>
     <string name="cfg_type_bold">Bold</string>
+    <string name="flavor_digital">Digital</string>
+    <string name="flavor_digital_bold">Digital Bold</string>
+    <string name="flavor_analog">Analog</string>
+    <string name="flavor_spring_digital">Spring Digital</string>
+    <string name="flavor_autumn_digital">Autumn Digital</string>
+    <string name="flavor_winter_analog">Winter Analog</string>
+    <string name="complication_one_label">Info</string>
 </resources>

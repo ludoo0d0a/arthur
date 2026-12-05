@@ -24,12 +24,14 @@ Status: `idea` until shipped (then move to **Shipped** or strike through with a 
 
 | Piece | Notes |
 |-------|--------|
-| Separate paid Play AABs | Aurora, Nebula, Fireflies, Silk (`face-*`, `hasCode=false`) |
+| Separate paid Play AABs | Aurora, Nebula, Fireflies, Silk, Seasons (`face-*`, `hasCode=false`) |
 | WFF dial | `res/raw/watchface.xml` + `PartAnimatedImage` (WebP) + ambient `PartImage` |
 | Interactive genart | Pre-baked WebP from `GenartStillRenderer` (`bakeWffAssets`) |
 | Ambient still | Muted PNG + ambient `DigitalClock` |
 | Themed clock colors | Palette hex baked into `watchface.xml` |
 | WFF user styles | Shared 4-setting engine: palette ×3, position, classic/analog, type scale |
+| WFF Flavors | Companion presets (Digital / Digital Bold / Analog); `FlavorsSupported` |
+| Analog XOR digital | Scene `ListConfiguration displayStyle` — never both clocks |
 | Screenshots CI helper | `generateWatchFaceScreenshots` → `screenshots/watchfaces/<slug>/` |
 | Play matrix upload | `.github/workflows/release-watchfaces.yml` |
 
@@ -49,7 +51,8 @@ Subtle identity without covering the art:
 
 Add WFF complication slots that respect genart:
 
-- **Slots:** date, battery, steps / heart (permission-gated), weather, monochrome text
+- [x] **Seasons face** — one `SHORT_TEXT` slot + per-Flavor `DefaultProviderPolicy` + `[WEATHER.*]` strip
+- **Slots (other faces):** date, battery, steps / heart (permission-gated), weather, monochrome text
 - Layout presets that leave the center art clear (edge / lower third)
 - Ambient: monochrome / outlined complication drawables only
 - Per-face defaults in catalog / `watchface.xml`
@@ -61,8 +64,9 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 - [x] **Palette** — 3 baked genart variants + matching clock/hand colors
 - [x] **Time position** — upper / center / lower
-- [x] **Display** — classic digital / analog hands
+- [x] **Display** — classic digital / analog hands (XOR via `ListConfiguration`)
 - [x] **Type size** — compact / classic / bold
+- [x] **Flavors** — Digital / Digital Bold / Analog presets (official Flavors sample shape)
 - Show / hide **seconds**; explicit 12h vs 24h (device sync already)
 - Animation on/off (hide `PartAnimatedImage`)
 - Complication visibility toggles
@@ -82,6 +86,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 ### Battery & ambient quality
 
+- [x] **Memory footprint gate** — `./gradlew validateWffMemory` (Google play-validations; CI on release)
 - User-selectable bake size / fps presets (Low / Balanced / Smooth)
 - True AOD path review on round + square (Chin devices)
 - Burn-in mitigation for static time (subtle shift) if needed on OLED
@@ -97,6 +102,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 - Grow catalog from `GenartRegistry.watchSafeEngines()` only
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
+- [x] **Genart Seasons** — Spring / Autumn / Winter wash engines + weather strip
 - Styles a prevoir:
   - minimalist
   - digital
@@ -122,7 +128,7 @@ Faces are **WFF resource-only** AABs. Genart motion is a **baked animated WebP**
 |------|--------|
 | Format | `PartAnimatedImage` + WebP + ambient PNG + `DigitalClock` |
 | Bake | `./gradlew bakeWffAssets` (`WffBakeConfig`: 360 px / 8 fps / 12 s) |
-| Validate | Wear OS 5/6 emulator + memory footprint before Play upload |
+| Validate | `./gradlew validateWffMemory` (Google [play-validations](https://github.com/google/watchface/tree/main/play-validations)) + Wear OS 5/6 emulator |
 
 ## Out of scope (for now)
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Genart Seasons</string>
+    <string name="watch_face_name">Seasons</string>
+    <string name="cfg_palette">Palette</string>
+    <string name="cfg_palette_0">Spring</string>
+    <string name="cfg_palette_1">Autumn</string>
+    <string name="cfg_palette_2">Winter</string>
+    <string name="cfg_time_position">Time position</string>
+    <string name="cfg_pos_upper">Upper</string>
+    <string name="cfg_pos_center">Center</string>
+    <string name="cfg_pos_lower">Lower</string>
+    <string name="cfg_display_style">Display</string>
+    <string name="cfg_display_classic">Classic</string>
+    <string name="cfg_display_analog">Analog</string>
+    <string name="cfg_type_scale">Type size</string>
+    <string name="cfg_type_compact">Compact</string>
+    <string name="cfg_type_classic">Classic</string>
+    <string name="cfg_type_bold">Bold</string>
+    <string name="flavor_digital">Digital</string>
+    <string name="flavor_digital_bold">Digital Bold</string>
+    <string name="flavor_analog">Analog</string>
+    <string name="flavor_spring_digital">Spring Digital</string>
+    <string name="flavor_autumn_digital">Autumn Digital</string>
+    <string name="flavor_winter_analog">Winter Analog</string>
+    <string name="complication_one_label">Info</string>
+</resources>

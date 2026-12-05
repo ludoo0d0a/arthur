@@ -1,0 +1,7 @@
+Genart Seasons is a battery-first Wear OS watch face built from generative art.
+
+Rotate Spring, Autumn, and Winter washes on the dial. Choose digital or analog via Flavors, read a compact weather strip, and pin an info complication — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html

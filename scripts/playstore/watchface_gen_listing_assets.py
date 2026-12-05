@@ -127,6 +127,31 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "bg": (18, 12, 22),
         "accent": (249, 168, 212),
     },
+    "seasons": {
+        "package": "fr.geoking.face.seasons",
+        "title_en": "Genart Seasons",
+        "title_fr": "Genart Seasons",
+        "short_en": "Spring, autumn, winter genart dial for Wear OS",
+        "short_fr": "Cadran genart saisons pour Wear OS",
+        "full_en": """Genart Seasons is a battery-first Wear OS watch face built from generative art.
+
+Rotate Spring, Autumn, and Winter washes on the dial. Choose digital or analog via Flavors, read a compact weather strip, and pin an info complication — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
+""",
+        "full_fr": """Genart Seasons est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
+
+Alternez printemps, automne et hiver sur le cadran. Choisissez digital ou analogique via les Flavors, lisez la météo, et épinglez une complication info — tout dans l’éditeur système.
+
+Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
+
+Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
+""",
+        "bg": (12, 28, 18),
+        "accent": (134, 239, 172),
+    },
 }
 
 

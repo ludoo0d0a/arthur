@@ -66,7 +66,7 @@ class WffAssetBakeTest {
 
             for (p in 0 until WatchFaceCustomization.PALETTE_COUNT) {
                 val generation = entry.config.generationAt(p)
-                val config = entry.config.withGeneration(generation)
+                val config = entry.config.forPalette(p)
                 val paletteDir = File(faceDir, "p$p")
                 val framesDir = File(paletteDir, "frames")
                 framesDir.mkdirs()
@@ -101,6 +101,7 @@ class WffAssetBakeTest {
                 meta.appendLine("clockAmbient$p=$clockA")
                 meta.appendLine("handColor$p=$clockI")
                 meta.appendLine("generation$p=$generation")
+                meta.appendLine("engine$p=${config.engineId}")
             }
 
             File(faceDir, "meta.properties").writeText(meta.toString())

@@ -69,12 +69,17 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    # → screenshots/watchfaces/<slug>/{interactive,ambient}.png
    ```
 
-9. **Play Console** — create the paid draft once with `applicationId` `fr.geoking.face.<slug>`,
+9. **Memory footprint** (Google [play-validations](https://github.com/google/watchface/tree/main/play-validations); ambient ≤10 MB / active ≤100 MB)
+   ```bash
+   ./gradlew validateWffMemory -PwffMemorySlug=<slug>
+   ```
+
+10. **Play Console** — create the paid draft once with `applicationId` `fr.geoking.face.<slug>`,
    then persist the Play ids / URLs in
    `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`
    (include `optInUrl` from Internal testing → Testers → Copy link, with `/join?hl=en-US`).
 
-10. **Automated publication**
+11. **Automated publication**
    ```bash
    python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
    python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
@@ -83,8 +88,8 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    The checklist command prints the remaining Console-only pages (content rating,
    data safety, trader status, etc.).
 
-11. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
-    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` before bundle.
+12. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
+    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` + `validateWffMemory` before bundle.
 
 ## Debug on Wear OS 5/6
 

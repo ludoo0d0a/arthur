@@ -14,12 +14,13 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BAKE_ROOT="${1:?bake root required (e.g. watchfaces/watchface-core/build/wff-bake)}"
 SLUG_FILTER="${2:-}"
 FACE_ROOT="${WFF_FACE_ROOT:-$ROOT/watchfaces}"
-TEMPLATE="$ROOT/watchfaces/wff/watchface.template.xml"
+TEMPLATE_SHARED="$ROOT/watchfaces/wff/watchface.template.xml"
+TEMPLATE_SEASONS="$ROOT/watchfaces/wff/watchface.seasons.template.xml"
 HANDS_DIR="$ROOT/watchfaces/wff/hands"
 PALETTE_COUNT=3
 
-if [[ ! -f "$TEMPLATE" ]]; then
-  echo "Missing template: $TEMPLATE" >&2
+if [[ ! -f "$TEMPLATE_SHARED" ]]; then
+  echo "Missing template: $TEMPLATE_SHARED" >&2
   exit 1
 fi
 
@@ -135,6 +136,15 @@ encode_one() {
   def_disp="$(meta_get "$meta" defaultDisplay 0)"
   def_type="$(meta_get "$meta" defaultType 1)"
 
+  local template="$TEMPLATE_SHARED"
+  if [[ "$slug" == "seasons" ]]; then
+    template="$TEMPLATE_SEASONS"
+    if [[ ! -f "$template" ]]; then
+      echo "Missing seasons template: $template" >&2
+      exit 1
+    fi
+  fi
+
   sed \
     -e "s|__CLOCK_I_0__|${clock_i0}|g" \
     -e "s|__CLOCK_A_0__|${clock_a0}|g" \
@@ -149,7 +159,7 @@ encode_one() {
     -e "s|__DEFAULT_POSITION__|${def_pos}|g" \
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
     -e "s|__DEFAULT_TYPE__|${def_type}|g" \
-    "$TEMPLATE" >"$raw/watchface.xml"
+    "$template" >"$raw/watchface.xml"
 
   # Palette option labels from bake meta (shared cfg_* strings live in face strings.xml)
   local label0 label1 label2
@@ -192,6 +202,13 @@ entries = {
     "cfg_type_compact": "Compact",
     "cfg_type_classic": "Classic",
     "cfg_type_bold": "Bold",
+    "flavor_digital": "Digital",
+    "flavor_digital_bold": "Digital Bold",
+    "flavor_analog": "Analog",
+    "flavor_spring_digital": "Spring Digital",
+    "flavor_autumn_digital": "Autumn Digital",
+    "flavor_winter_analog": "Winter Analog",
+    "complication_one_label": "Info",
 }
 for name, value in entries.items():
     pattern = rf'(<string name="{name}">)(.*?)(</string>)'

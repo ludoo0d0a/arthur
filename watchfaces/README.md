@@ -10,6 +10,19 @@ Genart is baked at build time to animated WebP + ambient PNG via
 | [Roadmap](../docs/roadmap-watchfaces.md) | Backlog (logo, complications, settings) |
 | [Release workflow](../.github/workflows/release-watchfaces.yml) | CI bake + Play upload matrix |
 
+### Watch Face Format
+
+| Link | Role |
+|------|------|
+| [WFF overview](https://developer.android.com/training/wearables/wff) | Format, versioning, publish |
+| [WatchFace reference](https://developer.android.com/reference/wear-os/wff/watch-face?version=5) | Root XML element |
+| [Flavors](https://developer.android.com/training/wearables/wff/user-configuration/flavor) | Companion presets (WFF v2) |
+| [Weather data](https://developer.android.com/training/wearables/wff/weather) | `[WEATHER.*]` expressions |
+| [GitHub samples](https://github.com/android/wear-os-samples/tree/main/WatchFaceFormat) | SimpleDigital, SimpleAnalog, Complications, Flavors, Weather |
+| [Flavors sample XML](https://github.com/android/wear-os-samples/blob/main/WatchFaceFormat/Flavors/watchface/src/main/res/raw/watchface.xml) | Canonical `<Flavors>` + `ListConfiguration` shape |
+| [Memory usage](https://developer.android.com/training/wearables/wff/memory-usage) | Ambient ≤10 MB / active ≤100 MB |
+| [play-validations](https://github.com/google/watchface/tree/main/play-validations) | Official memory-footprint evaluator |
+
 Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geoking.fr/privacy.html
 
 ---
@@ -22,8 +35,10 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | **Genart Nebula** | `nebula` | `fr.geoking.face.nebula` | `:watchfaces:face-nebula` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [Join](https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US) |
 | **Genart Fireflies** | `fireflies` | `fr.geoking.face.fireflies` | `:watchfaces:face-fireflies` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [Join](https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US) |
 | **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
+| **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | Play draft (manual) | — |
 
-Shared editor (all faces): 3 palettes · time position · classic / analog · type size.
+Shared editor (all faces): 3 palettes · time position · classic / analog · type size · Flavors (Digital / Digital Bold / Analog).  
+Seasons adds Spring/Autumn/Winter engines, weather strip, and one complication slot.
 
 ### Asset paths (per slug)
 
@@ -100,6 +115,23 @@ Warm sparks over a dusk dial.
 
 ---
 
+## Genart Seasons
+
+Spring, autumn, and winter washes with weather + Flavors.
+
+- **Palettes:** Spring · Autumn · Winter
+- **Flavors:** Spring Digital · Autumn Digital · Winter Analog
+- **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
+- **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
+- **Play:** create paid draft manually, then `watchface_play_pipeline.py checklist --slug seasons`
+- **Loop video:** bake with `scripts/watchfaces/watchface_encode_loop_videos.sh` after a full `bakeWffAssets`
+
+| Interactive | Ambient | Icon | Feature graphic |
+|:-----------:|:-------:|:----:|:---------------:|
+| ![interactive](../screenshots/watchfaces/seasons/interactive.png) | ![ambient](../screenshots/watchfaces/seasons/ambient.png) | ![icon](../playstore/watchfaces/seasons/icon-512.png) | ![feature](../playstore/watchfaces/seasons/feature-graphic.png) |
+
+---
+
 ## Genart Silk
 
 Soft silk folds on a calm dial.
@@ -123,6 +155,13 @@ Soft silk folds on a calm dial.
 ```bash
 # Bake WFF WebP/PNG + watchface.xml for one face
 ./gradlew bakeWffAssets -PwffBakeSlug=aurora
+
+# Memory footprint (Google play-validations; ambient ≤10MB / active ≤100MB)
+./gradlew validateWffMemory -PwffMemorySlug=aurora
+# or all faces:
+./gradlew validateWffMemory
+# or script directly (after assembleDebug):
+scripts/watchfaces/watchface_memory_footprint.sh --slug aurora
 
 # Screenshots (interactive / ambient / wear slots)
 ./gradlew generateWatchFaceScreenshots

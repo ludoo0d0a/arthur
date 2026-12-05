@@ -116,3 +116,40 @@ tasks.register("bakeWffAssets") {
         "Full WFF asset pipeline: bake PNG frames + encode WebP into face-* modules"
     dependsOn("encodeWffWebp")
 }
+
+/**
+ * Google play-validations memory footprint evaluator
+ * (https://github.com/google/watchface/tree/main/play-validations).
+ *
+ * Builds/caches the jar under watchfaces/.tools/, then checks APK/AAB limits
+ * (ambient 10 MB / active 100 MB). Pass `-PwffMemorySlug=aurora` or omit for all.
+ */
+tasks.register<Exec>("validateWffMemory") {
+    group = "watchfaces"
+    description =
+        "Run Google WFF memory-footprint evaluator on face APKs " +
+            "(-PwffMemorySlug=aurora|nebula|… or all)"
+    workingDir = rootProject.projectDir
+    val slug = (findProperty("wffMemorySlug") as String?)?.trim().orEmpty()
+    val args =
+        if (slug.isNotEmpty()) {
+            listOf("bash", "scripts/watchfaces/watchface_memory_footprint.sh", "--slug", slug)
+        } else {
+            listOf("bash", "scripts/watchfaces/watchface_memory_footprint.sh", "--all")
+        }
+    commandLine(args)
+    // Assemble debug APKs first so --slug/--all can resolve packages.
+    val faceModules =
+        listOf(
+            ":watchfaces:face-aurora",
+            ":watchfaces:face-nebula",
+            ":watchfaces:face-fireflies",
+            ":watchfaces:face-silk",
+            ":watchfaces:face-seasons",
+        )
+    if (slug.isNotEmpty()) {
+        dependsOn(":watchfaces:face-$slug:assembleDebug")
+    } else {
+        faceModules.forEach { dependsOn("$it:assembleDebug") }
+    }
+}

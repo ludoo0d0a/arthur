@@ -20,7 +20,7 @@ on:
       face:
         description: 'Watch face to release (all = every face)'
         type: choice
-        options: [all, aurora, nebula, fireflies, silk]
+        options: [all, aurora, nebula, fireflies, silk, seasons]
         default: all
       track:
         description: 'Play Store track'
@@ -54,7 +54,8 @@ jobs:
             {"slug":"aurora","package":"fr.geoking.face.aurora","module":":watchfaces:face-aurora","dir":"watchfaces/face-aurora"},
             {"slug":"nebula","package":"fr.geoking.face.nebula","module":":watchfaces:face-nebula","dir":"watchfaces/face-nebula"},
             {"slug":"fireflies","package":"fr.geoking.face.fireflies","module":":watchfaces:face-fireflies","dir":"watchfaces/face-fireflies"},
-            {"slug":"silk","package":"fr.geoking.face.silk","module":":watchfaces:face-silk","dir":"watchfaces/face-silk"}
+            {"slug":"silk","package":"fr.geoking.face.silk","module":":watchfaces:face-silk","dir":"watchfaces/face-silk"},
+            {"slug":"seasons","package":"fr.geoking.face.seasons","module":":watchfaces:face-seasons","dir":"watchfaces/face-seasons"}
           ]'
           FACE="$(echo "${FACE:-all}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
           if [ -z "$FACE" ] || [ "$FACE" = "all" ]; then
@@ -66,7 +67,7 @@ jobs:
           fi
           COUNT="$(echo "$MATRIX" | jq '.include | length')"
           if [ "$COUNT" -lt 1 ]; then
-            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk)"
+            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk|seasons)"
             exit 1
           fi
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
@@ -97,6 +98,9 @@ jobs:
 
       - name: Bake WFF assets (${{ matrix.slug }})
         run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon
+
+      - name: Memory footprint (${{ matrix.slug }})
+        run: ./gradlew validateWffMemory -PwffMemorySlug=${{ matrix.slug }} --no-daemon
 
       # gk-release-play resolves VERSION_* from playstore/version.properties (Arthur phone app).
       # Faces use a separate floor — stage it for this job only (workspace, not committed).

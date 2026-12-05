@@ -42,4 +42,6 @@ playstore/whatsnew/
 
 # CI-decoded Firebase JSON for watch-face releases (unused by face APKs)
 watchfaces/.ci/
+# Google watchface play-validations clone + cached memory-footprint.jar
+watchfaces/.tools/
 

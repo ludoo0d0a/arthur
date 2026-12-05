@@ -9,8 +9,10 @@ import fr.geoking.arthur.genart.GenartEngineId
  * configure the offline baker, not a live Canvas renderer.
  *
  * Customization: each face bakes [WatchFaceCustomization.PALETTE_COUNT] palette
- * variants from [paletteGenerations]. Defaults for the other three WFF axes are
- * shared option ids from [WatchFaceCustomization].
+ * variants from [paletteGenerations]. Optional [paletteEngineIds] lets a face use
+ * a different engine per palette (e.g. Seasons: Spring / Autumn / Winter).
+ * Defaults for the other three WFF axes are shared option ids from
+ * [WatchFaceCustomization].
  */
 data class GenartWatchFaceConfig(
     val engineId: GenartEngineId,
@@ -19,10 +21,15 @@ data class GenartWatchFaceConfig(
      * Index 0 is the default / screenshot / preview palette.
      */
     val paletteGenerations: List<Long>,
+    /**
+     * When set, must have [WatchFaceCustomization.PALETTE_COUNT] engines —
+     * one per palette index. When null, every palette uses [engineId].
+     */
+    val paletteEngineIds: List<GenartEngineId>? = null,
     val defaultTimePosition: WatchFaceCustomization.TimePosition =
         WatchFaceCustomization.TimePosition.Center,
     val defaultDisplayStyle: WatchFaceCustomization.DisplayStyle =
-        WatchFaceCustomization.DisplayStyle.Classic,
+        WatchFaceCustomization.DisplayStyle.Digital,
     val defaultTypeScale: WatchFaceCustomization.TypeScale =
         WatchFaceCustomization.TypeScale.Classic,
     /**
@@ -37,6 +44,12 @@ data class GenartWatchFaceConfig(
             "paletteGenerations must have exactly ${WatchFaceCustomization.PALETTE_COUNT} seeds, " +
                 "got ${paletteGenerations.size}"
         }
+        paletteEngineIds?.let { engines ->
+            require(engines.size == WatchFaceCustomization.PALETTE_COUNT) {
+                "paletteEngineIds must have exactly ${WatchFaceCustomization.PALETTE_COUNT} engines, " +
+                    "got ${engines.size}"
+            }
+        }
     }
 
     /** Default / primary generation (palette index 0). */
@@ -44,6 +57,25 @@ data class GenartWatchFaceConfig(
 
     fun generationAt(paletteIndex: Int): Long =
         paletteGenerations[paletteIndex.coerceIn(0, paletteGenerations.lastIndex)]
+
+    fun engineIdAt(paletteIndex: Int): GenartEngineId {
+        val engines = paletteEngineIds ?: return engineId
+        return engines[paletteIndex.coerceIn(0, engines.lastIndex)]
+    }
+
+    /**
+     * Config for baking a single palette index (correct engine + seed).
+     * Used by WFF frame bake and screenshots that iterate palettes.
+     */
+    fun forPalette(paletteIndex: Int): GenartWatchFaceConfig {
+        val gen = generationAt(paletteIndex)
+        val engine = engineIdAt(paletteIndex)
+        return copy(
+            engineId = engine,
+            paletteGenerations = listOf(gen, gen, gen),
+            paletteEngineIds = null,
+        )
+    }
 
     /** Copy with a single active generation (for bakers that take one seed). */
     fun withGeneration(generation: Long): GenartWatchFaceConfig =

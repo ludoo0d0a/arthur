@@ -1,0 +1,7 @@
+Genart Seasons est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
+
+Alternez printemps, automne et hiver sur le cadran. Choisissez digital ou analogique via les Flavors, lisez la météo, et épinglez une complication info — tout dans l’éditeur système.
+
+Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
+
+Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html

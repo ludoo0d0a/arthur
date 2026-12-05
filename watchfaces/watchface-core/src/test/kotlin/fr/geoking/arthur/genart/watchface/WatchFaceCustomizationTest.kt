@@ -1,6 +1,7 @@
 package fr.geoking.arthur.genart.watchface
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -19,6 +20,9 @@ class WatchFaceCustomizationTest {
                 entry.paletteLabels.size,
             )
             assertEquals(entry.config.paletteGenerations[0], entry.config.generation)
+            entry.config.paletteEngineIds?.let { engines ->
+                assertEquals(WatchFaceCustomization.PALETTE_COUNT, engines.size)
+            }
         }
     }
 
@@ -33,10 +37,43 @@ class WatchFaceCustomizationTest {
     }
 
     @Test
+    fun sharedFlavorsMatchTemplateDefaults() {
+        assertEquals(3, WatchFaceCustomization.SHARED_FLAVOR_IDS.size)
+        assertEquals(
+            WatchFaceCustomization.FLAVOR_DIGITAL,
+            WatchFaceCustomization.SHARED_FLAVOR_IDS.first(),
+        )
+        assertTrue(
+            WatchFaceCustomization.SHARED_FLAVOR_IDS.contains(
+                WatchFaceCustomization.FLAVOR_ANALOG,
+            ),
+        )
+    }
+
+    @Test
+    fun seasonsFlavorsAreDistinctPresets() {
+        assertEquals(3, WatchFaceCustomization.SEASONS_FLAVOR_IDS.size)
+        assertEquals(
+            WatchFaceCustomization.FLAVOR_SPRING_DIGITAL,
+            WatchFaceCustomization.SEASONS_FLAVOR_IDS.first(),
+        )
+    }
+
+    @Test
     fun withGenerationOverridesPrimarySeed() {
         val base = WatchFaceScreenshotCatalog.entries.first().config
         val overridden = base.withGeneration(42L)
         assertEquals(42L, overridden.generation)
         assertEquals(listOf(42L, 42L, 42L), overridden.paletteGenerations)
+    }
+
+    @Test
+    fun forPaletteSelectsEngineAndSeed() {
+        val seasons = WatchFaceScreenshotCatalog.entries.firstOrNull { it.slug == "seasons" }
+        if (seasons == null) return
+        val p1 = seasons.config.forPalette(1)
+        assertEquals(seasons.config.generationAt(1), p1.generation)
+        assertEquals(seasons.config.engineIdAt(1), p1.engineId)
+        assertNull(p1.paletteEngineIds)
     }
 }

@@ -449,33 +449,46 @@ async function fillByKind(page, kind) {
     }
     case "content-rating": {
       // Overview → IARC form:
-      // - fresh: « Répondre au questionnaire »
-      // - incomplete: « Modifier » ( « Répondre au nouveau questionnaire » is often disabled)
+      // - already applied (?applied=true / Terminée): DO NOTHING
+      //   Never click « Répondre au nouveau questionnaire » (restarts the same form).
+      // - incomplete: debug-id=edit-button « Modifier »
+      // - fresh: « Répondre au questionnaire » only (not « nouveau »)
       const ratingBody = await page.locator("body").innerText();
+      const alreadyApplied =
+        /[?&]applied=true\b/i.test(page.url()) ||
+        (/Classification actuelle/i.test(ratingBody) &&
+          /Terminée|Completed|Questionnaire enregistré|Questionnaire saved/i.test(ratingBody));
+      if (alreadyApplied) {
+        console.log("content-rating already applied — skip (do not start new questionnaire)");
+        await rec(page, {
+          op: "section",
+          name: "content-rating-already-applied",
+          section: kind,
+        });
+        break;
+      }
+
       if (
         /content-rating-overview/i.test(page.url()) ||
-        /Répondre au (nouveau )?questionnaire|Answer the (new )?questionnaire|Questionnaire incomplet/i.test(
+        /Répondre au questionnaire|Answer the questionnaire|Questionnaire incomplet/i.test(
           ratingBody,
         )
       ) {
-        const candidates = [
-          page.getByRole("button", { name: /^Modifier$/i }),
-          page.getByRole("button", { name: /^Edit$/i }),
-          page.getByRole("button", { name: /^Répondre au questionnaire$/i }),
-          page.getByRole("button", { name: /^Answer the questionnaire$/i }),
-          page.getByRole("button", { name: /Répondre au nouveau questionnaire/i }),
-          page.getByRole("button", { name: /Answer the new questionnaire/i }),
-        ];
+        // Prefer resume incomplete questionnaire (edit-button), never "nouveau"
+        const editQ = page.locator('button[debug-id="edit-button"]');
+        const freshQ = page.getByRole("button", {
+          name: /^Répondre au questionnaire$|^Answer the questionnaire$/i,
+        });
         let clicked = false;
-        for (const loc of candidates) {
+        for (const loc of [editQ, freshQ]) {
           const el = loc.first();
           if (!(await el.isVisible().catch(() => false))) continue;
-          if (await el.isDisabled().catch(() => true)) continue;
+          if (await el.isDisabled().catch(() => false)) continue;
           const handle = await el.elementHandle();
           await el.click();
           await rec(page, {
             op: "click",
-            name: "/Répondre au questionnaire|Modifier/i",
+            name: "/Répondre au questionnaire|Modifier questionnaire/i",
             xpath: await xpathFor(handle),
             section: kind,
           });
@@ -483,18 +496,11 @@ async function fillByKind(page, kind) {
           break;
         }
         if (!clicked) {
-          // last resort: force-click first matching visible button
-          await clickRe(
-            page,
-            [
-              /^Modifier$/i,
-              /^Edit$/i,
-              /^Répondre au questionnaire$/i,
-              /Répondre au nouveau questionnaire/i,
-              /Answer the questionnaire/i,
-            ],
-            { section: kind },
+          // Do NOT fall back to « Répondre au nouveau questionnaire »
+          console.warn(
+            "content-rating: no enabled start/edit control (refusing 'nouveau questionnaire')",
           );
+          break;
         }
         await sleep(page, 2500);
       }

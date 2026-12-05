@@ -161,8 +161,15 @@ android {
         // Robolectric on JDK 17+ needs reflective access to OpenJDK internals
         // (FileDescriptor / SharedSecrets). See https://robolectric.org/getting-started/
         unitTests.all {
+            // Robolectric runtime jars are staged by :syncRobolectricDeps (see root
+            // build.gradle.kts) so tests never download them from Maven Central.
+            it.dependsOn(":syncRobolectricDeps")
+            it.systemProperty("robolectric.offline", "true")
+            it.systemProperty(
+                "robolectric.dependency.dir",
+                rootProject.layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
+            )
             // Must be set on the *test worker* JVM — Gradle daemon systemProp alone is not enough.
-            // Prefer Maven Central; the GCS mirror flakes on CI (MavenArtifactFetcher IOException).
             it.systemProperty(
                 "robolectric.dependency.repo.url",
                 "https://repo1.maven.org/maven2",

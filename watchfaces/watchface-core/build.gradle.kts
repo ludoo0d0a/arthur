@@ -14,6 +14,16 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric runtime jars are staged by :syncRobolectricDeps (see root
+            // build.gradle.kts) so tests never download them from Maven Central.
+            it.dependsOn(":syncRobolectricDeps")
+            it.systemProperty("robolectric.offline", "true")
+            it.systemProperty(
+                "robolectric.dependency.dir",
+                rootProject.layout.buildDirectory.dir("robolectric-deps").get().asFile.absolutePath,
+            )
+        }
     }
 }
 

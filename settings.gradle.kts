@@ -30,6 +30,7 @@ include(":watchfaces:face-nebula")
 include(":watchfaces:face-fireflies")
 include(":watchfaces:face-silk")
 include(":watchfaces:face-seasons")
+include(":watchfaces:face-futurist")
 
 // Prefer sibling ../geoking-tools over an in-app path so Cursor/IDE see one Git root.
 val gkToolsRoot = System.getenv("GK_TOOLS")

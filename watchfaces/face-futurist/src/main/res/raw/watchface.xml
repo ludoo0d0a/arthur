@@ -1,0 +1,1162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WatchFace width="450" height="450">
+
+    <UserConfigurations>
+        <ListConfiguration id="colors" displayName="cfg_colors" defaultValue="0">
+            <ListOption id="0" displayName="cfg_colors_0" icon="prev_color_0" />
+            <ListOption id="1" displayName="cfg_colors_1" icon="prev_color_1" />
+            <ListOption id="2" displayName="cfg_colors_2" icon="prev_color_2" />
+            <ListOption id="3" displayName="cfg_colors_3" icon="prev_color_3" />
+            <ListOption id="4" displayName="cfg_colors_4" icon="prev_color_4" />
+        </ListConfiguration>
+    </UserConfigurations>
+
+    <Scene>
+        <!-- Fond -->
+        <PartDraw x="0" y="0" width="450" height="450">
+            <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#FF0B0B10" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Genart du catalogue en fond : anime, boucle sans fin ; image fixe en ambient -->
+        <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim">
+            <Variant mode="AMBIENT" target="alpha" value="0" />
+            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+            <AnimatedImage resource="genart_interactive_0" format="WEBP" thumbnail="genart_thumb_0" />
+        </PartAnimatedImage>
+        <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer" alpha="0">
+            <Variant mode="AMBIENT" target="alpha" value="255" />
+            <Image resource="genart_ambient_0" />
+        </PartImage>
+        <!-- Voile sombre pour la lisibilite -->
+        <PartDraw x="0" y="0" width="450" height="450">
+            <Rectangle x="0" y="0" width="450" height="450">
+                <Fill color="#66000000" />
+            </Rectangle>
+        </PartDraw>
+
+        <ListConfiguration id="colors">
+        <ListOption id="0">
+        <Group x="0" y="0" width="450" height="450" name="colors_0">
+        <!-- Heures (12h) : 12 carres, blanc = ecoule, gris fonce = vide -->
+        <PartDraw x="50" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 1) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 2) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 3) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 4) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 5) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 6) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 7) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 8) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 9) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 11) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 12) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7DD3FC" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Barre des secondes (animee en continu) -->
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FFBAE6FD" />
+                <Transform target="width" value="1 + ([SECOND_MILLISECOND] / 60) * 299" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Minutes : 6 barres de 10 minutes, la courante se remplit -->
+        <PartDraw x="75" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 0) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 10) ? 44 : (([MINUTE] &gt; 0) ? (([MINUTE] - 0) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 20) ? 44 : (([MINUTE] &gt; 10) ? (([MINUTE] - 10) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 20) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 30) ? 44 : (([MINUTE] &gt; 20) ? (([MINUTE] - 20) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 30) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 40) ? 44 : (([MINUTE] &gt; 30) ? (([MINUTE] - 30) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 40) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 50) ? 44 : (([MINUTE] &gt; 40) ? (([MINUTE] - 40) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1B2F40" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 50) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7DD3FC" />
+                <Transform target="width" value="(([MINUTE] &gt;= 60) ? 44 : (([MINUTE] &gt; 50) ? (([MINUTE] - 50) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        </Group>
+        </ListOption>
+        <ListOption id="1">
+        <Group x="0" y="0" width="450" height="450" name="colors_1">
+        <!-- Heures (12h) : 12 carres, blanc = ecoule, gris fonce = vide -->
+        <PartDraw x="50" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 1) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 2) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 3) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 4) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 5) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 6) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 7) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 8) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 9) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 11) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 12) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2563EB" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Barre des secondes (animee en continu) -->
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF3B82F6" />
+                <Transform target="width" value="1 + ([SECOND_MILLISECOND] / 60) * 299" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Minutes : 6 barres de 10 minutes, la courante se remplit -->
+        <PartDraw x="75" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 0) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 10) ? 44 : (([MINUTE] &gt; 0) ? (([MINUTE] - 0) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 20) ? 44 : (([MINUTE] &gt; 10) ? (([MINUTE] - 10) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 20) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 30) ? 44 : (([MINUTE] &gt; 20) ? (([MINUTE] - 20) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 30) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 40) ? 44 : (([MINUTE] &gt; 30) ? (([MINUTE] - 30) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 40) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 50) ? 44 : (([MINUTE] &gt; 40) ? (([MINUTE] - 40) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF111B3A" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 50) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2563EB" />
+                <Transform target="width" value="(([MINUTE] &gt;= 60) ? 44 : (([MINUTE] &gt; 50) ? (([MINUTE] - 50) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        </Group>
+        </ListOption>
+        <ListOption id="2">
+        <Group x="0" y="0" width="450" height="450" name="colors_2">
+        <!-- Heures (12h) : 12 carres, blanc = ecoule, gris fonce = vide -->
+        <PartDraw x="50" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 1) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 2) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 3) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 4) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 5) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 6) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 7) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 8) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 9) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 11) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 12) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB0B0B8" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Barre des secondes (animee en continu) -->
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FFD0D0D6" />
+                <Transform target="width" value="1 + ([SECOND_MILLISECOND] / 60) * 299" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Minutes : 6 barres de 10 minutes, la courante se remplit -->
+        <PartDraw x="75" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 0) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 10) ? 44 : (([MINUTE] &gt; 0) ? (([MINUTE] - 0) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 20) ? 44 : (([MINUTE] &gt; 10) ? (([MINUTE] - 10) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 20) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 30) ? 44 : (([MINUTE] &gt; 20) ? (([MINUTE] - 20) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 30) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 40) ? 44 : (([MINUTE] &gt; 30) ? (([MINUTE] - 30) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 40) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 50) ? 44 : (([MINUTE] &gt; 40) ? (([MINUTE] - 40) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF26262C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 50) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB0B0B8" />
+                <Transform target="width" value="(([MINUTE] &gt;= 60) ? 44 : (([MINUTE] &gt; 50) ? (([MINUTE] - 50) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        </Group>
+        </ListOption>
+        <ListOption id="3">
+        <Group x="0" y="0" width="450" height="450" name="colors_3">
+        <!-- Heures (12h) : 12 carres, blanc = ecoule, gris fonce = vide -->
+        <PartDraw x="50" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 1) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 2) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 3) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 4) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 5) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 6) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 7) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 8) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 9) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 11) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 12) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF7C3AED" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Barre des secondes (animee en continu) -->
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FFA78BFA" />
+                <Transform target="width" value="1 + ([SECOND_MILLISECOND] / 60) * 299" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Minutes : 6 barres de 10 minutes, la courante se remplit -->
+        <PartDraw x="75" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 0) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 10) ? 44 : (([MINUTE] &gt; 0) ? (([MINUTE] - 0) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 20) ? 44 : (([MINUTE] &gt; 10) ? (([MINUTE] - 10) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 20) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 30) ? 44 : (([MINUTE] &gt; 20) ? (([MINUTE] - 20) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 30) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 40) ? 44 : (([MINUTE] &gt; 30) ? (([MINUTE] - 30) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 40) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 50) ? 44 : (([MINUTE] &gt; 40) ? (([MINUTE] - 40) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF1E1433" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 50) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF7C3AED" />
+                <Transform target="width" value="(([MINUTE] &gt;= 60) ? 44 : (([MINUTE] &gt; 50) ? (([MINUTE] - 50) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        </Group>
+        </ListOption>
+        <ListOption id="4">
+        <Group x="0" y="0" width="450" height="450" name="colors_4">
+        <!-- Heures (12h) : 12 carres, blanc = ecoule, gris fonce = vide -->
+        <PartDraw x="50" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 1) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 2) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 3) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 4) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 5) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="90" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 6) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="50" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 7) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="110" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 8) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="170" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 9) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="230" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="290" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 11) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="350" y="150" width="50" height="50">
+                <Transform target="alpha" value="(([HOUR_1_12] &gt;= 12) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="50" height="50">
+                <Fill color="#FFB91C1C" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Barre des secondes (animee en continu) -->
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="250" width="300" height="16">
+            <Rectangle x="0" y="0" width="300" height="16">
+                <Fill color="#FFEF4444" />
+                <Transform target="width" value="1 + ([SECOND_MILLISECOND] / 60) * 299" />
+            </Rectangle>
+        </PartDraw>
+
+        <!-- Minutes : 6 barres de 10 minutes, la courante se remplit -->
+        <PartDraw x="75" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="75" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 0) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 10) ? 44 : (([MINUTE] &gt; 0) ? (([MINUTE] - 0) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="126" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 10) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 20) ? 44 : (([MINUTE] &gt; 10) ? (([MINUTE] - 10) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="177" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 20) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 30) ? 44 : (([MINUTE] &gt; 20) ? (([MINUTE] - 20) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="228" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 30) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 40) ? 44 : (([MINUTE] &gt; 30) ? (([MINUTE] - 30) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="279" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 40) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 50) ? 44 : (([MINUTE] &gt; 40) ? (([MINUTE] - 40) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FF2A1010" />
+            </Rectangle>
+        </PartDraw>
+        <PartDraw x="330" y="300" width="44" height="14">
+                <Transform target="alpha" value="(([MINUTE] &gt; 50) ? 255 : 0)" />
+            <Rectangle x="0" y="0" width="44" height="14">
+                <Fill color="#FFB91C1C" />
+                <Transform target="width" value="(([MINUTE] &gt;= 60) ? 44 : (([MINUTE] &gt; 50) ? (([MINUTE] - 50) * 4.4) : 1))" />
+            </Rectangle>
+        </PartDraw>
+        </Group>
+        </ListOption>
+        </ListConfiguration>
+    </Scene>
+</WatchFace>

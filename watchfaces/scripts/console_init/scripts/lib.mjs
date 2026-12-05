@@ -130,13 +130,14 @@ export function ensureListingManifest(slug, cfg = null) {
     featureGraphic: `${base}/_assets/feature-graphic.png`,
   };
 
-  const appId = config?.playConsole?.appId;
+  const rawAppId = config?.playConsole?.appId;
   const optInUrl = config?.playConsole?.optInUrl || "";
   const developerId = config?.developerId || config?.playConsole?.developerId || DEVELOPER_ID;
-  if (appId && /^\d+$/.test(String(appId))) {
+  // Ignore placeholders like "XXXX" — only persist real digit appIds.
+  if (rawAppId && /^\d{6,}$/.test(String(rawAppId))) {
     data.playConsole = buildPlayConsoleBlock({
       developerId,
-      appId,
+      appId: String(rawAppId),
       optInUrl,
     });
   }
@@ -146,18 +147,33 @@ export function ensureListingManifest(slug, cfg = null) {
   return { manifestPath, created: true, data };
 }
 
+/**
+ * Play Console appIds exceed Number.MAX_SAFE_INTEGER — keep as digit strings only.
+ * Never pass through Number() / JSON numbers without quotes.
+ */
+export function normalizeAppId(appId) {
+  if (typeof appId === "number") {
+    throw new Error(
+      `appId must be a string (JS Number loses precision). Got ${appId}`,
+    );
+  }
+  const s = String(appId ?? "").trim();
+  if (!/^\d{6,}$/.test(s)) {
+    throw new Error(`Invalid appId (digits only expected): ${JSON.stringify(appId)}`);
+  }
+  return s;
+}
+
 export function buildPlayConsoleBlock({
   developerId = DEVELOPER_ID,
   appId,
   optInUrl = "",
 }) {
-  if (!appId || !/^\d+$/.test(String(appId))) {
-    throw new Error(`Invalid appId (digits only expected): ${appId}`);
-  }
-  const base = `https://play.google.com/console/u/0/developers/${developerId}/app/${appId}`;
+  const id = normalizeAppId(appId);
+  const base = `https://play.google.com/console/u/0/developers/${developerId}/app/${id}`;
   const block = {
     developerId: String(developerId),
-    appId: String(appId),
+    appId: id,
     dashboard: `${base}/app-dashboard`,
     storeListing: `${base}/main-store-listing`,
     appContent: `${base}/app-content/overview`,
@@ -171,11 +187,19 @@ export function buildPlayConsoleBlock({
   return block;
 }
 
-export function writeListingPlayConsole(slug, { appId, optInUrl = "", developerId = DEVELOPER_ID }) {
-  const { manifestPath, data } = ensureListingManifest(slug);
+export function writeListingPlayConsole(
+  slug,
+  { appId, optInUrl = "", developerId = DEVELOPER_ID, cfg = null } = {},
+) {
+  const id = normalizeAppId(appId);
+  const { manifestPath, data } = ensureListingManifest(slug, cfg);
   const prev = data.playConsole && typeof data.playConsole === "object" ? data.playConsole : {};
   data.playConsole = {
-    ...buildPlayConsoleBlock({ developerId, appId, optInUrl: optInUrl || prev.optInUrl || "" }),
+    ...buildPlayConsoleBlock({
+      developerId,
+      appId: id,
+      optInUrl: optInUrl || prev.optInUrl || "",
+    }),
   };
   if (!data.playConsole.optInUrl && prev.optInUrl) {
     data.playConsole.optInUrl = prev.optInUrl;
@@ -183,8 +207,42 @@ export function writeListingPlayConsole(slug, { appId, optInUrl = "", developerI
   if (!data.playConsole.optInUrl) {
     delete data.playConsole.optInUrl;
   }
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
   fs.writeFileSync(manifestPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
   return { manifestPath, playConsole: data.playConsole };
+}
+
+/**
+ * Persist appId to configs/<slug>.json and listing manifest playConsole{}.
+ * Call this whenever create / find-existing / capture-app-id succeeds.
+ */
+export function persistPlayConsoleAppId(
+  slug,
+  appId,
+  { cfg = null, optInUrl = "", developerId, log = console.log } = {},
+) {
+  const id = normalizeAppId(appId);
+  const config = cfg ? { ...cfg } : loadConfig(slug);
+  const dev = developerId || config.developerId || DEVELOPER_ID;
+  const prevOpt =
+    optInUrl || config.playConsole?.optInUrl || "";
+  config.playConsole = {
+    ...(config.playConsole || {}),
+    appId: id,
+    ...(prevOpt ? { optInUrl: prevOpt } : { optInUrl: config.playConsole?.optInUrl || "" }),
+  };
+  const configPath = saveConfig(slug, config);
+  const { manifestPath, playConsole } = writeListingPlayConsole(slug, {
+    appId: id,
+    optInUrl: prevOpt,
+    developerId: dev,
+    cfg: config,
+  });
+  log(`✓ saved appId=${id}`);
+  log(`  config:   ${path.relative(REPO_ROOT, configPath)}`);
+  log(`  manifest: ${path.relative(REPO_ROOT, manifestPath)}`);
+  log(`  dashboard: ${playConsole.dashboard}`);
+  return { appId: id, configPath, manifestPath, playConsole, cfg: config };
 }
 
 export function parseArgs(argv) {

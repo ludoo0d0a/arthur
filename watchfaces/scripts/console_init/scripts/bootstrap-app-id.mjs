@@ -8,8 +8,7 @@
 import { spawnSync } from "node:child_process";
 import {
   loadConfig,
-  saveConfig,
-  writeListingPlayConsole,
+  persistPlayConsoleAppId,
   parseArgs,
   REPO_ROOT,
   DEVELOPER_ID,
@@ -28,21 +27,11 @@ if (!slug || !appId) {
 }
 
 const cfg = loadConfig(slug);
-cfg.playConsole = {
-  ...(cfg.playConsole || {}),
-  appId: String(appId),
-  ...(optInUrl ? { optInUrl } : {}),
-};
-const configPath = saveConfig(slug, cfg);
-console.log(`✓ config updated: ${configPath}`);
-
-const { manifestPath, playConsole } = writeListingPlayConsole(slug, {
-  appId,
+const { playConsole } = persistPlayConsoleAppId(slug, String(appId), {
+  cfg,
   optInUrl,
   developerId: cfg.developerId || DEVELOPER_ID,
 });
-console.log(`✓ listing manifest: ${manifestPath}`);
-console.log(`  dashboard: ${playConsole.dashboard}`);
 
 const py = spawnSync(
   "python3",

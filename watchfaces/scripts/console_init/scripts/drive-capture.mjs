@@ -13,8 +13,7 @@ import path from "node:path";
 import {
   loadConfig,
   requireSlug,
-  saveConfig,
-  writeListingPlayConsole,
+  persistPlayConsoleAppId,
   parseArgs,
   ensureProfileDir,
   PROFILE_DIR,
@@ -228,10 +227,8 @@ async function main() {
     if (existingId) {
       console.log(`Already listed — appId=${existingId}`);
       flow.appId = existingId;
-      cfg.playConsole = { ...(cfg.playConsole || {}), appId: existingId };
-      saveConfig(slug, cfg);
-      writeListingPlayConsole(slug, {
-        appId: existingId,
+      persistPlayConsoleAppId(slug, existingId, {
+        cfg,
         developerId: cfg.developerId || DEVELOPER_ID,
       });
       await record(page, { op: "capture-app-id", value: existingId });
@@ -392,15 +389,11 @@ async function main() {
     if (appId) {
       flow.appId = "{{appId}}";
       await record(page, { op: "capture-app-id" });
-      cfg.playConsole = { ...(cfg.playConsole || {}), appId };
-      saveConfig(slug, cfg);
-      const { manifestPath, playConsole } = writeListingPlayConsole(slug, {
-        appId,
+      const { playConsole } = persistPlayConsoleAppId(slug, appId, {
+        cfg,
         developerId: cfg.developerId || DEVELOPER_ID,
       });
-      console.log(`✓ appId=${appId}`);
-      console.log(`  ${playConsole.dashboard}`);
-      console.log(`  manifest ${manifestPath}`);
+      Object.assign(cfg.playConsole || {}, { appId: playConsole.appId });
     } else {
       console.warn("⚠ appId not detected — copy from URL and run npm run bootstrap");
     }

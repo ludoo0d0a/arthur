@@ -11,8 +11,7 @@ import {
   resolveFlowPath,
   parseArgs,
   ensureProfileDir,
-  writeListingPlayConsole,
-  saveConfig,
+  persistPlayConsoleAppId,
   DEVELOPER_ID,
   CONSOLE_HOME,
   connectConsoleBrowser,
@@ -21,7 +20,7 @@ import { FlowRunner } from "./engine/index.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const slug = requireSlug(args);
-const cfg = loadConfig(slug);
+let cfg = loadConfig(slug);
 
 const flowPath = resolveFlowPath(slug, "create", { override: args.flow });
 if (!flowPath) {
@@ -50,12 +49,11 @@ function subst(s) {
 }
 
 async function onAppId(appId) {
-  cfg.playConsole = { ...(cfg.playConsole || {}), appId };
-  saveConfig(slug, cfg);
-  writeListingPlayConsole(slug, {
-    appId,
+  const saved = persistPlayConsoleAppId(slug, appId, {
+    cfg,
     developerId: cfg.developerId || DEVELOPER_ID,
   });
+  cfg = saved.cfg;
 }
 
 async function main() {

@@ -15,18 +15,18 @@
       <ListOption id="2" displayName="cfg_palette_2" icon="genart_thumb_2" />
     </ListConfiguration>
     <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="1">
-      <ListOption id="0" displayName="cfg_pos_upper" />
-      <ListOption id="1" displayName="cfg_pos_center" />
-      <ListOption id="2" displayName="cfg_pos_lower" />
+      <ListOption id="0" displayName="cfg_pos_upper" icon="prev_pos_0" />
+      <ListOption id="1" displayName="cfg_pos_center" icon="prev_pos_1" />
+      <ListOption id="2" displayName="cfg_pos_lower" icon="prev_pos_2" />
     </ListConfiguration>
     <ListConfiguration id="displayStyle" displayName="cfg_display_style" defaultValue="0">
-      <ListOption id="0" displayName="cfg_display_digital" />
-      <ListOption id="1" displayName="cfg_display_analog" />
+      <ListOption id="0" displayName="cfg_display_digital" icon="prev_display_0" />
+      <ListOption id="1" displayName="cfg_display_analog" icon="prev_display_1" />
     </ListConfiguration>
     <ListConfiguration id="typeScale" displayName="cfg_type_scale" defaultValue="1">
-      <ListOption id="0" displayName="cfg_type_compact" />
-      <ListOption id="1" displayName="cfg_type_classic" />
-      <ListOption id="2" displayName="cfg_type_bold" />
+      <ListOption id="0" displayName="cfg_type_compact" icon="prev_type_0" />
+      <ListOption id="1" displayName="cfg_type_classic" icon="prev_type_1" />
+      <ListOption id="2" displayName="cfg_type_bold" icon="prev_type_2" />
     </ListConfiguration>
     <ColorConfiguration id="clockColor" displayName="cfg_clock_color" defaultValue="0">
       <ColorOption id="0" displayName="cfg_clock_color_0" colors="#ffffffff #ffcccccc #ffffffff" />
@@ -36,11 +36,11 @@
       <ColorOption id="4" displayName="cfg_clock_color_4" colors="#fffecaca #fff87171 #fffecaca" />
     </ColorConfiguration>
     <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">
-      <ListOption id="0" displayName="cfg_clock_font_device" />
-      <ListOption id="1" displayName="cfg_clock_font_light" />
-      <ListOption id="2" displayName="cfg_clock_font_medium" />
-      <ListOption id="3" displayName="cfg_clock_font_bold" />
-      <ListOption id="4" displayName="cfg_clock_font_condensed" />
+      <ListOption id="0" displayName="cfg_clock_font_device" icon="prev_font_0" />
+      <ListOption id="1" displayName="cfg_clock_font_light" icon="prev_font_1" />
+      <ListOption id="2" displayName="cfg_clock_font_medium" icon="prev_font_2" />
+      <ListOption id="3" displayName="cfg_clock_font_bold" icon="prev_font_3" />
+      <ListOption id="4" displayName="cfg_clock_font_condensed" icon="prev_font_4" />
     </ListConfiguration>
     <Flavors defaultValue="flavor_digital">
       <Flavor id="flavor_digital" displayName="flavor_digital">

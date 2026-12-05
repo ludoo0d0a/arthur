@@ -110,6 +110,9 @@ encode_one() {
   cp -f "$drawable/genart_thumb_0.png" "$drawable/genart_thumb.png"
   cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
 
+  # Editor preview icons for position / display / type / font options
+  python3 "$ROOT/scripts/watchfaces/watchface_option_previews.py" "$slug"
+
   # Shared analog hands
   if [[ -d "$HANDS_DIR" ]]; then
     cp -f "$HANDS_DIR"/hand_*.png "$drawable/"

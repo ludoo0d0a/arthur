@@ -46,9 +46,10 @@ watchfaces/.ci/
 watchfaces/.tools/
 
 # Watchface Play Console init recorder (Playwright profile + local captures)
-scripts/playstore/watchface_console_init/node_modules/
-scripts/playstore/watchface_console_init/profile/**
-!scripts/playstore/watchface_console_init/profile/.gitkeep
-scripts/playstore/watchface_console_init/recordings/**
-!scripts/playstore/watchface_console_init/recordings/.gitkeep
+# (also covered by watchfaces/scripts/console_init/.gitignore)
+watchfaces/scripts/console_init/node_modules/
+watchfaces/scripts/console_init/profile/**
+!watchfaces/scripts/console_init/profile/.gitkeep
+watchfaces/scripts/console_init/recordings/**
+!watchfaces/scripts/console_init/recordings/.gitkeep
 

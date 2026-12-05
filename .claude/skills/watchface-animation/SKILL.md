@@ -24,8 +24,8 @@ Watch face motion must be **slow, calm and endless**. It is ambient decoration b
 5. **Budget:** ≤ 15 fps (we bake 8 fps × 12 s loop, 360 px). Slow motion hides the low fps; do not raise
    fps to compensate for speed.
 6. **Per-engine check after any change:** rebake the face
-   (`scripts/watchfaces/watchface-regen-assets.sh --face <slug>`), review the loop video
-   (`watchface_encode_loop_videos.sh`) and look for motion that is fast or pops at the seam.
+   (`watchfaces/scripts/regen-assets.sh --face <slug>`), review the loop video
+   (`encode_loop_videos.sh`) and look for motion that is fast or pops at the seam.
 
 ## Where speed lives
 

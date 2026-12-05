@@ -1,11 +1,12 @@
 {
-  "name": "watchface-console-init",
+  "name": "console-init",
   "version": "1.0.0",
   "private": true,
   "description": "Playwright record/replay for GeoKing watchface Play Console registration (create app + declarations).",
   "type": "module",
   "scripts": {
     "postinstall": "npx playwright install chromium",
+    "init-config": "node scripts/init-config.mjs",
     "checklist": "node scripts/checklist.mjs",
     "login": "bash login.sh",
     "record": "bash record.sh",

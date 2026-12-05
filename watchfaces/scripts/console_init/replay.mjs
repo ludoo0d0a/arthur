@@ -7,8 +7,8 @@
  * click through (or refine selectors after a real recording).
  *
  * Usage:
- *   npm run replay -- --slug seasons
- *   npm run replay -- --slug seasons --until create-app
+ *   npm run replay -- --slug <slug>
+ *   npm run replay -- --slug <slug> --until create-app
  *
  * After Create app, scrape appId from the URL and run bootstrap automatically
  * when --auto-bootstrap is set (default on).
@@ -16,6 +16,7 @@
 import { chromium } from "playwright";
 import {
   loadConfig,
+  requireSlug,
   saveConfig,
   writeListingPlayConsole,
   parseArgs,
@@ -31,7 +32,7 @@ import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || args._[0] || "seasons";
+const slug = requireSlug(args);
 const until = args.until || "";
 const autoBootstrap = args["auto-bootstrap"] !== false && args["no-auto-bootstrap"] !== true;
 const headed = args.headless !== true;

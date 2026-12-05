@@ -4,15 +4,21 @@ Record / replay **register + init** for a new paid Genart watchface on Play Cons
 (create app + declarations). Store listing media/text is uploaded via the existing
 Play API scripts — not Playwright file pickers.
 
-**Sample config:** [`configs/seasons.json`](configs/seasons.json) (Genart Seasons).
+**Stable config template:** [`configs/_template.json`](configs/_template.json)  
+Generate a per-face config with `npm run init-config -- --slug <slug>` (fills slug /
+package / appName / listingsDir / appId from the watchface listing manifest).
+
+**Stable create / declarations flows:** [`flows/_create.flow.json`](flows/_create.flow.json),
+[`flows/_declarations.flow.json`](flows/_declarations.flow.json) (placeholders
+`{{appName}}` / `{{package}}` / `{{appId}}`).
 
 **Out of scope:** AAB upload, `wear:internal`, production. Use
-`python3 scripts/playstore/watchface_play_pipeline.py` after init.
+`python3 watchfaces/scripts/play_pipeline.py` after init.
 
 ## Setup (once)
 
 ```bash
-cd scripts/playstore/watchface_console_init
+cd watchfaces/scripts/console_init
 npm install
 ./login.sh
 ```
@@ -22,85 +28,77 @@ rejected with “This browser or app may not be secure”.
 
 1. `./login.sh` opens **Google Chrome** with `./profile/` + CDP `:9222`.
 2. Sign in (+ 2FA) until Play Console loads — **leave Chrome open**.
-3. `./record.sh --slug seasons --drive` attaches over CDP (keeps your session),
-   creates the app and writes a replayable flow.
-4. Canonical flow (committed): [`flows/seasons.flow.json`](flows/seasons.flow.json)
-   — role/text + xpath, `{{appName}}` / `{{package}}` placeholders.
-5. Later: `./replay.sh --slug seasons` replays that flow (CDP, Chrome left open).
+3. `npm run init-config -- --slug <slug>` writes `configs/<slug>.json` from `_template.json`.
+4. `./record.sh --slug <slug> --drive` attaches over CDP (keeps your session),
+   creates the app and writes a replayable flow — **or** skip record and replay the
+   stable `_create` flow.
+5. Later: `./replay.sh --slug <slug>` replays slug-specific flow if present, else
+   `flows/_create.flow.json` (CDP, Chrome left open).
 
-## Record Seasons (first face / UI drift)
+## New watchface
 
 ```bash
+cd watchfaces/scripts/console_init
+npm run init-config -- --slug <slug>
 ./login.sh                           # leave Chrome OPEN
-./record.sh --slug seasons --drive   # capture create-app flow
-./record.sh --slug seasons --declarations  # fill + capture declarations
-./replay.sh --slug seasons                 # replay create-app
-./replay.sh --slug seasons --declarations  # replay declarations
+./replay.sh --slug <slug>            # create app via stable _create flow
+# or re-record if Console UI drifted:
+./record.sh --slug <slug> --drive
+./record.sh --slug <slug> --declarations
+./replay.sh --slug <slug> --declarations
 ```
 
-1. Checklist prints from `configs/seasons.json` — keep it visible.
-2. Drive attaches to your logged-in Chrome and walks Create app + captures selectors.
-3. Create **paid** app **Genart Seasons**, then fill App content declarations
+1. Checklist prints from `configs/<slug>.json` — keep it visible.
+2. Create **paid** app (name from config), then fill App content declarations
    (trader, IARC, data safety = no collection, no ads, no advertising ID, …).
-4. **Do not** upload an AAB.
-5. Save codegen output (default `recordings/seasons.codegen.spec.js`).
-6. Optionally copy [`seasons.session.template.md`](seasons.session.template.md) → `recordings/seasons.session.md` and tick boxes.
-7. Copy `appId` from the dashboard URL `…/app/<APP_ID>/…` and bootstrap:
+3. **Do not** upload an AAB.
+4. Optionally copy [`session.template.md`](session.template.md) → `recordings/<slug>.session.md`.
+5. Copy `appId` from the dashboard URL `…/app/<APP_ID>/…` and bootstrap:
 
 ```bash
-npm run bootstrap -- --slug seasons --app-id <APP_ID>
+npm run bootstrap -- --slug <slug> --app-id <APP_ID>
 ```
 
-8. Upload listing via API:
+6. Upload listing via API:
 
 ```bash
-npm run listing -- --slug seasons
+npm run listing -- --slug <slug>
 ```
 
 Guided headed pass without codegen (pauses each step):
 
 ```bash
-npm run replay:guided -- --slug seasons
-```
-
-## New watchface (reuse)
-
-```bash
-cp configs/seasons.json configs/<slug>.json
-# edit: slug, package, appName, listingsDir paths if needed
-npm run checklist -- --slug <slug>
-./record.sh --slug <slug> --drive          # re-record if Console UI changed
-./replay.sh --slug <slug>                  # or replay existing flow
-npm run bootstrap -- --slug <slug> --app-id <APP_ID>
-npm run listing -- --slug <slug>
+npm run replay:guided -- --slug <slug>
 ```
 
 If selectors broke after a Google UI change: re-run `./record.sh --drive`, then fold the
-new capture into `flows/` (prefer `getByRole` / `getByLabel` over CSS).
+new capture into `flows/_create.flow.json` / `flows/_declarations.flow.json`
+(prefer `getByRole` / `getByLabel` over CSS).
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
+| `npm run init-config -- --slug X` | Copy `_template.json` → `configs/X.json` (manifest-aware) |
 | `./login.sh` | Real Chrome + CDP `:9222` (leave open) |
-| `npm run checklist -- --slug seasons` | Print declaration answers + Console steps |
-| `./record.sh --slug seasons --drive` | Create app + capture flow over CDP |
-| `./record.sh --slug seasons --declarations` | Fill App content declarations + record flow |
-| `./replay.sh --slug seasons` | Replay `flows/<slug>.flow.json` (create app) |
-| `./replay.sh --slug seasons --declarations` | Replay `flows/<slug>.declarations.flow.json` |
-| `npm run bootstrap -- --slug seasons --app-id N` | Write `playConsole` into listing manifest + config |
-| `npm run listing -- --slug seasons` | `watchface_gen_listing_assets` + `watchface_publish_listings --draft` |
+| `npm run checklist -- --slug X` | Print declaration answers + Console steps |
+| `./record.sh --slug X --drive` | Create app + capture flow over CDP |
+| `./record.sh --slug X --declarations` | Fill App content declarations + record flow |
+| `./replay.sh --slug X` | Replay create app (`flows/X.flow.json` or `_create`) |
+| `./replay.sh --slug X --declarations` | Replay declarations flow |
+| `npm run bootstrap -- --slug X --app-id N` | Write `playConsole` into listing manifest + config |
+| `npm run listing -- --slug X` | `gen_listing_assets` + `publish_listings --draft` |
 
 Python equivalent for bootstrap:
 
 ```bash
-python3 scripts/playstore/watchface_play_pipeline.py bootstrap \
-  --slug seasons --app-id <APP_ID>
+python3 watchfaces/scripts/play_pipeline.py bootstrap \
+  --slug <slug> --app-id <APP_ID>
 ```
 
 ## Declaration defaults (WFF faces)
 
-See `configs/seasons.json` → `declarations`. Highlights:
+See `configs/_template.json` → `declarations`. Highlights:
 
 - Paid app, category Personalization
 - Privacy: `https://arthur.geoking.fr/privacy.html`
@@ -113,16 +111,19 @@ See `configs/seasons.json` → `declarations`. Highlights:
 ## Layout
 
 ```
-watchface_console_init/
-  configs/seasons.json     # answers + consoleSteps
-  flows/                   # committed replayable JSON
+console_init/
+  configs/_template.json   # stable answers + consoleSteps
+  configs/<slug>.json      # generated via init-config
+  flows/_create.flow.json  # stable create-app replay
+  flows/_declarations…     # stable declarations replay
   profile/                 # Google session (gitignored)
   recordings/              # local captures (gitignored except .gitkeep)
   login.sh
   record.sh                # capture / fill
-  replay.sh                # replay saved flows
+  replay.sh                # replay saved / stable flows
   replay.mjs               # guided headed checklist pass
   scripts/
+    init-config.mjs
     checklist.mjs
     bootstrap-app-id.mjs
     listing-via-api.mjs

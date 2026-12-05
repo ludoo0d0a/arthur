@@ -18,7 +18,8 @@ Opens real Google Chrome with ./profile and remote debugging
 without a second Google sign-in.
 
 Sign in (+ 2FA). Leave Chrome OPEN, then in another terminal:
-  ./record.sh --slug seasons --drive
+  npm run init-config -- --slug <slug>   # once per face
+  ./record.sh --slug <slug> --drive
 EOF
     exit 0
     ;;
@@ -65,7 +66,7 @@ fi
 # Kill prior debug Chrome on this profile/port if leftover lock
 if curl -fsS "http://127.0.0.1:${DEBUG_PORT}/json/version" >/dev/null 2>&1; then
   echo "CDP already live on :${DEBUG_PORT} — reuse that Chrome (leave it open)."
-  echo "Drive with: ./record.sh --slug seasons --drive"
+  echo "Drive with: ./record.sh --slug <slug> --drive"
   exit 0
 fi
 
@@ -76,7 +77,7 @@ echo "url:     $URL"
 echo
 echo "1) Sign in if needed until Play Console loads"
 echo "2) LEAVE this Chrome window OPEN"
-echo "3) Run: ./record.sh --slug seasons --drive"
+echo "3) Run: ./record.sh --slug <slug> --drive"
 echo
 
 exec "$CHROME" \

@@ -1,12 +1,12 @@
 {
-  "slug": "seasons",
-  "package": "fr.geoking.face.seasons",
-  "appName": "Genart Seasons",
-  "appId": "4974012808802023576",
+  "slug": "{{slug}}",
+  "package": "{{package}}",
+  "appName": "{{appName}}",
+  "appId": "{{appId}}",
   "recordedAt": "2026-12-05T11:14:12.122Z",
   "startUrl": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
   "locale": "fr-FR",
-  "notes": "Captured live via CDP against FR Play Console. Create is one-shot (package uniqueness). For a new face: copy config, substitute appName/package values in fill steps, run ./login.sh then ./record.sh --slug <slug> --drive; replay with ./replay.sh. Replay uses role/text first, xpath fallback.",
+  "notes": "Stable create-app flow (placeholders {{appName}}/{{package}}/{{appId}}). Captured via CDP against FR Play Console. For a new face: npm run init-config -- --slug <slug>, then ./login.sh and ./replay.sh --slug <slug> (or re-record with ./record.sh --drive if UI drifted). Replay uses role/text first, xpath fallback.",
   "steps": [
     {
       "op": "goto",
@@ -118,6 +118,6 @@
   },
   "nextManualOrReplay": [
     "App content: trader, IARC, data safety (no collection), ads=no, advertising id=no, health=no",
-    "npm run listing -- --slug seasons"
+    "npm run listing -- --slug {{slug}}"
   ]
 }

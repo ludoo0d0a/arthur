@@ -1,7 +1,7 @@
 {
-  "slug": "seasons",
+  "slug": "{{slug}}",
   "kind": "store-settings",
-  "appId": "4974012808802023576",
+  "appId": "{{appId}}",
   "recordedAt": "2026-12-05T13:01:44.513Z",
   "answers": {
     "category": "Personnalisation",
@@ -12,34 +12,34 @@
   "steps": [
     {
       "at": "2026-12-05T13:01:30.699Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings",
       "op": "goto",
       "name": "store-settings",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings"
+      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings"
     },
     {
       "at": "2026-12-05T13:01:44.720Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings",
       "op": "click",
       "name": "Modifier coordonnées"
     },
     {
       "at": "2026-12-05T13:01:46.013Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings",
       "op": "fill",
       "name": "email",
       "value": "ludovic.valente@gmail.com"
     },
     {
       "at": "2026-12-05T13:01:46.013Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings",
       "op": "fill",
       "name": "website",
       "value": "https://arthur.geoking.fr"
     },
     {
       "at": "2026-12-05T13:01:46.728Z",
-      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/store-settings",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/store-settings",
       "op": "click",
       "name": "/^Enregistrer$/i"
     }

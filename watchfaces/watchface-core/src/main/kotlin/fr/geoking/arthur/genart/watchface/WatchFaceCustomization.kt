@@ -124,7 +124,7 @@ object WatchFaceCustomization {
     /**
      * Digital font style presets. Device options use WFF Font weight / width / slant
      * on SYNC_TO_DEVICE. Bundled OFL fonts ([bitmapSlug] set) are baked into WFF
-     * BitmapFont glyphs by `scripts/watchfaces/watchface_bitmap_fonts.py`; their
+     * BitmapFont glyphs by `watchfaces/scripts/bitmap_fonts.py`; their
      * weight/width fields are nominal only. Size still comes from [TypeScale] for
      * device fonts; bitmap fonts render at the classic size.
      */

@@ -54,11 +54,11 @@ Seasons adds Spring/Autumn/Winter engines, weather strip, and one complication s
 | Module | `watchfaces/face-<slug>/` |
 
 Regenerate stills / wear shots: `./gradlew generateWatchFaceScreenshots`  
-Regenerate loop MP4s: `scripts/watchfaces/watchface_encode_loop_videos.sh`  
-Regenerate Play listing texts + feature graphics: `python3 scripts/playstore/watchface_gen_listing_assets.py`  
-Publish listings: `python3 scripts/playstore/watchface_publish_listings.py --dry-run`
-Orchestrate publish + release + status: `python3 scripts/playstore/watchface_play_pipeline.py --help`  
-First-time Play Console create + declarations (Playwright record/replay): [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/)
+Regenerate loop MP4s: `watchfaces/scripts/encode_loop_videos.sh`  
+Regenerate Play listing texts + feature graphics: `python3 watchfaces/scripts/gen_listing_assets.py`  
+Publish listings: `python3 watchfaces/scripts/publish_listings.py --dry-run`
+Orchestrate publish + release + status: `python3 watchfaces/scripts/play_pipeline.py --help`  
+First-time Play Console create + declarations (Playwright record/replay): [`watchfaces/scripts/console_init/`](scripts/console_init/) — start with `npm run init-config -- --slug <slug>`
 
 ---
 
@@ -125,9 +125,9 @@ Spring, autumn, and winter washes with weather + Flavors.
 - **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
 - **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
 - **Play Console:** [dashboard](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (`appId` 4974012808802023576)
-- **Init recorder:** [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/) — flow [`flows/seasons.flow.json`](../scripts/playstore/watchface_console_init/flows/seasons.flow.json); replay `./replay.sh --slug seasons`
-- **Still manual:** App content declarations (trader, IARC, data safety, …) then `watchface_play_pipeline.py checklist --slug seasons`
-- **Loop video:** bake with `scripts/watchfaces/watchface_encode_loop_videos.sh` after a full `bakeWffAssets`
+- **Init recorder:** [`watchfaces/scripts/console_init/`](scripts/console_init/) — `npm run init-config -- --slug seasons` then `./replay.sh --slug seasons` (stable `flows/_create.flow.json`)
+- **Still manual:** App content declarations (trader, IARC, data safety, …) then `play_pipeline.py checklist --slug seasons`
+- **Loop video:** bake with `watchfaces/scripts/encode_loop_videos.sh` after a full `bakeWffAssets`
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
@@ -164,28 +164,28 @@ Soft silk folds on a calm dial.
 # or all faces:
 ./gradlew validateWffMemory
 # or script directly (after assembleDebug):
-scripts/watchfaces/watchface_memory_footprint.sh --slug aurora
+watchfaces/scripts/memory_footprint.sh --slug aurora
 
 # Screenshots (interactive / ambient / wear slots)
 ./gradlew generateWatchFaceScreenshots
 
 # Loop preview MP4s from bake frames
-scripts/watchfaces/watchface_encode_loop_videos.sh
+watchfaces/scripts/encode_loop_videos.sh
 
 # Play listing pack (titles, copy, feature graphic)
-python3 scripts/playstore/watchface_gen_listing_assets.py
+python3 watchfaces/scripts/gen_listing_assets.py
 
 # Upload listings (draft / commit)
-python3 scripts/playstore/watchface_publish_listings.py --dry-run
+python3 watchfaces/scripts/publish_listings.py --dry-run
 
 # Full watchface Play pipeline (generate assets + publish listings + upload wear:internal)
-python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug aurora
+python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug aurora
 
 # Inspect Play status / tracks
-python3 scripts/playstore/watchface_play_pipeline.py status
+python3 watchfaces/scripts/play_pipeline.py status
 
 # Print the remaining manual Play Console steps + deep links
-python3 scripts/playstore/watchface_play_pipeline.py checklist --slug aurora
+python3 watchfaces/scripts/play_pipeline.py checklist --slug aurora
 ```
 
 ## Regenerate previews and assets
@@ -194,9 +194,9 @@ Everything under `watchfaces/face-<slug>/src/main/res/` that is not hand-written
 One command runs steps 1, 4, 5 (and 6 with `--listings`):
 
 ```bash
-scripts/watchfaces/watchface-regen-assets.sh                  # all faces
-scripts/watchfaces/watchface-regen-assets.sh --face futurist  # one face
-scripts/watchfaces/watchface-regen-assets.sh --frames 48 --skip-videos
+watchfaces/scripts/regen-assets.sh                  # all faces
+watchfaces/scripts/regen-assets.sh --face futurist  # one face
+watchfaces/scripts/regen-assets.sh --frames 48 --skip-videos
 ```
 
 Or run the steps by hand, in this order (each reads the output of the previous one):
@@ -204,22 +204,22 @@ Or run the steps by hand, in this order (each reads the output of the previous o
 | # | What | Command | Writes |
 |---|------|---------|--------|
 | 1 | Genart WebP / ambient / thumb, hands, `raw/watchface.xml` `UserConfigurations`, `cfg_*` strings | `./gradlew bakeWffAssets [-PwffBakeSlug=<slug>] [-PwffBakeFrameCount=48]` | `drawable-nodpi/genart_{interactive,ambient,thumb}_{0,1,2}`, `watch_preview.png`, `hand_*.png`, `raw/watchface.xml`, `values/strings.xml` |
-| 2 | Bitmap-font glyphs (OFL fonts) | `python3 scripts/watchfaces/watchface_bitmap_fonts.py` | `drawable-nodpi/bf_<font>_<glyph>.png`, `BitmapFonts` block in templates / `watchface.xml` |
-| 3 | Editor option icons (position / display / type size / font) | `python3 scripts/watchfaces/watchface_option_previews.py [slug ...]` | `drawable-nodpi/prev_{pos,display,type,font}_*.png` |
+| 2 | Bitmap-font glyphs (OFL fonts) | `python3 watchfaces/scripts/bitmap_fonts.py` | `drawable-nodpi/bf_<font>_<glyph>.png`, `BitmapFonts` block in templates / `watchface.xml` |
+| 3 | Editor option icons (position / display / type size / font) | `python3 watchfaces/scripts/option_previews.py [slug ...]` | `drawable-nodpi/prev_{pos,display,type,font}_*.png` |
 | 4 | Store stills (interactive / ambient / wear shots) | `./gradlew generateWatchFaceScreenshots` | `screenshots/watchfaces/<slug>/…` |
-| 5 | Loop MP4 | `scripts/watchfaces/watchface_encode_loop_videos.sh` | `screenshots/watchfaces/<slug>/loop.mp4` |
-| 6 | Play listing texts + feature graphic | `python3 scripts/playstore/watchface_gen_listing_assets.py` | `playstore/watchfaces/<slug>/…`, `doc/playstore/…` |
+| 5 | Loop MP4 | `watchfaces/scripts/encode_loop_videos.sh` | `screenshots/watchfaces/<slug>/loop.mp4` |
+| 6 | Play listing texts + feature graphic | `python3 watchfaces/scripts/gen_listing_assets.py` | `playstore/watchfaces/<slug>/…`, `doc/playstore/…` |
 
 Step 1 needs `ffmpeg` (or `cwebp` + `webpmux`) and Pillow for step 2–3 (`pip install Pillow`).
 `bakeWffAssets` (bake frames via `WffAssetBakeTest`) and the encode step are driven by
-`scripts/watchfaces/watchface_encode_wff_webp.sh`, which also copies `genart_thumb_0.png` to
+`watchfaces/scripts/encode_wff_webp.sh`, which also copies `genart_thumb_0.png` to
 `watch_preview.png` (manifest icon / editor preview).
 
 > **Hand-authored faces (`face-futurist`)** are in `WatchFaceScreenshotCatalog` (so stills, loop video and
 > Play assets work) but carry a `watchfaces/face-<slug>/.hand-authored` marker. With it, the bake scripts only
 > write `genart_{interactive,ambient,thumb}_{0,1,2}` + `watch_preview.png`, and **never** touch its `raw/watchface.xml`,
-> `strings.xml`, bitmap fonts, hands or option previews (`watchface_encode_wff_webp.sh`,
-> `watchface_bitmap_fonts.py`, `watchface_option_previews.py` skip it). Its own palettes (`prev_color_{0..4}.png`)
+> `strings.xml`, bitmap fonts, hands or option previews (`encode_wff_webp.sh`,
+> `bitmap_fonts.py`, `option_previews.py` skip it). Its own palettes (`prev_color_{0..4}.png`)
 > are swatches made once with Pillow; keep `res/` to what `watchface.xml`, `AndroidManifest.xml` and
 > `watch_face_info.xml` reference.
 
@@ -238,7 +238,7 @@ This manifest is the source of truth for:
 - icon / feature graphic paths
 - Play Console ids and URLs in `playConsole` (including internal `optInUrl` join links)
 
-`watchface_gen_listing_assets.py` now preserves existing `playConsole` data when it regenerates the listing pack, so app ids and Console links are not lost.
+`gen_listing_assets.py` now preserves existing `playConsole` data when it regenerates the listing pack, so app ids and Console links are not lost.
 
 ### What is automated
 
@@ -255,13 +255,13 @@ The scripts can already automate these steps:
 Recommended command for a future face update:
 
 ```bash
-python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
+python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
 ```
 
 Recommended command to verify what still needs human action:
 
 ```bash
-python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
 ```
 
 ### What is still manual in Play Console
@@ -284,13 +284,13 @@ The script prints the exact Console URLs stored in the manifest so these steps a
 4. Generate assets and publish the initial draft:
 
 ```bash
-python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
+python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
 ```
 
 5. Open the remaining manual Play Console pages:
 
 ```bash
-python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
 ```
 
 6. Complete the required Play Console forms once for that app.

@@ -1,0 +1,157 @@
+{
+  "slug": "futurist",
+  "package": "fr.geoking.face.futurist",
+  "appName": "Genart futurist",
+  "defaultLanguage": "en-US",
+  "appType": "APPLICATION",
+  "freeOrPaid": "PAID",
+  "developerId": "8648842673731499425",
+  "category": "PERSONALIZATION",
+  "contact": {
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html"
+  },
+  "storeListing": {
+    "locales": [
+      "en-US",
+      "fr-FR"
+    ],
+    "listingsDir": "doc/playstore/watchfaces/futurist/listings/1.0.0",
+    "note": "Upload listing via npm run listing after bootstrap — not Playwright file pickers."
+  },
+  "declarations": {
+    "governmentApp": false,
+    "financialFeatures": false,
+    "healthApp": false,
+    "containsAds": false,
+    "advertisingId": {
+      "usesAdvertisingId": false,
+      "purposes": [],
+      "note": "WFF resource-only face (hasCode=false). Answer No for Advertising ID."
+    },
+    "signInRequired": false,
+    "allFeaturesAvailableWithoutRestriction": true,
+    "targetAge": "all",
+    "newsApp": false,
+    "covidApp": false,
+    "contentRating": {
+      "questionnaireCategory": "OTHER",
+      "iarcEmail": "ludovic.valente@gmail.com",
+      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent."
+    },
+    "dataSafety": {
+      "collectsOrShares": false,
+      "encryptedInTransit": true,
+      "inAppAccounts": false,
+      "outsideAppAccounts": false,
+      "userDataDeletion": false,
+      "dataTypes": [],
+      "note": "Do not reuse Arthur phone-app data_safety.csv."
+    },
+    "traderStatus": {
+      "isTrader": true,
+      "note": "GeoKing is the trader/publisher."
+    },
+    "foregroundServices": {
+      "mediaPlayback": false
+    },
+    "targetAges": [
+      "5-",
+      "6-8",
+      "9-12",
+      "13-15",
+      "16-17",
+      "18+"
+    ],
+    "designedForChildren": false,
+    "teacherApproved": false
+  },
+  "consoleSteps": [
+    {
+      "id": "create-app",
+      "title": "Create app",
+      "actions": [
+        "Play Console → All apps → Create app",
+        "App name: Genart futurist",
+        "Default language: English (United States) — en-US",
+        "App or game: App",
+        "Free or paid: Paid",
+        "Accept declarations → Create app"
+      ]
+    },
+    {
+      "id": "capture-app-id",
+      "title": "Capture appId",
+      "actions": [
+        "Copy numeric appId from URL …/app/<APP_ID>/…",
+        "npm run bootstrap -- --slug futurist --app-id <APP_ID>"
+      ]
+    },
+    {
+      "id": "store-settings",
+      "title": "Store settings (contact / category)",
+      "actions": [
+        "Category: Personalization",
+        "Contact / website / privacy from contact{} in this config",
+        "Website: https://arthur.geoking.fr",
+        "Privacy policy: https://arthur.geoking.fr/privacy.html"
+      ]
+    },
+    {
+      "id": "app-content",
+      "title": "App content declarations",
+      "actions": [
+        "Trader status: Yes (GeoKing trader)",
+        "Ads: No",
+        "Content rating / IARC: start questionnaire — All other app types; Everyone; email ludovic.valente@gmail.com",
+        "Target audience: all ages including minors (COPPA cert; not Teacher Approved)",
+        "News app: No",
+        "COVID-19: No",
+        "Data safety: No, this app does not collect or share required user data types",
+        "Government / financial / health: No",
+        "Advertising ID: No",
+        "Health: No apps with health features"
+      ]
+    },
+    {
+      "id": "listing-api",
+      "title": "Store listing via API (after appId)",
+      "actions": [
+        "npm run listing -- --slug futurist",
+        "Or: python3 watchfaces/scripts/publish_listings.py --draft --slug futurist"
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "Stop (init only)",
+      "actions": [
+        "Do NOT upload an AAB in this session",
+        "Release / wear:internal stays on play_pipeline.py later"
+      ]
+    }
+  ],
+  "playConsole": {
+    "appId": "XXXX",
+    "optInUrl": ""
+  },
+  "pricing": {
+    "basePrice": "1.99",
+    "currency": "EUR",
+    "taxCategory": "DIGITAL_APP_SALES",
+    "status": "set",
+    "note": "Entered 1,99 EUR in Console; FR displays 2,39 EUR (VAT-inclusive). US ~2,19 USD after convert.",
+    "observed": {
+      "FR": "2,39 EUR",
+      "DE": "2,39 EUR",
+      "US": "2,19 USD"
+    }
+  },
+  "storeSettings": {
+    "category": "PERSONALIZATION",
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html",
+    "status": "set"
+  }
+}

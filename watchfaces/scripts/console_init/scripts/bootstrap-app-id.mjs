@@ -22,7 +22,7 @@ const optInUrl = args["opt-in-url"] || args.optInUrl || "";
 
 if (!slug || !appId) {
   console.error(
-    "Usage: npm run bootstrap -- --slug seasons --app-id <APP_ID> [--opt-in-url <URL>]",
+    "Usage: npm run bootstrap -- --slug <slug> --app-id <APP_ID> [--opt-in-url <URL>]",
   );
   process.exit(2);
 }
@@ -47,7 +47,7 @@ console.log(`  dashboard: ${playConsole.dashboard}`);
 const py = spawnSync(
   "python3",
   [
-    "scripts/playstore/watchface_play_pipeline.py",
+    "watchfaces/scripts/play_pipeline.py",
     "bootstrap",
     "--slug",
     slug,

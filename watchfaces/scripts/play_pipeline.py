@@ -17,7 +17,8 @@ Manual Play Console forms still exist (content rating, data safety, trader statu
 etc.), but this script centralizes everything that is safely automatable.
 
 For first-time app create + declarations, see
-``scripts/playstore/watchface_console_init/`` (Playwright record/replay).
+``watchfaces/scripts/console_init/`` (Playwright record/replay;
+``npm run init-config -- --slug <slug>`` from ``configs/_template.json``).
 """
 
 from __future__ import annotations
@@ -94,14 +95,14 @@ def run_generate(slug: str | None) -> None:
     args: list[str] = []
     if slug:
         args = ["--slug", slug]
-    run_python(ROOT / "scripts" / "playstore" / "watchface_gen_listing_assets.py", *args)
+    run_python(ROOT / "watchfaces" / "scripts" / "gen_listing_assets.py", *args)
 
 
 def run_publish_listings(slug: str | None, *, draft: bool) -> None:
     args = ["--draft" if draft else "--commit"]
     if slug:
         args.extend(["--slug", slug])
-    run_python(ROOT / "scripts" / "playstore" / "watchface_publish_listings.py", *args)
+    run_python(ROOT / "watchfaces" / "scripts" / "publish_listings.py", *args)
 
 
 def aab_path_for_slug(slug: str) -> Path:

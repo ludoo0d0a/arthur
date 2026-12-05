@@ -10,8 +10,8 @@ Outputs per slug under ``playstore/watchfaces/<slug>/`` and
   - copies icon-512.png into the listing pack metadata path
 
 Usage:
-  python3 scripts/playstore/watchface_gen_listing_assets.py
-  python3 scripts/playstore/watchface_gen_listing_assets.py --slug aurora
+  python3 watchfaces/scripts/gen_listing_assets.py
+  python3 watchfaces/scripts/gen_listing_assets.py --slug aurora
 """
 
 from __future__ import annotations

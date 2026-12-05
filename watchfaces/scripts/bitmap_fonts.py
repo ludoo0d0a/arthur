@@ -18,7 +18,7 @@ And patches, idempotently between marker comments:
 Glyphs are baked white; WFF tints them with TimeText `color`. Digits share one cell
 width (tabular) and one baseline so the time does not jitter as it changes.
 
-Usage: python3 scripts/watchfaces/watchface_bitmap_fonts.py
+Usage: python3 watchfaces/scripts/bitmap_fonts.py
 """
 import math
 import re

@@ -74,15 +74,24 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    ./gradlew validateWffMemory -PwffMemorySlug=<slug>
    ```
 
-10. **Play Console** — create the paid draft once with `applicationId` `fr.geoking.face.<slug>`,
-   then persist the Play ids / URLs in
+10. **Play Console init** (create app + declarations) — from
+    `watchfaces/scripts/console_init/`:
+   ```bash
+   cd watchfaces/scripts/console_init
+   npm run init-config -- --slug <slug>   # from configs/_template.json + listing manifest
+   ./login.sh                             # leave Chrome open
+   ./replay.sh --slug <slug>              # stable flows/_create.flow.json
+   npm run bootstrap -- --slug <slug> --app-id <APP_ID>
+   npm run listing -- --slug <slug>
+   ```
+   Persist Play ids / URLs in
    `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`
    (include `optInUrl` from Internal testing → Testers → Copy link, with `/join?hl=en-US`).
 
 11. **Automated publication**
    ```bash
-   python3 scripts/playstore/watchface_play_pipeline.py publish --generate --draft --slug <slug>
-   python3 scripts/playstore/watchface_play_pipeline.py checklist --slug <slug>
+   python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
+   python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
    ```
    This automates asset generation, listing upload, and `wear:internal` release upload.
    The checklist command prints the remaining Console-only pages (content rating,

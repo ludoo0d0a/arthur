@@ -1,29 +1,30 @@
-# Seasons recording session log
+# Play Console init session — `<slug>`
 
-Use this file while / after `./record.sh --slug seasons --drive` (replay: `./replay.sh --slug seasons`).
+Use this file while / after `./record.sh --slug <slug> --drive` (replay: `./replay.sh --slug <slug>`).
 
-## Status
+## Checklist
 
-- [ ] `./login.sh` — real Chrome Google login into `./profile/` (not Playwright)
-- [ ] Codegen saved to `seasons.codegen.spec.js`
-- [ ] Paid app **Genart Seasons** created
-- [ ] `appId` captured via `npm run bootstrap -- --slug seasons --app-id …`
-- [ ] App content declarations filled (see `configs/seasons.json`)
-- [ ] Listing uploaded via `npm run listing -- --slug seasons`
-- [ ] No AAB uploaded (init only)
+- [ ] `npm run init-config -- --slug <slug>`
+- [ ] `./login.sh` (Chrome left open)
+- [ ] Codegen / drive saved (optional) to `recordings/<slug>.*`
+- [ ] App created (or replayed via `flows/_create.flow.json`)
+- [ ] `appId` captured via `npm run bootstrap -- --slug <slug> --app-id …`
+- [ ] App content declarations filled (see `configs/<slug>.json`)
+- [ ] Listing uploaded via `npm run listing -- --slug <slug>`
+- [ ] **No AAB** uploaded in this session
 
-## Captured values
+## Notes
 
 ```
-appId=
-dashboard=
-notes=
+appId:
+opt-in URL (later):
 ```
 
-## After create
+## Commands
 
 ```bash
-cd scripts/playstore/watchface_console_init
-npm run bootstrap -- --slug seasons --app-id <APP_ID>
-npm run listing -- --slug seasons
+cd watchfaces/scripts/console_init
+npm run init-config -- --slug <slug>
+npm run bootstrap -- --slug <slug> --app-id <APP_ID>
+npm run listing -- --slug <slug>
 ```

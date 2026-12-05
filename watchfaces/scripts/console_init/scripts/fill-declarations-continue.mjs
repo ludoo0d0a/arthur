@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   loadConfig,
+  requireSlug,
   parseArgs,
   connectConsoleBrowser,
   RECORDINGS_DIR,
@@ -15,7 +16,7 @@ import {
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || "seasons";
+const slug = requireSlug(args);
 const cfg = loadConfig(slug);
 const appId = cfg.playConsole.appId;
 const dev = cfg.developerId || DEVELOPER_ID;

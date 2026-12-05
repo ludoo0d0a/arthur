@@ -4,9 +4,9 @@
 # https://developer.android.com/training/wearables/wff/memory-usage
 #
 # Usage:
-#   scripts/watchfaces/watchface_memory_footprint.sh [<apk-or-aab> ...]
-#   scripts/watchfaces/watchface_memory_footprint.sh --slug aurora
-#   scripts/watchfaces/watchface_memory_footprint.sh --all
+#   watchfaces/scripts/memory_footprint.sh [<apk-or-aab> ...]
+#   watchfaces/scripts/memory_footprint.sh --slug aurora
+#   watchfaces/scripts/memory_footprint.sh --all
 #
 # Env:
 #   WFF_MEMORY_JAR     Override path to memory-footprint.jar

@@ -1,14 +1,16 @@
 #!/usr/bin/env node
+import path from "node:path";
 import {
   loadConfig,
+  requireSlug,
   parseArgs,
-  listingManifestPath,
+  ensureListingManifest,
   DEVELOPER_ID,
+  REPO_ROOT,
 } from "./lib.mjs";
-import fs from "node:fs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || args._[0] || "seasons";
+const slug = requireSlug(args);
 const cfg = loadConfig(slug);
 
 console.log(`## ${cfg.appName} (${cfg.package})`);
@@ -36,14 +38,13 @@ for (const step of cfg.consoleSteps || []) {
   console.log();
 }
 
-const manifestPath = listingManifestPath(slug);
-if (fs.existsSync(manifestPath)) {
-  const m = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const pc = m.playConsole || {};
+const { manifestPath, created, data: manifest } = ensureListingManifest(slug, cfg);
+const pc = manifest.playConsole || {};
+if (created) {
+  console.log(`Created listing manifest: ${path.relative(REPO_ROOT, manifestPath)}`);
+} else {
   console.log("Listing manifest playConsole:");
   console.log(`  path: ${manifestPath}`);
-  console.log(`  appId: ${pc.appId || "(missing — run bootstrap after create)"}`);
-  if (pc.dashboard) console.log(`  dashboard: ${pc.dashboard}`);
-} else {
-  console.log(`WARNING: listing manifest missing: ${manifestPath}`);
 }
+console.log(`  appId: ${pc.appId || "(missing — run bootstrap after create)"}`);
+if (pc.dashboard) console.log(`  dashboard: ${pc.dashboard}`);

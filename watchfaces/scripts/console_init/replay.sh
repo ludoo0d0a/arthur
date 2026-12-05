@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Replay saved Play Console init flows (CDP into ./login.sh Chrome).
+# Falls back to stable flows/_create.flow.json / flows/_declarations.flow.json
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
-SLUG="seasons"
+SLUG=""
 MODE="create" # create | declarations
 FLOW_OVERRIDE=""
 DEBUG_PORT="${PLAY_CONSOLE_CDP_PORT:-9222}"
@@ -18,12 +19,13 @@ while [[ $# -gt 0 ]]; do
     --create|--app|--replay) MODE="create"; shift ;;
     -h|--help)
       cat <<'EOF'
-Usage: ./replay.sh [--slug seasons] [--create|--declarations] [--flow PATH]
+Usage: ./replay.sh --slug <slug> [--create|--declarations] [--flow PATH]
 
-Prereq: ./login.sh  (leave Chrome OPEN — CDP :9222)
+Prereq: npm run init-config -- --slug <slug>
+        ./login.sh  (leave Chrome OPEN — CDP :9222)
 
-  (default) --create          Replay flows/<slug>.flow.json (create app)
-            --declarations    Replay flows/<slug>.declarations.flow.json
+  (default) --create          Replay flows/<slug>.flow.json or flows/_create.flow.json
+            --declarations    Replay declarations flow (slug-specific or _declarations)
             --flow PATH       Replay an explicit flow JSON
 
 Record new flows with ./record.sh (not this script).
@@ -34,9 +36,16 @@ EOF
   esac
 done
 
+if [[ -z "$SLUG" ]]; then
+  echo "Missing --slug <slug>" >&2
+  echo "Create a config first: npm run init-config -- --slug <slug>" >&2
+  exit 2
+fi
+
 CONFIG="$ROOT/configs/${SLUG}.json"
 if [[ ! -f "$CONFIG" ]]; then
   echo "Missing config: $CONFIG" >&2
+  echo "Create it with: npm run init-config -- --slug ${SLUG}" >&2
   exit 1
 fi
 
@@ -46,17 +55,20 @@ resolve_flow() {
     echo "$FLOW_OVERRIDE"
     return
   fi
-  local name
+  local names=()
   if [[ "$kind" == "declarations" ]]; then
-    name="${SLUG}.declarations.flow.json"
+    names=("${SLUG}.declarations.flow.json" "_declarations.flow.json")
   else
-    name="${SLUG}.flow.json"
+    names=("${SLUG}.flow.json" "_create.flow.json")
   fi
-  for cand in "$ROOT/flows/$name" "$ROOT/recordings/$name"; do
-    if [[ -f "$cand" ]]; then
-      echo "$cand"
-      return
-    fi
+  local name cand
+  for name in "${names[@]}"; do
+    for cand in "$ROOT/flows/$name" "$ROOT/recordings/$name"; do
+      if [[ -f "$cand" ]]; then
+        echo "$cand"
+        return
+      fi
+    done
   done
   echo ""
 }
@@ -80,10 +92,10 @@ echo "CDP ok on :${DEBUG_PORT}"
 
 if [[ -z "$FLOW" || ! -f "$FLOW" ]]; then
   if [[ "$MODE" == "declarations" ]]; then
-    echo "No declarations flow for '${SLUG}'." >&2
+    echo "No declarations flow for '${SLUG}' (and no flows/_declarations.flow.json)." >&2
     echo "Record one with: ./record.sh --slug ${SLUG} --declarations" >&2
   else
-    echo "No create-app flow for '${SLUG}'." >&2
+    echo "No create-app flow for '${SLUG}' (and no flows/_create.flow.json)." >&2
     echo "Record one with: ./record.sh --slug ${SLUG} --drive" >&2
   fi
   exit 1

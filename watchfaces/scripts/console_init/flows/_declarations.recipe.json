@@ -1,22 +1,22 @@
 {
-  "slug": "seasons",
-  "appId": "4974012808802023576",
+  "slug": "{{slug}}",
+  "appId": "{{appId}}",
   "kind": "declarations-recipe",
   "recordedAt": "2026-12-05T11:59:35.146Z",
   "deepLinks": {
-    "privacy": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/privacy-policy",
-    "ads": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/ads-declaration",
-    "appAccess": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/testing-credentials",
-    "contentRating": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/content-rating-overview",
-    "contentRatingQuestionnaire": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/content-rating-iarc-questionnaire",
-    "targetAudience": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/target-audience-content",
-    "dataSafety": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/data-privacy-security",
-    "government": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/government-apps",
-    "financial": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/financial-features",
-    "finance": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/finance",
-    "health": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/health",
-    "adId": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/ad-id-declaration",
-    "paidApp": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app"
+    "privacy": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/privacy-policy",
+    "ads": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/ads-declaration",
+    "appAccess": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/testing-credentials",
+    "contentRating": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/content-rating-overview",
+    "contentRatingQuestionnaire": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/content-rating-iarc-questionnaire",
+    "targetAudience": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/target-audience-content",
+    "dataSafety": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/data-privacy-security",
+    "government": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/government-apps",
+    "financial": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/financial-features",
+    "finance": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/finance",
+    "health": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/health",
+    "adId": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/ad-id-declaration",
+    "paidApp": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/paid-app"
   },
   "result": {
     "attentionRemaining": "0",
@@ -27,7 +27,7 @@
   "iarcStatus": "Terminée",
   "replay": [
     "./login.sh  # leave Chrome open on :9222",
-    "./replay.sh --slug seasons --declarations"
+    "./replay.sh --slug <slug> --declarations"
   ],
   "answers": {
     "privacy": "https://arthur.geoking.fr/privacy.html",

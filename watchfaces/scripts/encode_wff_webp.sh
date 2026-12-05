@@ -5,7 +5,7 @@
 #   <bakeRoot>/<slug>/p0|p1|p2/{frames/*.png,genart_ambient.png,genart_thumb.png}
 #
 # Usage:
-#   scripts/watchfaces/watchface_encode_wff_webp.sh <bakeRoot> [slug]
+#   watchfaces/scripts/encode_wff_webp.sh <bakeRoot> [slug]
 # Env:
 #   WFF_FACE_ROOT  default: watchfaces (relative to repo root)
 set -euo pipefail
@@ -123,10 +123,10 @@ encode_one() {
   cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
 
   # Editor preview icons for position / display / type / font options
-  python3 "$ROOT/scripts/watchfaces/watchface_option_previews.py" "$slug"
+  python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
 
   # Bundled OFL fonts → BitmapFont glyph PNGs + XML (idempotent; all faces)
-  python3 "$ROOT/scripts/watchfaces/watchface_bitmap_fonts.py" >/dev/null
+  python3 "$ROOT/watchfaces/scripts/bitmap_fonts.py" >/dev/null
 
   # Shared analog hands
   if [[ -d "$HANDS_DIR" ]]; then

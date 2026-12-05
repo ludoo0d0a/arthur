@@ -4,14 +4,15 @@
  * replayable flow (role/text/css/xpath + values) to recordings/<slug>.flow.json.
  *
  * Usage:
- *   node scripts/drive-capture.mjs --slug seasons
- *   node scripts/drive-capture.mjs --slug seasons --dry-run   # open + snapshot only
+ *   node scripts/drive-capture.mjs --slug <slug>
+ *   node scripts/drive-capture.mjs --slug <slug> --dry-run   # open + snapshot only
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import {
   loadConfig,
+  requireSlug,
   saveConfig,
   writeListingPlayConsole,
   parseArgs,
@@ -24,21 +25,25 @@ import {
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || "seasons";
+const slug = requireSlug(args);
 const dryRun = Boolean(args["dry-run"]);
 const cfg = loadConfig(slug);
 
 const flow = {
-  slug,
-  package: cfg.package,
-  appName: cfg.appName,
+  slug: "{{slug}}",
+  package: "{{package}}",
+  appName: "{{appName}}",
+  appId: "{{appId}}",
   recordedAt: new Date().toISOString(),
   startUrl: CONSOLE_HOME,
   notes:
-    "Selectors prefer role/text; xpath kept as fallback. Replay via ./replay.sh --slug " +
-    slug,
+    "Stable placeholders {{slug}}/{{package}}/{{appName}}/{{appId}}. Selectors prefer role/text; xpath fallback. Replay: ./replay.sh --slug <slug>",
   steps: [],
 };
+
+function placeholderizeUrl(url) {
+  return String(url || "").replace(/\/app\/\d+(?=\/|$)/, "/app/{{appId}}");
+}
 
 function extractAppId(url) {
   const m = String(url).match(/\/app\/(\d+)(?:\/|$)/);
@@ -66,9 +71,15 @@ async function xpathFor(el) {
 async function record(page, step) {
   const entry = {
     at: new Date().toISOString(),
-    url: page.url(),
+    url: placeholderizeUrl(page.url()),
     ...step,
   };
+  if (typeof entry.value === "string") {
+    entry.value = placeholderizeUrl(entry.value);
+  }
+  if (typeof entry.url === "string") {
+    entry.url = placeholderizeUrl(entry.url);
+  }
   flow.steps.push(entry);
   console.log(`● ${entry.op}${entry.name ? ` ${entry.name}` : ""}${entry.value != null ? ` = ${JSON.stringify(entry.value)}` : ""}`);
   return entry;
@@ -247,7 +258,7 @@ async function main() {
       "App name",
       "Nom de l.?application",
       "Nom de l'application",
-    ], cfg.appName);
+    ], cfg.appName, { value: "{{appName}}" });
     if (!filledName) {
       const tb = page.getByRole("textbox").first();
       if (await tb.isVisible().catch(() => false)) {
@@ -256,7 +267,7 @@ async function main() {
         await record(page, {
           op: "fill",
           name: "textbox[0] fallback",
-          value: cfg.appName,
+          value: "{{appName}}",
           xpath: handle ? await xpathFor(handle) : null,
         });
       }
@@ -267,7 +278,7 @@ async function main() {
       "App package name",
       "Nom du package",
       "package",
-    ], cfg.package);
+    ], cfg.package, { value: "{{package}}" });
     await clickByText(page, [
       "Check availability",
       "Vérifier la disponibilité",
@@ -377,8 +388,8 @@ async function main() {
     }
 
     if (appId) {
-      flow.appId = appId;
-      await record(page, { op: "capture-app-id", value: appId });
+      flow.appId = "{{appId}}";
+      await record(page, { op: "capture-app-id" });
       cfg.playConsole = { ...(cfg.playConsole || {}), appId };
       saveConfig(slug, cfg);
       const { manifestPath, playConsole } = writeListingPlayConsole(slug, {
@@ -396,14 +407,22 @@ async function main() {
     if (appId) {
       const contentUrl = `https://play.google.com/console/u/0/developers/${cfg.developerId || DEVELOPER_ID}/app/${appId}/app-content/overview`;
       await page.goto(contentUrl, { waitUntil: "domcontentloaded" });
-      await record(page, { op: "goto", value: contentUrl, name: "app-content" });
+      await record(page, {
+        op: "goto",
+        value: `https://play.google.com/console/u/0/developers/${cfg.developerId || DEVELOPER_ID}/app/{{appId}}/app-content/overview`,
+        name: "app-content",
+      });
       await page.waitForTimeout(2500);
       await dumpInteresting(page, "06-app-content");
 
       // Store listing contact / privacy if present on main store settings
       const storeUrl = `https://play.google.com/console/u/0/developers/${cfg.developerId || DEVELOPER_ID}/app/${appId}/main-store-listing`;
       await page.goto(storeUrl, { waitUntil: "domcontentloaded" });
-      await record(page, { op: "goto", value: storeUrl, name: "store-listing" });
+      await record(page, {
+        op: "goto",
+        value: `https://play.google.com/console/u/0/developers/${cfg.developerId || DEVELOPER_ID}/app/{{appId}}/main-store-listing`,
+        name: "store-listing",
+      });
       await page.waitForTimeout(2000);
       await dumpInteresting(page, "07-store-listing");
     }
@@ -413,7 +432,7 @@ async function main() {
     flow.contact = cfg.contact;
     flow.nextManualOrReplay = [
       "Complete App content: trader, IARC, data safety (no collection), ads=no, advertising id=no, health=no",
-      "npm run listing -- --slug " + slug,
+      "npm run listing -- --slug {{slug}}",
     ];
 
     saveFlow();

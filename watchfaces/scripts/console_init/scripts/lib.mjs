@@ -12,12 +12,46 @@ export const DEVELOPER_ID = "8648842673731499425";
 export const CONSOLE_HOME =
   "https://play.google.com/console/u/0/developers/8648842673731499425/app-list";
 
+export function requireSlug(args, { flag = "--slug" } = {}) {
+  const slug = args?.slug || args?._?.[0];
+  if (!slug || typeof slug !== "string") {
+    throw new Error(
+      `Missing ${flag} <slug>.\n` +
+        `Create a config first: npm run init-config -- --slug <slug>`,
+    );
+  }
+  return slug;
+}
+
 export function loadConfig(slug) {
   const file = path.join(CONFIGS_DIR, `${slug}.json`);
   if (!fs.existsSync(file)) {
-    throw new Error(`Missing config: ${file}\nCopy configs/seasons.json → configs/${slug}.json and edit.`);
+    throw new Error(
+      `Missing config: ${file}\n` +
+        `Create it with: npm run init-config -- --slug ${slug}`,
+    );
   }
   return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+/** Prefer flows/<slug>.<kind>.json, else stable flows/_<kind>.flow.json. */
+export function resolveFlowPath(slug, kind, { override, recordingsDir = RECORDINGS_DIR } = {}) {
+  if (override) return path.resolve(String(override));
+  const names =
+    kind === "declarations"
+      ? [`${slug}.declarations.flow.json`, `_declarations.flow.json`]
+      : kind === "paid-app"
+        ? [`${slug}.paid-app.flow.json`, `_paid-app.flow.json`]
+        : kind === "store-settings"
+          ? [`${slug}.store-settings.flow.json`, `_store-settings.flow.json`]
+          : [`${slug}.flow.json`, `_create.flow.json`];
+  for (const name of names) {
+    for (const dir of [path.join(INIT_ROOT, "flows"), recordingsDir]) {
+      const cand = path.join(dir, name);
+      if (fs.existsSync(cand)) return cand;
+    }
+  }
+  return null;
 }
 
 export function saveConfig(slug, data) {
@@ -26,13 +60,86 @@ export function saveConfig(slug, data) {
   return file;
 }
 
-export function listingManifestPath(slug) {
+export function listingManifestPath(slug, version = "1.0.0") {
   return path.join(
     REPO_ROOT,
     "doc/playstore/watchfaces",
     slug,
-    "listings/1.0.0/manifest.json",
+    "listings",
+    version,
+    "manifest.json",
   );
+}
+
+function localesFromConfig(cfg) {
+  const raw = cfg?.storeListing?.locales;
+  if (Array.isArray(raw) && raw.length) {
+    return raw.map((loc) => {
+      if (typeof loc === "string") {
+        const playLocale = loc;
+        const lang = playLocale.split("-")[0] || "en";
+        return { lang, playLocale, wearScreenshots: 4, phoneScreenshots: 0 };
+      }
+      return {
+        lang: loc.lang || String(loc.playLocale || "en").split("-")[0],
+        playLocale: loc.playLocale || loc.lang || "en-US",
+        wearScreenshots: loc.wearScreenshots ?? 4,
+        phoneScreenshots: loc.phoneScreenshots ?? 0,
+      };
+    });
+  }
+  return [
+    { lang: "en", playLocale: "en-US", wearScreenshots: 4, phoneScreenshots: 0 },
+    { lang: "fr", playLocale: "fr-FR", wearScreenshots: 4, phoneScreenshots: 0 },
+  ];
+}
+
+/**
+ * Create doc/playstore/watchfaces/<slug>/listings/<version>/manifest.json
+ * if missing (skeleton from console config). Returns { manifestPath, created, data }.
+ */
+export function ensureListingManifest(slug, cfg = null) {
+  const config = cfg || (fs.existsSync(path.join(CONFIGS_DIR, `${slug}.json`))
+    ? loadConfig(slug)
+    : null);
+  const version =
+    (config?.storeListing?.listingsDir || "").match(/listings\/([^/]+)/)?.[1] ||
+    "1.0.0";
+  const manifestPath = listingManifestPath(slug, version);
+  if (fs.existsSync(manifestPath)) {
+    return {
+      manifestPath,
+      created: false,
+      data: JSON.parse(fs.readFileSync(manifestPath, "utf8")),
+    };
+  }
+
+  const packageName =
+    config?.package || `fr.geoking.face.${slug}`;
+  const base = `doc/playstore/watchfaces/${slug}/listings/${version}`;
+  const data = {
+    package: packageName,
+    version,
+    slug,
+    locales: localesFromConfig(config),
+    icon: `${base}/_assets/icon-512.png`,
+    featureGraphic: `${base}/_assets/feature-graphic.png`,
+  };
+
+  const appId = config?.playConsole?.appId;
+  const optInUrl = config?.playConsole?.optInUrl || "";
+  const developerId = config?.developerId || config?.playConsole?.developerId || DEVELOPER_ID;
+  if (appId && /^\d+$/.test(String(appId))) {
+    data.playConsole = buildPlayConsoleBlock({
+      developerId,
+      appId,
+      optInUrl,
+    });
+  }
+
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(manifestPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  return { manifestPath, created: true, data };
 }
 
 export function buildPlayConsoleBlock({
@@ -61,11 +168,7 @@ export function buildPlayConsoleBlock({
 }
 
 export function writeListingPlayConsole(slug, { appId, optInUrl = "", developerId = DEVELOPER_ID }) {
-  const manifestPath = listingManifestPath(slug);
-  if (!fs.existsSync(manifestPath)) {
-    throw new Error(`Missing listing manifest: ${manifestPath}`);
-  }
-  const data = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  const { manifestPath, data } = ensureListingManifest(slug);
   const prev = data.playConsole && typeof data.playConsole === "object" ? data.playConsole : {};
   data.playConsole = {
     ...buildPlayConsoleBlock({ developerId, appId, optInUrl: optInUrl || prev.optInUrl || "" }),

@@ -18,7 +18,7 @@
       "fr-FR"
     ],
     "listingsDir": "doc/playstore/watchfaces/seasons/listings/1.0.0",
-    "note": "Upload EN/FR listing text + icon/feature/Wear screenshots via watchface_publish_listings.py after appId exists — not via Playwright file pickers."
+    "note": "Upload EN/FR listing text + icon/feature/Wear screenshots via publish_listings.py after appId exists — not via Playwright file pickers."
   },
   "declarations": {
     "governmentApp": false,
@@ -130,7 +130,7 @@
       "title": "Store listing via API (after appId)",
       "actions": [
         "npm run listing -- --slug seasons",
-        "Or: python3 scripts/playstore/watchface_publish_listings.py --draft --slug seasons"
+        "Or: python3 watchfaces/scripts/publish_listings.py --draft --slug seasons"
       ]
     },
     {
@@ -138,7 +138,7 @@
       "title": "Stop (init only)",
       "actions": [
         "Do NOT upload an AAB in this session",
-        "Release / wear:internal stays on watchface_play_pipeline.py later"
+        "Release / wear:internal stays on play_pipeline.py later"
       ]
     }
   ],

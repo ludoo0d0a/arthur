@@ -113,7 +113,7 @@ tasks.register<Exec>("encodeWffWebp") {
     workingDir = rootProject.projectDir
     commandLine(
         "bash",
-        "scripts/watchfaces/watchface_encode_wff_webp.sh",
+        "watchfaces/scripts/encode_wff_webp.sh",
         wffBakeOutputDir,
         (findProperty("wffBakeSlug") as String?) ?: "",
     )
@@ -143,9 +143,9 @@ tasks.register<Exec>("validateWffMemory") {
     val slug = (findProperty("wffMemorySlug") as String?)?.trim().orEmpty()
     val args =
         if (slug.isNotEmpty()) {
-            listOf("bash", "scripts/watchfaces/watchface_memory_footprint.sh", "--slug", slug)
+            listOf("bash", "watchfaces/scripts/memory_footprint.sh", "--slug", slug)
         } else {
-            listOf("bash", "scripts/watchfaces/watchface_memory_footprint.sh", "--all")
+            listOf("bash", "watchfaces/scripts/memory_footprint.sh", "--all")
         }
     commandLine(args)
     // Assemble debug APKs first so --slug/--all can resolve packages.

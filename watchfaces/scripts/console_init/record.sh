@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
-SLUG="seasons"
+SLUG=""
 MODE="drive"
 OUT=""
 DEBUG_PORT="${PLAY_CONSOLE_CDP_PORT:-9222}"
@@ -29,15 +29,17 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'EOF'
-Usage: ./record.sh [--slug seasons] [mode]
+Usage: ./record.sh --slug <slug> [mode]
 
-Prereq: ./login.sh  (leave Chrome OPEN — CDP :9222)
+Prereq: npm run init-config -- --slug <slug>
+        ./login.sh  (leave Chrome OPEN — CDP :9222)
 
   (default) --drive           Create app + capture flows/<slug>.flow.json
             --declarations    Fill App content + capture declarations flow
             --codegen         Manual Playwright codegen
 
-Replay saved flows with: ./replay.sh [--slug seasons] [--declarations]
+Replay saved flows with: ./replay.sh --slug <slug> [--declarations]
+Stable reusable flows live in flows/_create.flow.json / flows/_declarations.flow.json
 EOF
       exit 0
       ;;
@@ -45,9 +47,16 @@ EOF
   esac
 done
 
+if [[ -z "$SLUG" ]]; then
+  echo "Missing --slug <slug>" >&2
+  echo "Create a config first: npm run init-config -- --slug <slug>" >&2
+  exit 2
+fi
+
 CONFIG="$ROOT/configs/${SLUG}.json"
 if [[ ! -f "$CONFIG" ]]; then
   echo "Missing config: $CONFIG" >&2
+  echo "Create it with: npm run init-config -- --slug ${SLUG}" >&2
   exit 1
 fi
 

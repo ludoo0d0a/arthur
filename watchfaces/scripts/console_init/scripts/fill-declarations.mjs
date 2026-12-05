@@ -3,15 +3,16 @@
  * Fill + record Play Console App content declarations (CDP).
  * Writes flows/<slug>.declarations.flow.json for later replay.
  *
- *   node scripts/fill-declarations.mjs --slug seasons
- *   ./record.sh --slug seasons --declarations
- * Replay: ./replay.sh --slug seasons --declarations
+ *   node scripts/fill-declarations.mjs --slug <slug>
+ *   ./record.sh --slug <slug> --declarations
+ * Replay: ./replay.sh --slug <slug> --declarations
  */
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import {
   loadConfig,
+  requireSlug,
   parseArgs,
   connectConsoleBrowser,
   RECORDINGS_DIR,
@@ -20,7 +21,7 @@ import {
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || "seasons";
+const slug = requireSlug(args);
 const replayOnly = Boolean(args.replay);
 const cfg = loadConfig(slug);
 const appId = cfg.playConsole?.appId;
@@ -33,11 +34,11 @@ const email = cfg.declarations?.contentRating?.iarcEmail || cfg.contact?.email;
 
 const flowPath = path.join(INIT_ROOT, "flows", `${slug}.declarations.flow.json`);
 const flow = {
-  slug,
-  appId,
+  slug: "{{slug}}",
+  appId: "{{appId}}",
   kind: "declarations",
   recordedAt: new Date().toISOString(),
-  overview,
+  overview: overview.replace(`/app/${appId}/`, "/app/{{appId}}/"),
   answers: {
     privacyPolicyUrl: privacyUrl,
     containsAds: false,
@@ -76,8 +77,18 @@ async function xpathFor(handle) {
   });
 }
 
+function placeholderizeUrl(url) {
+  return String(url || "").replace(/\/app\/\d+(?=\/|$)/, "/app/{{appId}}");
+}
+
 async function rec(page, step) {
-  const entry = { at: new Date().toISOString(), url: page.url(), ...step };
+  const entry = {
+    at: new Date().toISOString(),
+    url: placeholderizeUrl(page.url()),
+    ...step,
+  };
+  if (typeof entry.value === "string") entry.value = placeholderizeUrl(entry.value);
+  if (typeof entry.url === "string") entry.url = placeholderizeUrl(entry.url);
   flow.steps.push(entry);
   console.log(`● ${step.op} ${step.name || step.section || ""} ${step.value ?? ""}`);
   // Persist incrementally so a crash still leaves a usable recording

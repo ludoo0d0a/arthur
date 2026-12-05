@@ -29,7 +29,7 @@
     },
     "signInRequired": false,
     "allFeaturesAvailableWithoutRestriction": true,
-    "targetAge": "18+",
+    "targetAge": "all",
     "newsApp": false,
     "covidApp": false,
     "contentRating": {
@@ -52,7 +52,17 @@
     },
     "foregroundServices": {
       "mediaPlayback": false
-    }
+    },
+    "targetAges": [
+      "5-",
+      "6-8",
+      "9-12",
+      "13-15",
+      "16-17",
+      "18+"
+    ],
+    "designedForChildren": false,
+    "teacherApproved": false
   },
   "consoleSteps": [
     {
@@ -80,29 +90,65 @@
       "title": "Store settings (contact / category)",
       "actions": [
         "Category: Personalization",
-        "Contact / website / privacy from contact{} in this config"
+        "Contact / website / privacy from contact{} in this config",
+        "Website: https://arthur.geoking.fr",
+        "Privacy policy: https://arthur.geoking.fr/privacy.html"
       ]
     },
     {
       "id": "app-content",
       "title": "App content declarations",
       "actions": [
-        "Follow declarations{} in this config (trader, IARC, data safety, ads ID, health, …)"
+        "Trader status: Yes (GeoKing trader)",
+        "Ads: No",
+        "Content rating / IARC: start questionnaire — All other app types; Everyone; email ludovic.valente@gmail.com",
+        "Target audience: all ages including minors (COPPA cert; not Teacher Approved)",
+        "News app: No",
+        "COVID-19: No",
+        "Data safety: No, this app does not collect or share required user data types",
+        "Government / financial / health: No",
+        "Advertising ID: No",
+        "Health: No apps with health features"
       ]
     },
     {
       "id": "listing-api",
-      "title": "Store listing via API",
-      "actions": ["npm run listing -- --slug REPLACE_SLUG"]
+      "title": "Store listing via API (after appId)",
+      "actions": [
+        "npm run listing -- --slug REPLACE_SLUG",
+        "Or: python3 watchfaces/scripts/publish_listings.py --draft --slug REPLACE_SLUG"
+      ]
     },
     {
       "id": "stop",
       "title": "Stop (init only)",
-      "actions": ["Do NOT upload an AAB here"]
+      "actions": [
+        "Do NOT upload an AAB in this session",
+        "Release / wear:internal stays on play_pipeline.py later"
+      ]
     }
   ],
   "playConsole": {
-    "appId": "",
+    "appId": "XXXX",
     "optInUrl": ""
+  },
+  "pricing": {
+    "basePrice": "1.99",
+    "currency": "EUR",
+    "taxCategory": "DIGITAL_APP_SALES",
+    "status": "set",
+    "note": "Entered 1,99 EUR in Console; FR displays 2,39 EUR (VAT-inclusive). US ~2,19 USD after convert.",
+    "observed": {
+      "FR": "2,39 EUR",
+      "DE": "2,39 EUR",
+      "US": "2,19 USD"
+    }
+  },
+  "storeSettings": {
+    "category": "PERSONALIZATION",
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html",
+    "status": "set"
   }
 }

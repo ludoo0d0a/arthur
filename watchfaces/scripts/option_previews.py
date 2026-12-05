@@ -13,7 +13,7 @@ watchfaces/face-<slug>/src/main/res/drawable-nodpi/ :
 Each preview is the face's own palette-0 art (genart_thumb_0.png), dimmed, with
 a mock clock drawn at the option's position / size / weight.
 
-Usage: python3 scripts/watchfaces/watchface_option_previews.py [slug ...]
+Usage: python3 watchfaces/scripts/option_previews.py [slug ...]
 """
 import sys
 from pathlib import Path

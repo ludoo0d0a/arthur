@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Replay flows/<slug>.flow.json (or recordings/<slug>.flow.json) via CDP.
+ * Replay create-app / declarations flows via CDP.
+ * Prefers flows/<slug>.flow.json, else stable flows/_create.flow.json.
  * Substitutes {{appName}}, {{package}}, {{appId}} from configs/<slug>.json.
  */
 import { chromium } from "playwright";
@@ -8,10 +9,10 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   loadConfig,
+  requireSlug,
+  resolveFlowPath,
   parseArgs,
   ensureProfileDir,
-  RECORDINGS_DIR,
-  INIT_ROOT,
   writeListingPlayConsole,
   saveConfig,
   DEVELOPER_ID,
@@ -19,40 +20,32 @@ import {
 } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const slug = args.slug || "seasons";
+const slug = requireSlug(args);
 const cfg = loadConfig(slug);
 
-function resolveFlowPath() {
-  if (args.flow) return path.resolve(String(args.flow));
-  const candidates = [
-    path.join(INIT_ROOT, "flows", `${slug}.flow.json`),
-    path.join(RECORDINGS_DIR, `${slug}.flow.json`),
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return null;
-}
-
-const flowPath = resolveFlowPath();
+const flowPath = resolveFlowPath(slug, "create", { override: args.flow });
 if (!flowPath) {
-  console.error(`Missing flow for ${slug} under flows/ or recordings/`);
+  console.error(`Missing flow for ${slug} (no slug-specific or flows/_create.flow.json)`);
   console.error(`Record with: ./record.sh --slug ${slug} --drive`);
   process.exit(1);
 }
 
 const flow = JSON.parse(fs.readFileSync(flowPath, "utf8"));
 
+function resolveAppId() {
+  const fromCfg = cfg.playConsole?.appId;
+  if (fromCfg && /^\d+$/.test(String(fromCfg))) return String(fromCfg);
+  return "";
+}
+
 function subst(s) {
   if (s == null) return s;
   return String(s)
-    .replaceAll("{{appName}}", cfg.appName)
-    .replaceAll("{{package}}", cfg.package)
-    .replaceAll("{{slug}}", cfg.slug)
-    .replaceAll(
-      "{{appId}}",
-      cfg.playConsole?.appId || flow.appId || "",
-    );
+    .replaceAll("{{appName}}", cfg.appName || "")
+    .replaceAll("{{package}}", cfg.package || "")
+    .replaceAll("{{slug}}", cfg.slug || "")
+    .replaceAll("{{developerId}}", String(cfg.developerId || DEVELOPER_ID))
+    .replaceAll("{{appId}}", resolveAppId());
 }
 
 function extractAppId(url) {
@@ -65,6 +58,15 @@ async function main() {
   console.log(`Replay ${flowPath} (${flow.steps?.length || 0} steps)`);
   console.log(`config: ${cfg.appName} / ${cfg.package}`);
 
+  const needsAppId = JSON.stringify(flow).includes("{{appId}}");
+  if (needsAppId && !resolveAppId() && !(flow.steps || []).some((s) => s.op === "capture-app-id")) {
+    console.error(
+      `Flow needs {{appId}} but configs/${slug}.json has no numeric playConsole.appId.\n` +
+        `Run: npm run bootstrap -- --slug ${slug} --app-id <APP_ID>`,
+    );
+    process.exit(1);
+  }
+
   const { browser, context, page: startPage } = await connectConsoleBrowser(chromium);
   let page = startPage;
   page.setDefaultTimeout(25000);
@@ -75,6 +77,10 @@ async function main() {
       const name = subst(step.name);
       const value = subst(step.value);
       const xpath = step.xpath;
+      if (typeof value === "string" && value.includes("{{")) {
+        console.error(`Unresolved placeholder in step value: ${value}`);
+        process.exit(1);
+      }
       console.log(`→ ${op} ${name || ""} ${value != null && op !== "goto" ? value : ""}`);
 
       if (op === "goto") {

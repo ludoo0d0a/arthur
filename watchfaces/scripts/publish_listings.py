@@ -2,14 +2,14 @@
 """Upload per-face Play Store listings (text + icon + feature graphic + wear shots).
 
 Reads packs from ``doc/playstore/watchfaces/<slug>/listings/<version>/`` produced by
-``watchface_gen_listing_assets.py``.
+``gen_listing_assets.py``.
 
 Auth: ``GOOGLE_APPLICATION_CREDENTIALS`` or ``scripts/.play-service-account.json``.
 
 Usage:
-  python3 scripts/playstore/watchface_publish_listings.py --dry-run
-  python3 scripts/playstore/watchface_publish_listings.py --draft
-  python3 scripts/playstore/watchface_publish_listings.py --commit --slug aurora
+  python3 watchfaces/scripts/publish_listings.py --dry-run
+  python3 watchfaces/scripts/publish_listings.py --draft
+  python3 watchfaces/scripts/publish_listings.py --commit --slug aurora
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def publish_one(svc, slug: str, *, dry_run: bool, draft: bool) -> None:
     pack = ROOT / "doc" / "playstore" / "watchfaces" / slug / "listings" / VERSION
     manifest_path = pack / "manifest.json"
     if not manifest_path.is_file():
-        raise SystemExit(f"Missing listing pack: {manifest_path} (run watchface_gen_listing_assets.py)")
+        raise SystemExit(f"Missing listing pack: {manifest_path} (run gen_listing_assets.py)")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     package = manifest["package"]
     assets = pack / "_assets"

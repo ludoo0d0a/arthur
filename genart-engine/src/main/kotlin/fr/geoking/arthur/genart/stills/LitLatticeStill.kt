@@ -35,7 +35,10 @@ internal object LitLatticeStill {
         val cy = h * 0.5f
         val minDim = minOf(w, h)
         val dim = 0.65f + 0.35f * pulse
-        val angle = phase * 2f * PI.toFloat() + rotationDeg * PI.toFloat() / 180f * 0.3f
+        // `phase` is already 0..2π over one loop. The 5x5x5 lattice is 4-fold symmetric about Y,
+        // so a quarter turn per loop is seamless and slow (~90° per loop); the spot/light use
+        // whole cycles of `phase` so the loop closes without a pop.
+        val angle = phase * 0.25f + rotationDeg * PI.toFloat() / 180f * 0.3f
         val tilt = 0.35f
         val grid = 5
 
@@ -49,8 +52,8 @@ internal object LitLatticeStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        val spotX = cx + cos(angle * 0.55f) * minDim * 0.28f
-        val spotY = cy + sin(angle * 0.45f) * minDim * 0.18f
+        val spotX = cx + cos(phase) * minDim * 0.28f
+        val spotY = cy + sin(phase) * minDim * 0.18f
         val tint = palette.colorAt(1)
         paint.shader = RadialGradient(
             spotX, spotY, minDim * 0.45f,
@@ -81,7 +84,7 @@ internal object LitLatticeStill {
         }
         val focal = maxOf(w, h) * 0.9f
         data class Proj(val x: Float, val y: Float, val depth: Float, val lit: Float)
-        val light = Vec3(cos(angle * 0.4f + 0.8f), 0.55f, sin(angle * 0.4f + 0.8f))
+        val light = Vec3(cos(phase + 0.8f), 0.55f, sin(phase + 0.8f))
         val projected = points.map { p ->
             val ry = rotateY(p, angle)
             val rx = rotateX(ry, tilt)

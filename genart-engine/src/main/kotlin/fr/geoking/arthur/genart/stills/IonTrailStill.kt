@@ -1,5 +1,6 @@
 package fr.geoking.arthur.genart.stills
 
+import fr.geoking.arthur.genart.phase01
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -27,7 +28,8 @@ internal object IonTrailStill {
         val h = size.toFloat()
         val minDim = w.coerceAtMost(h)
 
-        val t = ((phase + rotationDeg / 360f) % 1f + 1f) % 1f
+        // phase is radians (0..2π per loop): one comet pass per loop, fading at both ends (seamless).
+        val t = phase01(phase / (2f * PI.toFloat()) + rotationDeg / 360f)
         val baseY = h * 0.42f
         val amplitude = h * 0.16f
         val freq = 1.3f

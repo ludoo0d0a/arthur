@@ -76,7 +76,7 @@ internal object SuperdriveStill {
             val points = 60
             for (p in 0..points) {
                 val angle = (p.toFloat() / points) * 2f * PI.toFloat()
-                val vibe = sin(angle * vibeFreq + timeRad * 2f + phaseOffset) * vibeAmp
+                val vibe = sin(angle * vibeFreq + timeRad + phaseOffset) * vibeAmp
                 val r = ringRadius + vibe
                 val px = w * 0.5f + r * cos(angle)
                 val py = h * 0.5f + r * sin(angle)
@@ -117,7 +117,7 @@ internal object SuperdriveStill {
             for (s in 0..steps) {
                 val frac = s.toFloat() / steps
                 val dist = frac * length
-                val osc = sin(frac * frequency * PI.toFloat() * 2f + timeRad * 3f + phaseOffset) * amplitude
+                val osc = sin(frac * frequency * PI.toFloat() * 2f + timeRad + phaseOffset) * amplitude
                 val px = startX + dist * cosA - osc * sinA
                 val py = startY + dist * sinA + osc * cosA
                 if (s == 0) path.moveTo(px, py) else path.lineTo(px, py)
@@ -144,8 +144,8 @@ internal object SuperdriveStill {
             val phaseOffset = rnd.nextFloat() * 2f * PI.toFloat()
             val pCol = palette.colorAt(i + 1)
 
-            val oscX = sin(timeRad * 2f + phaseOffset) * 15f
-            val oscY = cos(timeRad * 2f + phaseOffset) * 15f
+            val oscX = sin(timeRad + phaseOffset) * 15f
+            val oscY = cos(timeRad + phaseOffset) * 15f
             val px = xFrac * w + oscX
             val py = yFrac * h + oscY
 

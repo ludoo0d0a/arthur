@@ -2,6 +2,14 @@
 <WatchFace width="450" height="450">
 
     <UserConfigurations>
+        <ListConfiguration id="background" displayName="cfg_background" defaultValue="0">
+            <ListOption id="0" displayName="cfg_background_0" icon="genart_thumb_0" />
+            <ListOption id="1" displayName="cfg_background_1" icon="genart_thumb_1" />
+            <ListOption id="2" displayName="cfg_background_2" icon="genart_thumb_2" />
+            <ListOption id="3" displayName="cfg_background_3" icon="genart_thumb_3" />
+            <ListOption id="4" displayName="cfg_background_4" icon="genart_thumb_4" />
+            <ListOption id="5" displayName="cfg_background_5" icon="genart_thumb_5" />
+        </ListConfiguration>
         <ListConfiguration id="colors" displayName="cfg_colors" defaultValue="0">
             <ListOption id="0" displayName="cfg_colors_0" icon="prev_color_0" />
             <ListOption id="1" displayName="cfg_colors_1" icon="prev_color_1" />
@@ -19,16 +27,87 @@
             </Rectangle>
         </PartDraw>
 
-        <!-- Genart du catalogue en fond : anime, boucle sans fin ; image fixe en ambient -->
-        <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
-            <AnimatedImage resource="genart_interactive_0" format="WEBP" thumbnail="genart_thumb_0" />
-        </PartAnimatedImage>
-        <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer" alpha="0">
-            <Variant mode="AMBIENT" target="alpha" value="255" />
-            <Image resource="genart_ambient_0" />
-        </PartImage>
+        <!-- Fond genart sci-fi selectionnable : anime, boucle sans fin ; image fixe en ambient -->
+        <ListConfiguration id="background">
+            <ListOption id="0">
+                <Group x="0" y="0" width="450" height="450" name="bg_0">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_0">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_0" format="WEBP" thumbnail="genart_thumb_0" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_0" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_0" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+            <ListOption id="1">
+                <Group x="0" y="0" width="450" height="450" name="bg_1">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_1">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_1" format="WEBP" thumbnail="genart_thumb_1" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_1" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_1" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+            <ListOption id="2">
+                <Group x="0" y="0" width="450" height="450" name="bg_2">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_2">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_2" format="WEBP" thumbnail="genart_thumb_2" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_2" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_2" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+            <ListOption id="3">
+                <Group x="0" y="0" width="450" height="450" name="bg_3">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_3">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_3" format="WEBP" thumbnail="genart_thumb_3" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_3" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_3" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+            <ListOption id="4">
+                <Group x="0" y="0" width="450" height="450" name="bg_4">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_4">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_4" format="WEBP" thumbnail="genart_thumb_4" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_4" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_4" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+            <ListOption id="5">
+                <Group x="0" y="0" width="450" height="450" name="bg_5">
+                    <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_5">
+                        <Variant mode="AMBIENT" target="alpha" value="0" />
+                        <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
+                        <AnimatedImage resource="genart_interactive_5" format="WEBP" thumbnail="genart_thumb_5" />
+                    </PartAnimatedImage>
+                    <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_5" alpha="0">
+                        <Variant mode="AMBIENT" target="alpha" value="255" />
+                        <Image resource="genart_ambient_5" />
+                    </PartImage>
+                </Group>
+            </ListOption>
+        </ListConfiguration>
         <!-- Voile sombre pour la lisibilite -->
         <PartDraw x="0" y="0" width="450" height="450">
             <Rectangle x="0" y="0" width="450" height="450">

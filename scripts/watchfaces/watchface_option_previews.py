@@ -187,6 +187,9 @@ def main():
     for f in faces:
         if slugs and f.name.removeprefix("face-") not in slugs:
             continue
+        if (f / ".hand-authored").exists():
+            print(f"SKIP {f.name} (hand-authored)")
+            continue
         render_face(f)
 
 

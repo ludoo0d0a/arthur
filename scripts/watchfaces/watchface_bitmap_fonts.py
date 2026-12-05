@@ -227,6 +227,9 @@ def main() -> None:
 
     face_dirs = sorted(p for p in FACES.glob("face-*") if p.is_dir())
     for face in face_dirs:
+        if (face / ".hand-authored").exists():
+            print(f"SKIP {face.name} (hand-authored)")
+            continue
         drawable = face / "src/main/res/drawable-nodpi"
         drawable.mkdir(parents=True, exist_ok=True)
         for slug, glyphs in all_glyphs.items():

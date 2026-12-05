@@ -188,6 +188,41 @@ python3 scripts/playstore/watchface_play_pipeline.py status
 python3 scripts/playstore/watchface_play_pipeline.py checklist --slug aurora
 ```
 
+## Regenerate previews and assets
+
+Everything under `watchfaces/face-<slug>/src/main/res/` that is not hand-written is generated.
+One command runs steps 1, 4, 5 (and 6 with `--listings`):
+
+```bash
+scripts/watchfaces/watchface-regen-assets.sh                  # all faces
+scripts/watchfaces/watchface-regen-assets.sh --face futurist  # one face
+scripts/watchfaces/watchface-regen-assets.sh --frames 48 --skip-videos
+```
+
+Or run the steps by hand, in this order (each reads the output of the previous one):
+
+| # | What | Command | Writes |
+|---|------|---------|--------|
+| 1 | Genart WebP / ambient / thumb, hands, `raw/watchface.xml` `UserConfigurations`, `cfg_*` strings | `./gradlew bakeWffAssets [-PwffBakeSlug=<slug>] [-PwffBakeFrameCount=48]` | `drawable-nodpi/genart_{interactive,ambient,thumb}_{0,1,2}`, `watch_preview.png`, `hand_*.png`, `raw/watchface.xml`, `values/strings.xml` |
+| 2 | Bitmap-font glyphs (OFL fonts) | `python3 scripts/watchfaces/watchface_bitmap_fonts.py` | `drawable-nodpi/bf_<font>_<glyph>.png`, `BitmapFonts` block in templates / `watchface.xml` |
+| 3 | Editor option icons (position / display / type size / font) | `python3 scripts/watchfaces/watchface_option_previews.py [slug ...]` | `drawable-nodpi/prev_{pos,display,type,font}_*.png` |
+| 4 | Store stills (interactive / ambient / wear shots) | `./gradlew generateWatchFaceScreenshots` | `screenshots/watchfaces/<slug>/…` |
+| 5 | Loop MP4 | `scripts/watchfaces/watchface_encode_loop_videos.sh` | `screenshots/watchfaces/<slug>/loop.mp4` |
+| 6 | Play listing texts + feature graphic | `python3 scripts/playstore/watchface_gen_listing_assets.py` | `playstore/watchfaces/<slug>/…`, `doc/playstore/…` |
+
+Step 1 needs `ffmpeg` (or `cwebp` + `webpmux`) and Pillow for step 2–3 (`pip install Pillow`).
+`bakeWffAssets` (bake frames via `WffAssetBakeTest`) and the encode step are driven by
+`scripts/watchfaces/watchface_encode_wff_webp.sh`, which also copies `genart_thumb_0.png` to
+`watch_preview.png` (manifest icon / editor preview).
+
+> **Hand-authored faces (`face-futurist`)** are in `WatchFaceScreenshotCatalog` (so stills, loop video and
+> Play assets work) but carry a `watchfaces/face-<slug>/.hand-authored` marker. With it, the bake scripts only
+> write `genart_{interactive,ambient,thumb}_{0,1,2}` + `watch_preview.png`, and **never** touch its `raw/watchface.xml`,
+> `strings.xml`, bitmap fonts, hands or option previews (`watchface_encode_wff_webp.sh`,
+> `watchface_bitmap_fonts.py`, `watchface_option_previews.py` skip it). Its own palettes (`prev_color_{0..4}.png`)
+> are swatches made once with Pillow; keep `res/` to what `watchface.xml`, `AndroidManifest.xml` and
+> `watch_face_info.xml` reference.
+
 ## Full Play Procedure
 
 ### Durable data in manifests

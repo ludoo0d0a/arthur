@@ -40,17 +40,20 @@ data class GenartWatchFaceConfig(
     val bakeSizePx: Int = 320,
 ) {
     init {
-        require(paletteGenerations.size == WatchFaceCustomization.PALETTE_COUNT) {
-            "paletteGenerations must have exactly ${WatchFaceCustomization.PALETTE_COUNT} seeds, " +
+        require(paletteGenerations.size >= WatchFaceCustomization.PALETTE_COUNT) {
+            "paletteGenerations must have at least ${WatchFaceCustomization.PALETTE_COUNT} seeds, " +
                 "got ${paletteGenerations.size}"
         }
         paletteEngineIds?.let { engines ->
-            require(engines.size == WatchFaceCustomization.PALETTE_COUNT) {
-                "paletteEngineIds must have exactly ${WatchFaceCustomization.PALETTE_COUNT} engines, " +
+            require(engines.size == paletteGenerations.size) {
+                "paletteEngineIds must have exactly ${paletteGenerations.size} engines, " +
                     "got ${engines.size}"
             }
         }
     }
+
+    /** Number of baked variants (3 by default; hand-authored faces may offer more). */
+    val paletteCount: Int get() = paletteGenerations.size
 
     /** Default / primary generation (palette index 0). */
     val generation: Long get() = paletteGenerations[0]

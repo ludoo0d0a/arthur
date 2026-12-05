@@ -53,7 +53,7 @@ class WffAssetBakeTest {
                 appendLine("fps=${WffBakeConfig.FPS}")
                 appendLine("frameDurationMs=${WffBakeConfig.FRAME_DURATION_MS}")
                 appendLine("sizePx=$size")
-                appendLine("paletteCount=${WatchFaceCustomization.PALETTE_COUNT}")
+                appendLine("paletteCount=${entry.config.paletteCount}")
                 appendLine("defaultPalette=0")
                 appendLine("defaultPosition=${entry.config.defaultTimePosition.optionId}")
                 appendLine("defaultDisplay=${entry.config.defaultDisplayStyle.optionId}")
@@ -67,7 +67,7 @@ class WffAssetBakeTest {
                 }
             }
 
-            for (p in 0 until WatchFaceCustomization.PALETTE_COUNT) {
+            for (p in 0 until entry.config.paletteCount) {
                 val generation = entry.config.generationAt(p)
                 val config = entry.config.forPalette(p)
                 val paletteDir = File(faceDir, "p$p")
@@ -104,7 +104,7 @@ class WffAssetBakeTest {
             File(faceDir, "meta.properties").writeText(meta.toString())
             println(
                 "WFF frames baked → ${faceDir.absolutePath} " +
-                    "(${WatchFaceCustomization.PALETTE_COUNT} palettes × $frameCount @ ${size}px)",
+                    "(${entry.config.paletteCount} palettes × $frameCount @ ${size}px)",
             )
         }
     }

@@ -89,8 +89,14 @@ encode_one() {
   local values="$out_dir/values"
   mkdir -p "$drawable" "$raw" "$values"
 
+  # Hand-authored faces (marker file) only get the genart background assets
+  # (all palettes + watch_preview); their watchface.xml / strings / previews are never touched.
+  local hand_authored=0 pcount
+  pcount="$(meta_get "$meta" paletteCount "$PALETTE_COUNT")"
+  [[ -f "$FACE_ROOT/face-$slug/.hand-authored" ]] && hand_authored=1
+
   local p
-  for p in $(seq 0 $((PALETTE_COUNT - 1))); do
+  for p in $(seq 0 $((pcount - 1))); do
     local pdir="$face_dir/p$p"
     local frames="$pdir/frames"
     [[ -d "$frames" && -f "$pdir/genart_ambient.png" && -f "$pdir/genart_thumb.png" ]] || {
@@ -103,6 +109,12 @@ encode_one() {
     cp -f "$pdir/genart_ambient.png" "$drawable/genart_ambient_${p}.png"
     cp -f "$pdir/genart_thumb.png" "$drawable/genart_thumb_${p}.png"
   done
+
+  if [[ "$hand_authored" == 1 ]]; then
+    cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
+    echo "OK $slug (hand-authored: genart_*_{0..N} + watch_preview only)"
+    return 0
+  fi
 
   # Legacy / picker preview names = palette 0
   cp -f "$drawable/genart_interactive_0.webp" "$drawable/genart_interactive.webp"

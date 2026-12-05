@@ -11,17 +11,14 @@ class WatchFaceCustomizationTest {
     fun catalogExposesThreePalettesPerFace() {
         assertTrue(WatchFaceScreenshotCatalog.entries.isNotEmpty())
         for (entry in WatchFaceScreenshotCatalog.entries) {
+            assertTrue(entry.config.paletteGenerations.size >= WatchFaceCustomization.PALETTE_COUNT)
             assertEquals(
-                WatchFaceCustomization.PALETTE_COUNT,
                 entry.config.paletteGenerations.size,
-            )
-            assertEquals(
-                WatchFaceCustomization.PALETTE_COUNT,
                 entry.paletteLabels.size,
             )
             assertEquals(entry.config.paletteGenerations[0], entry.config.generation)
             entry.config.paletteEngineIds?.let { engines ->
-                assertEquals(WatchFaceCustomization.PALETTE_COUNT, engines.size)
+                assertEquals(entry.config.paletteGenerations.size, engines.size)
             }
         }
     }

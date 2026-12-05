@@ -22,8 +22,8 @@ object WatchFaceScreenshotCatalog {
         val clockColors: List<ClockColorOption>,
     ) {
         init {
-            require(paletteLabels.size == WatchFaceCustomization.PALETTE_COUNT) {
-                "paletteLabels must have ${WatchFaceCustomization.PALETTE_COUNT} entries"
+            require(paletteLabels.size == config.paletteCount) {
+                "paletteLabels must have ${config.paletteCount} entries"
             }
             require(clockColors.size == WatchFaceCustomization.CLOCK_COLOR_COUNT) {
                 "clockColors must have ${WatchFaceCustomization.CLOCK_COLOR_COUNT} entries"
@@ -41,6 +41,35 @@ object WatchFaceScreenshotCatalog {
                 paletteGenerations = listOf(13L, 2L, 3L),
             ),
             paletteLabels = listOf("Ocean", "Ice", "Teal Mist"),
+            clockColors = listOf(
+                softWhite(),
+                ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
+                ClockColorOption("Ocean", "#ff67e8f9", "#ff22d3ee", "#ff67e8f9"),
+                ClockColorOption("Teal Mist", "#ffa5f3fc", "#ff67e8f9", "#ffa5f3fc"),
+                ClockColorOption("Soft Gold", "#fffde68a", "#fffbbf24", "#fffde68a"),
+            ),
+        ),
+        // Hand-authored WFF (see face-futurist/.hand-authored): the 3 palette engines are its
+        // selectable backgrounds; its UI colors/palettes live in its own watchface.xml.
+        Entry(
+            slug = "futurist",
+            config = GenartWatchFaceConfig(
+                engineId = GenartEngineId.LitLattice,
+                // Sci-fi backgrounds offered as the "Background" option.
+                paletteEngineIds = listOf(
+                    GenartEngineId.LitLattice,
+                    GenartEngineId.VortexGlow,
+                    GenartEngineId.PlasmaNova,
+                    GenartEngineId.EnergyTendrils,
+                    GenartEngineId.Superdrive,
+                    GenartEngineId.IonTrail,
+                ),
+                paletteGenerations = listOf(13L, 2L, 3L, 4L, 5L, 6L),
+            ),
+            paletteLabels = listOf(
+                "Lit Lattice", "Vortex Glow", "Plasma Nova",
+                "Energy Tendrils", "Superdrive", "Ion Trail",
+            ),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),

@@ -135,6 +135,13 @@
     "appId": "4972255114237647060",
     "optInUrl": ""
   },
+  "initStatus": {
+    "create": "done",
+    "declarations": "pending",
+    "storeSettings": "done",
+    "paidApp": "done",
+    "listing": "pending"
+  },
   "pricing": {
     "basePrice": "1.99",
     "currency": "EUR",

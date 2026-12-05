@@ -40,5 +40,6 @@
     "{{appId}}",
     "{{developerId}}",
     "{{homeUrl}}"
-  ]
+  ],
+  "pipeline": "See flows/_pipeline.json — full replay order + skipIf/mark"
 }

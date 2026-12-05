@@ -37,8 +37,9 @@ rejected with “This browser or app may not be secure”.
 4. `./record.sh --slug <slug> --drive` attaches over CDP (keeps your session),
    creates the app and writes a replayable flow — **or** skip record and replay the
    stable `_create` flow.
-5. Later: `./replay.sh --slug <slug>` replays slug-specific flow if present, else
-   `flows/_create.flow.json` (CDP, Chrome left open).
+5. Later: `./replay.sh --slug <slug>` runs the **full pipeline** (create →
+   declarations → store-settings → paid-app → listing API), skipping stages
+   already done (`flows/_pipeline.json`).
 
 ## New watchface
 
@@ -89,8 +90,10 @@ new capture into `flows/_create.flow.json` / `flows/_declarations.flow.json`
 | `npm run checklist -- --slug X` | Print declaration answers + Console steps |
 | `./record.sh --slug X --drive` | Create app + capture flow over CDP |
 | `./record.sh --slug X --declarations` | Fill App content declarations + record flow |
-| `./replay.sh --slug X` | Replay create app (`flows/X.flow.json` or `_create`) |
-| `./replay.sh --slug X --declarations` | Replay declarations flow |
+| `./replay.sh --slug X` | Full pipeline (skip done stages) |
+| `./replay.sh --slug X --create` | Create-app flow only |
+| `./replay.sh --slug X --declarations` | Declarations flow only |
+| `./replay.sh --slug X --force` | Full pipeline without skips |
 | `npm run bootstrap -- --slug X --app-id N` | Write `playConsole` into listing manifest + config |
 | `npm run listing -- --slug X` | `gen_listing_assets` + `publish_listings --draft` |
 

@@ -132,23 +132,25 @@
     "appId": "XXXX",
     "optInUrl": ""
   },
+  "initStatus": {
+    "create": "pending",
+    "declarations": "pending",
+    "storeSettings": "pending",
+    "paidApp": "pending",
+    "listing": "pending"
+  },
   "pricing": {
     "basePrice": "1.99",
     "currency": "EUR",
     "taxCategory": "DIGITAL_APP_SALES",
-    "status": "set",
-    "note": "Entered 1,99 EUR in Console; FR displays 2,39 EUR (VAT-inclusive). US ~2,19 USD after convert.",
-    "observed": {
-      "FR": "2,39 EUR",
-      "DE": "2,39 EUR",
-      "US": "2,19 USD"
-    }
+    "status": "pending",
+    "note": "Target 1,99 EUR; Console may show VAT-inclusive local prices after convert."
   },
   "storeSettings": {
     "category": "PERSONALIZATION",
     "email": "ludovic.valente@gmail.com",
     "website": "https://arthur.geoking.fr",
     "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html",
-    "status": "set"
+    "status": "pending"
   }
 }

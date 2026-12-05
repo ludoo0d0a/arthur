@@ -13,6 +13,7 @@
     "drive": "bash record.sh --drive",
     "declarations": "bash record.sh --declarations",
     "replay": "bash replay.sh",
+    "replay:full": "bash replay.sh --full",
     "replay:declarations": "bash replay.sh --declarations",
     "replay:guided": "node replay.mjs",
     "bootstrap": "node scripts/bootstrap-app-id.mjs",

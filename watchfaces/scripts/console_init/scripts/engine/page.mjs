@@ -17,6 +17,15 @@ function roleName(raw) {
   return String(raw).replace(/^radio\s+/i, "");
 }
 
+/** Support "/pattern/flags" from recorded flows, else literal (exact or soft). */
+function nameRe(raw, { exact = false } = {}) {
+  const s = String(raw);
+  const m = s.match(/^\/(.+)\/([gimsuy]*)$/);
+  if (m) return new RegExp(m[1], m[2] || "i");
+  const esc = escapeRe(s);
+  return exact ? new RegExp(`^${esc}$`, "i") : new RegExp(esc, "i");
+}
+
 export class PageEngine {
   /**
    * @param {import('playwright').Page} page
@@ -62,8 +71,8 @@ export class PageEngine {
     const names = nameCandidates(step);
     for (const n of names) {
       const raw = roleName(n);
-      const exactRe = new RegExp(`^${escapeRe(raw)}$`, "i");
-      const softRe = new RegExp(escapeRe(raw), "i");
+      const exactRe = nameRe(raw, { exact: true });
+      const softRe = nameRe(raw, { exact: false });
       const roles = step.roles || ["radio", "button", "link", "checkbox", "text"];
       const locs = [];
       for (const role of roles) {

@@ -1,0 +1,50 @@
+{
+  "$comment": "Full console_init replay order. Data only — executed by scripts/replay-pipeline.mjs",
+  "name": "watchface-console-init",
+  "stages": [
+    {
+      "id": "create",
+      "title": "Create app + capture appId",
+      "kind": "flow",
+      "flowKind": "create",
+      "skipIf": "hasAppId",
+      "mark": "initStatus.create"
+    },
+    {
+      "id": "declarations",
+      "title": "App content declarations",
+      "kind": "flow",
+      "flowKind": "declarations",
+      "requires": ["hasAppId"],
+      "skipIf": "initStatus.declarations=done",
+      "mark": "initStatus.declarations"
+    },
+    {
+      "id": "store-settings",
+      "title": "Store settings (contact / category)",
+      "kind": "flow",
+      "flowKind": "store-settings",
+      "requires": ["hasAppId"],
+      "skipIf": "initStatus.storeSettings=done|storeSettings.status=set",
+      "mark": "initStatus.storeSettings"
+    },
+    {
+      "id": "paid-app",
+      "title": "Paid app pricing",
+      "kind": "flow",
+      "flowKind": "paid-app",
+      "requires": ["hasAppId"],
+      "skipIf": "initStatus.paidApp=done|pricing.status=set",
+      "mark": "initStatus.paidApp"
+    },
+    {
+      "id": "listing",
+      "title": "Store listing via Play API",
+      "kind": "api",
+      "script": "listing-via-api.mjs",
+      "requires": ["hasAppId"],
+      "skipIf": "initStatus.listing=done|storeListing.status=uploaded",
+      "mark": "initStatus.listing"
+    }
+  ]
+}

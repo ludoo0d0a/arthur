@@ -1,32 +1,51 @@
 #!/usr/bin/env bash
-# Replay saved Play Console init flows (CDP into ./login.sh Chrome).
-# Falls back to stable flows/_create.flow.json / flows/_declarations.flow.json
+# Replay Play Console init (CDP into ./login.sh Chrome).
+# Default: full pipeline (create → declarations → store-settings → paid-app → listing),
+# skipping stages already done. See flows/_pipeline.json.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
 SLUG=""
-MODE="create" # create | declarations
+MODE="full" # full | create | declarations | store-settings | paid-app | listing
 FLOW_OVERRIDE=""
 DEBUG_PORT="${PLAY_CONSOLE_CDP_PORT:-9222}"
+EXTRA_ARGS=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --slug) SLUG="${2:?}"; shift 2 ;;
     --flow) FLOW_OVERRIDE="${2:?}"; shift 2 ;;
+    --full|--all|--pipeline) MODE="full"; shift ;;
+    --create|--app) MODE="create"; shift ;;
     --declarations|--replay-declarations) MODE="declarations"; shift ;;
-    --create|--app|--replay) MODE="create"; shift ;;
+    --store-settings) MODE="store-settings"; shift ;;
+    --paid-app|--pricing) MODE="paid-app"; shift ;;
+    --listing) MODE="listing"; shift ;;
+    --force|--no-skip) EXTRA_ARGS+=(--force); shift ;;
+    --from) EXTRA_ARGS+=(--from "${2:?}"); shift 2 ;;
+    --only) EXTRA_ARGS+=(--only "${2:?}"); shift 2 ;;
     -h|--help)
       cat <<'EOF'
-Usage: ./replay.sh --slug <slug> [--create|--declarations] [--flow PATH]
+Usage: ./replay.sh --slug <slug> [options]
 
 Prereq: npm run init-config -- --slug <slug>
         ./login.sh  (leave Chrome OPEN — CDP :9222)
 
-  (default) --create          Replay flows/<slug>.flow.json or flows/_create.flow.json
-            --declarations    Replay declarations flow (slug-specific or _declarations)
-            --flow PATH       Replay an explicit flow JSON
+Default: full pipeline (skips stages already done):
+  create → declarations → store-settings → paid-app → listing (API)
+
+  --full                 Full pipeline (default)
+  --create               Create-app flow only
+  --declarations         Declarations flow only
+  --store-settings       Store settings flow only
+  --paid-app             Paid pricing flow only
+  --listing              Listing API only
+  --force                Do not skip completed stages
+  --from <stageId>       Start pipeline at stage (create|declarations|…)
+  --only <stageId>       Run a single pipeline stage
+  --flow PATH            Explicit flow JSON (single-flow modes)
 
 Record new flows with ./record.sh (not this script).
 EOF
@@ -49,32 +68,6 @@ if [[ ! -f "$CONFIG" ]]; then
   exit 1
 fi
 
-resolve_flow() {
-  local kind="$1"
-  if [[ -n "$FLOW_OVERRIDE" ]]; then
-    echo "$FLOW_OVERRIDE"
-    return
-  fi
-  local names=()
-  if [[ "$kind" == "declarations" ]]; then
-    names=("${SLUG}.declarations.flow.json" "_declarations.flow.json")
-  else
-    names=("${SLUG}.flow.json" "_create.flow.json")
-  fi
-  local name cand
-  for name in "${names[@]}"; do
-    for cand in "$ROOT/flows/$name" "$ROOT/recordings/$name"; do
-      if [[ -f "$cand" ]]; then
-        echo "$cand"
-        return
-      fi
-    done
-  done
-  echo ""
-}
-
-FLOW="$(resolve_flow "$MODE")"
-
 if [[ ! -d "$ROOT/node_modules/playwright" ]]; then
   npm install
 fi
@@ -87,16 +80,20 @@ if ! curl -fsS "http://127.0.0.1:${DEBUG_PORT}/json/version" >/dev/null 2>&1; th
   exit 1
 fi
 
-if [[ -z "$FLOW" || ! -f "$FLOW" ]]; then
-  if [[ "$MODE" == "declarations" ]]; then
-    echo "No declarations flow for '${SLUG}' (and no flows/_declarations.flow.json)." >&2
-    echo "Record one with: ./record.sh --slug ${SLUG} --declarations" >&2
-  else
-    echo "No create-app flow for '${SLUG}' (and no flows/_create.flow.json)." >&2
-    echo "Record one with: ./record.sh --slug ${SLUG} --drive" >&2
-  fi
-  exit 1
+if [[ "$MODE" == "full" ]]; then
+  echo "Replaying full pipeline for ${SLUG}"
+  exec node "$ROOT/scripts/replay-pipeline.mjs" --slug "$SLUG" "${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"}"
 fi
 
-echo "Replaying ($MODE) $FLOW"
-exec node "$ROOT/scripts/replay-flow.mjs" --slug "$SLUG" --flow "$FLOW"
+if [[ "$MODE" == "listing" ]]; then
+  echo "Replaying listing API for ${SLUG}"
+  exec node "$ROOT/scripts/listing-via-api.mjs" --slug "$SLUG"
+fi
+
+FLOW_ARGS=(--slug "$SLUG" --kind "$MODE")
+if [[ -n "$FLOW_OVERRIDE" ]]; then
+  FLOW_ARGS+=(--flow "$FLOW_OVERRIDE")
+fi
+
+echo "Replaying ($MODE) for ${SLUG}"
+exec node "$ROOT/scripts/replay-flow.mjs" "${FLOW_ARGS[@]}"

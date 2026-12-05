@@ -123,28 +123,33 @@ def option_lines() -> str:
 
 
 def group_lines() -> str:
-    """Digital groups for each bitmap font. Alpha-gated on clockFont (User configs cannot nest)."""
+    """Digital groups for each bitmap font.
+
+    Gate visibility with Transform alpha — WFF ignores expression strings in the
+    Group alpha= attribute, which used to stack every font on top of each other.
+    """
     parts = ["        <!-- bf-groups:begin -->"]
     for slug, opt_id, _ttf, _w, _key, _label in BITMAP_FONTS:
-        transform = (
+        y_transform = (
             "([CONFIGURATION.timePosition] == 0 ? 70 : "
             "([CONFIGURATION.timePosition] == 1 ? 175 : 290))"
         )
+        alpha_expr = f"([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
         parts.append(
-            f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}"\n'
-            f'                 alpha="([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)">\n'
+            f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}">\n'
+            f'            <Transform target="alpha" value="{alpha_expr}" />\n'
             f'            <DigitalClock x="0" y="0" width="450" height="450">\n'
             f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
             f'                        x="0" y="175" width="450" height="100" alpha="255">\n'
             f'                <Variant mode="AMBIENT" target="alpha" value="0" />\n'
-            f'                <Transform target="y" value="{transform}" />\n'
+            f'                <Transform target="y" value="{y_transform}" />\n'
             f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
             f'                            color="[CONFIGURATION.clockColor.0]" />\n'
             f"              </TimeText>\n"
             f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
             f'                        x="0" y="175" width="450" height="100" alpha="0">\n'
             f'                <Variant mode="AMBIENT" target="alpha" value="255" />\n'
-            f'                <Transform target="y" value="{transform}" />\n'
+            f'                <Transform target="y" value="{y_transform}" />\n'
             f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
             f'                            color="[CONFIGURATION.clockColor.1]" />\n'
             f"              </TimeText>\n"

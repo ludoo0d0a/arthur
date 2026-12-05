@@ -1,0 +1,118 @@
+{
+  "slug": "seasons",
+  "kind": "paid-app",
+  "appId": "4974012808802023576",
+  "recordedAt": "2026-12-05T12:34:32.958Z",
+  "answers": {
+    "basePriceEur": "1.99",
+    "currency": "EUR"
+  },
+  "steps": [
+    {
+      "at": "2026-12-05T12:33:34.904Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "goto",
+      "name": "paid-app",
+      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app"
+    },
+    {
+      "at": "2026-12-05T12:34:05.757Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Définir les prix"
+    },
+    {
+      "at": "2026-12-05T12:34:09.658Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "Sélectionner toutes les lignes"
+    },
+    {
+      "at": "2026-12-05T12:34:09.731Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "France"
+    },
+    {
+      "at": "2026-12-05T12:34:10.006Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "Allemagne"
+    },
+    {
+      "at": "2026-12-05T12:34:10.319Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "États-Unis"
+    },
+    {
+      "at": "2026-12-05T12:34:10.631Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "Belgique"
+    },
+    {
+      "at": "2026-12-05T12:34:12.255Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Continuer"
+    },
+    {
+      "at": "2026-12-05T12:34:15.401Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "fill",
+      "name": "Nouveau prix en EUR",
+      "value": "1,99"
+    },
+    {
+      "at": "2026-12-05T12:34:15.450Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "/^Continuer$/i"
+    },
+    {
+      "at": "2026-12-05T12:35:08.157Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Définir les prix"
+    },
+    {
+      "at": "2026-12-05T12:35:09.796Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "check",
+      "name": "select all"
+    },
+    {
+      "at": "2026-12-05T12:35:10.717Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Continuer"
+    },
+    {
+      "at": "2026-12-05T12:35:13.322Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "fill",
+      "name": "Nouveau prix en EUR",
+      "value": "1,99"
+    },
+    {
+      "at": "2026-12-05T12:35:13.903Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Mettre à jour"
+    },
+    {
+      "at": "2026-12-05T12:35:17.147Z",
+      "url": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app",
+      "op": "click",
+      "name": "Enregistrer les modifications"
+    }
+  ],
+  "result": {
+    "enteredPriceEur": "1.99",
+    "franceDisplayed": "2,39 EUR",
+    "germanyDisplayed": "2,39 EUR",
+    "usDisplayed": "2,19 USD",
+    "updatedAt": "2026-12-05T12:35:45.847Z"
+  }
+}

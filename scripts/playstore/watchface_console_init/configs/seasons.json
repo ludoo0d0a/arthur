@@ -116,6 +116,16 @@
       ]
     },
     {
+      "id": "paid-app-price",
+      "title": "Paid app price",
+      "actions": [
+        "Play Console → Paid app / Tarification",
+        "Tax: Ventes d'applications numériques",
+        "Définir les prix → 1,99 EUR",
+        "Enregistrer"
+      ]
+    },
+    {
       "id": "listing-api",
       "title": "Store listing via API (after appId)",
       "actions": [
@@ -135,5 +145,17 @@
   "playConsole": {
     "appId": "4974012808802023576",
     "optInUrl": ""
+  },
+  "pricing": {
+    "basePrice": "1.99",
+    "currency": "EUR",
+    "taxCategory": "DIGITAL_APP_SALES",
+    "status": "set",
+    "note": "Entered 1,99 EUR in Console; FR displays 2,39 EUR (VAT-inclusive). US ~2,19 USD after convert.",
+    "observed": {
+      "FR": "2,39 EUR",
+      "DE": "2,39 EUR",
+      "US": "2,19 USD"
+    }
   }
 }

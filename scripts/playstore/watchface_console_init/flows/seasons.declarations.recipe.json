@@ -15,7 +15,8 @@
     "financial": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/financial-features",
     "finance": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/finance",
     "health": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/health",
-    "adId": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/ad-id-declaration"
+    "adId": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/ad-id-declaration",
+    "paidApp": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/paid-app"
   },
   "result": {
     "attentionRemaining": "0",
@@ -50,7 +51,9 @@
     ],
     "designedForChildren": false,
     "coppaCertified": true,
-    "teacherApproved": false
+    "teacherApproved": false,
+    "paidAppPriceEur": "1.99",
+    "paidAppPriceFrDisplayed": "2,39 EUR"
   },
   "updatedAt": "2026-12-05T12:02:23.154Z"
 }

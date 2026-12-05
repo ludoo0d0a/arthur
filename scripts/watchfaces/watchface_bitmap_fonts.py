@@ -135,21 +135,22 @@ def group_lines() -> str:
             "([CONFIGURATION.timePosition] == 1 ? 175 : 290))"
         )
         alpha_expr = f"([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
+        # TimeText forbids Transform children (only Variant + Font/BitmapFont).
+        # Drive timePosition via Group y Transform; keep TimeText at y=0.
         parts.append(
             f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}">\n'
             f'            <Transform target="alpha" value="{alpha_expr}" />\n'
+            f'            <Transform target="y" value="{y_transform}" />\n'
             f'            <DigitalClock x="0" y="0" width="450" height="450">\n'
             f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
-            f'                        x="0" y="175" width="450" height="100" alpha="255">\n'
+            f'                        x="0" y="0" width="450" height="100" alpha="255">\n'
             f'                <Variant mode="AMBIENT" target="alpha" value="0" />\n'
-            f'                <Transform target="y" value="{y_transform}" />\n'
             f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
             f'                            color="[CONFIGURATION.clockColor.0]" />\n'
             f"              </TimeText>\n"
             f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
-            f'                        x="0" y="175" width="450" height="100" alpha="0">\n'
+            f'                        x="0" y="0" width="450" height="100" alpha="0">\n'
             f'                <Variant mode="AMBIENT" target="alpha" value="255" />\n'
-            f'                <Transform target="y" value="{y_transform}" />\n'
             f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
             f'                            color="[CONFIGURATION.clockColor.1]" />\n'
             f"              </TimeText>\n"

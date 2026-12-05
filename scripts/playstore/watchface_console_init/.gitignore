@@ -1,0 +1,9 @@
+node_modules/
+profile/
+recordings/*
+!recordings/.gitkeep
+# Canonical replayable flows are committed under flows/
+playwright-report/
+test-results/
+.auth/
+*.log

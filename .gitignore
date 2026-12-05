@@ -45,3 +45,10 @@ watchfaces/.ci/
 # Google watchface play-validations clone + cached memory-footprint.jar
 watchfaces/.tools/
 
+# Watchface Play Console init recorder (Playwright profile + local captures)
+scripts/playstore/watchface_console_init/node_modules/
+scripts/playstore/watchface_console_init/profile/**
+!scripts/playstore/watchface_console_init/profile/.gitkeep
+scripts/playstore/watchface_console_init/recordings/**
+!scripts/playstore/watchface_console_init/recordings/.gitkeep
+

@@ -35,9 +35,9 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | **Genart Nebula** | `nebula` | `fr.geoking.face.nebula` | `:watchfaces:face-nebula` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [Join](https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US) |
 | **Genart Fireflies** | `fireflies` | `fr.geoking.face.fireflies` | `:watchfaces:face-fireflies` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [Join](https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US) |
 | **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
-| **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | Play draft (manual) | — |
+| **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | — |
 
-Shared editor (all faces): 3 palettes · time position · classic / analog · type size · Flavors (Digital / Digital Bold / Analog).  
+Shared editor (all faces): 3 art palettes · time position · **Digital / Analog** · type size · **theme time colors** · **time fonts** (Device / Light / Medium / Bold / Condensed) · Flavors.  
 Seasons adds Spring/Autumn/Winter engines, weather strip, and one complication slot.
 
 ### Asset paths (per slug)
@@ -57,7 +57,8 @@ Regenerate stills / wear shots: `./gradlew generateWatchFaceScreenshots`
 Regenerate loop MP4s: `scripts/watchfaces/watchface_encode_loop_videos.sh`  
 Regenerate Play listing texts + feature graphics: `python3 scripts/playstore/watchface_gen_listing_assets.py`  
 Publish listings: `python3 scripts/playstore/watchface_publish_listings.py --dry-run`
-Orchestrate publish + release + status: `python3 scripts/playstore/watchface_play_pipeline.py --help`
+Orchestrate publish + release + status: `python3 scripts/playstore/watchface_play_pipeline.py --help`  
+First-time Play Console create + declarations (Playwright record/replay): [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/)
 
 ---
 
@@ -123,7 +124,9 @@ Spring, autumn, and winter washes with weather + Flavors.
 - **Flavors:** Spring Digital · Autumn Digital · Winter Analog
 - **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
 - **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
-- **Play:** create paid draft manually, then `watchface_play_pipeline.py checklist --slug seasons`
+- **Play Console:** [dashboard](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (`appId` 4974012808802023576)
+- **Init recorder:** [`scripts/playstore/watchface_console_init/`](../scripts/playstore/watchface_console_init/) — flow [`flows/seasons.flow.json`](../scripts/playstore/watchface_console_init/flows/seasons.flow.json); replay `./record.sh --slug seasons`
+- **Still manual:** App content declarations (trader, IARC, data safety, …) then `watchface_play_pipeline.py checklist --slug seasons`
 - **Loop video:** bake with `scripts/watchfaces/watchface_encode_loop_videos.sh` after a full `bakeWffAssets`
 
 | Interactive | Ambient | Icon | Feature graphic |

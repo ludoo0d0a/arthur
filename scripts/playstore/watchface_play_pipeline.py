@@ -11,9 +11,13 @@ This script reads per-face metadata from
 - publish listings
 - upload local AABs to a Wear track, skipping already-uploaded versionCodes
 - print the remaining Console-only checklist URLs
+- bootstrap playConsole appId / Console URLs into a face listing manifest
 
 Manual Play Console forms still exist (content rating, data safety, trader status,
 etc.), but this script centralizes everything that is safely automatable.
+
+For first-time app create + declarations, see
+``scripts/playstore/watchface_console_init/`` (Playwright record/replay).
 """
 
 from __future__ import annotations
@@ -200,6 +204,58 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+DEVELOPER_ID = "8648842673731499425"
+
+
+def build_play_console_block(
+    *,
+    app_id: str,
+    developer_id: str = DEVELOPER_ID,
+    opt_in_url: str | None = None,
+) -> dict[str, str]:
+    if not app_id.isdigit():
+        raise SystemExit(f"Invalid appId (digits only expected): {app_id}")
+    base = (
+        f"https://play.google.com/console/u/0/developers/{developer_id}/app/{app_id}"
+    )
+    block: dict[str, str] = {
+        "developerId": developer_id,
+        "appId": app_id,
+        "dashboard": f"{base}/app-dashboard",
+        "storeListing": f"{base}/main-store-listing",
+        "appContent": f"{base}/app-content/overview",
+        "releases": f"{base}/releases/overview",
+        "publishing": f"{base}/publishing",
+        "internalTesting": f"{base}/tracks/internal-testing",
+    }
+    if opt_in_url:
+        block["optInUrl"] = opt_in_url
+    return block
+
+
+def cmd_bootstrap(args: argparse.Namespace) -> int:
+    """Write playConsole URLs into the listing manifest after Create app."""
+    manifests = selected_manifests(args.slug)
+    if len(manifests) != 1:
+        raise SystemExit("bootstrap requires --slug for a single face")
+    manifest = manifests[0]
+    path = Path(str(manifest["_manifestPath"]))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    prev = data.get("playConsole") if isinstance(data.get("playConsole"), dict) else {}
+    opt_in = args.opt_in_url or (prev.get("optInUrl") if isinstance(prev, dict) else None)
+    block = build_play_console_block(
+        app_id=str(args.app_id),
+        developer_id=str(args.developer_id or DEVELOPER_ID),
+        opt_in_url=str(opt_in) if opt_in else None,
+    )
+    data["playConsole"] = block
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"✓ wrote playConsole → {path}")
+    print(f"  appId: {block['appId']}")
+    print(f"  dashboard: {block['dashboard']}")
+    return 0
+
+
 def cmd_checklist(args: argparse.Namespace) -> int:
     for manifest in selected_manifests(args.slug):
         slug = str(manifest["slug"])
@@ -269,6 +325,16 @@ def build_parser() -> argparse.ArgumentParser:
     add_slug_arg(p_checklist)
     p_checklist.set_defaults(func=cmd_checklist)
 
+    p_boot = sub.add_parser(
+        "bootstrap",
+        help="Write playConsole appId + Console URLs into a face listing manifest",
+    )
+    p_boot.add_argument("--slug", required=True, choices=slug_choices())
+    p_boot.add_argument("--app-id", required=True, dest="app_id")
+    p_boot.add_argument("--developer-id", dest="developer_id", default=DEVELOPER_ID)
+    p_boot.add_argument("--opt-in-url", dest="opt_in_url", default="")
+    p_boot.set_defaults(func=cmd_bootstrap)
+
     p_publish = sub.add_parser(
         "publish",
         help="Generate assets, publish listings, and upload releases to Play",
@@ -286,7 +352,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
-    if not getattr(args, "draft", False) and not getattr(args, "commit", False):
+    if args.command == "publish" and not getattr(args, "draft", False) and not getattr(
+        args, "commit", False
+    ):
         args.draft = True
     return int(args.func(args))
 

@@ -1,0 +1,139 @@
+{
+  "slug": "seasons",
+  "package": "fr.geoking.face.seasons",
+  "appName": "Genart Seasons",
+  "defaultLanguage": "en-US",
+  "appType": "APPLICATION",
+  "freeOrPaid": "PAID",
+  "developerId": "8648842673731499425",
+  "category": "PERSONALIZATION",
+  "contact": {
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html"
+  },
+  "storeListing": {
+    "locales": [
+      "en-US",
+      "fr-FR"
+    ],
+    "listingsDir": "doc/playstore/watchfaces/seasons/listings/1.0.0",
+    "note": "Upload EN/FR listing text + icon/feature/Wear screenshots via watchface_publish_listings.py after appId exists — not via Playwright file pickers."
+  },
+  "declarations": {
+    "governmentApp": false,
+    "financialFeatures": false,
+    "healthApp": false,
+    "containsAds": false,
+    "advertisingId": {
+      "usesAdvertisingId": false,
+      "purposes": [],
+      "note": "WFF resource-only face (hasCode=false). Answer No for Advertising ID."
+    },
+    "signInRequired": false,
+    "allFeaturesAvailableWithoutRestriction": true,
+    "targetAge": "all",
+    "newsApp": false,
+    "covidApp": false,
+    "contentRating": {
+      "questionnaireCategory": "OTHER",
+      "iarcEmail": "ludovic.valente@gmail.com",
+      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent. No user-generated content, no violence, no in-app communication."
+    },
+    "dataSafety": {
+      "collectsOrShares": false,
+      "encryptedInTransit": true,
+      "inAppAccounts": false,
+      "outsideAppAccounts": false,
+      "userDataDeletion": false,
+      "dataTypes": [],
+      "note": "Do not reuse Arthur phone-app data_safety.csv. WFF faces collect/share no personal data."
+    },
+    "traderStatus": {
+      "isTrader": true,
+      "note": "GeoKing is the trader/publisher — same answer as other Genart faces."
+    },
+    "foregroundServices": {
+      "mediaPlayback": false
+    },
+    "targetAges": [
+      "5-",
+      "6-8",
+      "9-12",
+      "13-15",
+      "16-17",
+      "18+"
+    ],
+    "designedForChildren": false,
+    "teacherApproved": false
+  },
+  "consoleSteps": [
+    {
+      "id": "create-app",
+      "title": "Create app",
+      "actions": [
+        "Play Console → All apps → Create app",
+        "App name: Genart Seasons",
+        "Default language: English (United States) — en-US",
+        "App or game: App",
+        "Free or paid: Paid",
+        "Accept declarations (Developer Program Policies, US export laws, etc.)",
+        "Create app"
+      ]
+    },
+    {
+      "id": "capture-app-id",
+      "title": "Capture appId",
+      "actions": [
+        "Open Dashboard; copy numeric appId from URL …/app/<APP_ID>/…",
+        "Run: npm run bootstrap -- --slug seasons --app-id <APP_ID>"
+      ]
+    },
+    {
+      "id": "store-settings",
+      "title": "Store settings (contact / category)",
+      "actions": [
+        "Set category: Personalization (or closest watch-face category shown)",
+        "Contact email: ludovic.valente@gmail.com",
+        "Website: https://arthur.geoking.fr",
+        "Privacy policy: https://arthur.geoking.fr/privacy.html"
+      ]
+    },
+    {
+      "id": "app-content",
+      "title": "App content declarations",
+      "actions": [
+        "Trader status: Yes (GeoKing trader)",
+        "Ads: No",
+        "Content rating / IARC: start questionnaire — All other app types; Everyone; email ludovic.valente@gmail.com",
+        "Target audience: all ages including minors (COPPA cert; not Teacher Approved)",
+        "News app: No",
+        "COVID-19: No",
+        "Data safety: No, this app does not collect or share required user data types",
+        "Government / financial / health: No",
+        "Advertising ID: No",
+        "Health: No apps with health features"
+      ]
+    },
+    {
+      "id": "listing-api",
+      "title": "Store listing via API (after appId)",
+      "actions": [
+        "npm run listing -- --slug seasons",
+        "Or: python3 scripts/playstore/watchface_publish_listings.py --draft --slug seasons"
+      ]
+    },
+    {
+      "id": "stop",
+      "title": "Stop (init only)",
+      "actions": [
+        "Do NOT upload an AAB in this session",
+        "Release / wear:internal stays on watchface_play_pipeline.py later"
+      ]
+    }
+  ],
+  "playConsole": {
+    "appId": "4974012808802023576",
+    "optInUrl": ""
+  }
+}

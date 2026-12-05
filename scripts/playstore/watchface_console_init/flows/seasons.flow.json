@@ -1,0 +1,123 @@
+{
+  "slug": "seasons",
+  "package": "fr.geoking.face.seasons",
+  "appName": "Genart Seasons",
+  "appId": "4974012808802023576",
+  "recordedAt": "2026-12-05T11:14:12.122Z",
+  "startUrl": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
+  "locale": "fr-FR",
+  "notes": "Captured live via CDP against FR Play Console. Create is one-shot (package uniqueness). For a new face: copy config, substitute appName/package values in fill steps, run ./login.sh then ./record.sh --slug <slug> --drive. Replay uses role/text first, xpath fallback.",
+  "steps": [
+    {
+      "op": "goto",
+      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
+      "name": "app-list"
+    },
+    {
+      "op": "click",
+      "name": "Créer une application",
+      "strategy": "role/text",
+      "xpath": "//home-page[1]/div[1]/developer-header[1]/div[1]/console-button-set[1]/div[1]/console-button[3]/a[1]",
+      "alts": ["Create app"]
+    },
+    {
+      "op": "fill",
+      "name": "Nom de l'application",
+      "value": "{{appName}}",
+      "strategy": "getByLabel",
+      "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[1]/div[1]/div[3]/material-input[1]/label[1]/input[1]",
+      "alts": ["App name"]
+    },
+    {
+      "op": "fill",
+      "name": "Nom du package",
+      "value": "{{package}}",
+      "strategy": "getByLabel",
+      "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/material-input[1]/label[1]/input[1]",
+      "alts": ["App package name"]
+    },
+    {
+      "op": "click",
+      "name": "Vérifier la disponibilité",
+      "strategy": "role/text",
+      "xpath": "//expandable-container[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/div[1]/button[1]",
+      "alts": ["Check availability"]
+    },
+    {
+      "op": "click",
+      "name": "radio Appli",
+      "strategy": "role=radio",
+      "alts": ["App", "Appli"]
+    },
+    {
+      "op": "click",
+      "name": "radio Payant",
+      "strategy": "role=radio",
+      "alts": ["Paid", "Payant"]
+    },
+    {
+      "op": "check",
+      "name": "checkbox[0]",
+      "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[1]/div[1]/div[3]/material-checkbox[1]/div[1]/input[1]",
+      "note": "Developer Program Policies"
+    },
+    {
+      "op": "check",
+      "name": "checkbox[1]",
+      "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/material-checkbox[1]/div[1]/input[1]",
+      "note": "US export laws"
+    },
+    {
+      "op": "click",
+      "name": "Créer une application",
+      "strategy": "role=button exact",
+      "xpath": "//div[1]/create-new-app-page[1]/form-bottom-bar[1]/bottom-bar-base[1]/div[1]/div[1]/div[1]/div[2]/console-button-set[1]/div[1]/console-button[1]/button[1]",
+      "alts": ["Create app"]
+    },
+    {
+      "op": "capture-app-id"
+    },
+    {
+      "op": "goto",
+      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
+      "name": "app-content"
+    }
+  ],
+  "declarationAnswers": {
+    "governmentApp": false,
+    "financialFeatures": false,
+    "healthApp": false,
+    "containsAds": false,
+    "advertisingId": {
+      "usesAdvertisingId": false,
+      "purposes": [],
+      "note": "WFF resource-only face (hasCode=false). Answer No for Advertising ID."
+    },
+    "signInRequired": false,
+    "allFeaturesAvailableWithoutRestriction": true,
+    "targetAge": "18+",
+    "newsApp": false,
+    "covidApp": false,
+    "contentRating": {
+      "questionnaireCategory": "OTHER",
+      "iarcEmail": "ludovic.valente@gmail.com",
+      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent."
+    },
+    "dataSafety": {
+      "collectsOrShares": false,
+      "note": "Do not reuse Arthur phone-app data_safety.csv."
+    },
+    "traderStatus": {
+      "isTrader": true
+    }
+  },
+  "contact": {
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html"
+  },
+  "nextManualOrReplay": [
+    "App content: trader, IARC, data safety (no collection), ads=no, advertising id=no, health=no",
+    "npm run listing -- --slug seasons"
+  ]
+}

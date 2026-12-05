@@ -17,5 +17,15 @@
     }
   ],
   "icon": "doc/playstore/watchfaces/seasons/listings/1.0.0/_assets/icon-512.png",
-  "featureGraphic": "doc/playstore/watchfaces/seasons/listings/1.0.0/_assets/feature-graphic.png"
+  "featureGraphic": "doc/playstore/watchfaces/seasons/listings/1.0.0/_assets/feature-graphic.png",
+  "playConsole": {
+    "developerId": "8648842673731499425",
+    "appId": "4974012808802023576",
+    "dashboard": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard",
+    "storeListing": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/main-store-listing",
+    "appContent": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/overview",
+    "releases": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/releases/overview",
+    "publishing": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/publishing",
+    "internalTesting": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/tracks/internal-testing"
+  }
 }

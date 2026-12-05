@@ -1,0 +1,108 @@
+{
+  "slug": "REPLACE_SLUG",
+  "package": "fr.geoking.face.REPLACE_SLUG",
+  "appName": "Genart REPLACE_NAME",
+  "defaultLanguage": "en-US",
+  "appType": "APPLICATION",
+  "freeOrPaid": "PAID",
+  "developerId": "8648842673731499425",
+  "category": "PERSONALIZATION",
+  "contact": {
+    "email": "ludovic.valente@gmail.com",
+    "website": "https://arthur.geoking.fr",
+    "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html"
+  },
+  "storeListing": {
+    "locales": ["en-US", "fr-FR"],
+    "listingsDir": "doc/playstore/watchfaces/REPLACE_SLUG/listings/1.0.0",
+    "note": "Upload listing via npm run listing after bootstrap — not Playwright file pickers."
+  },
+  "declarations": {
+    "governmentApp": false,
+    "financialFeatures": false,
+    "healthApp": false,
+    "containsAds": false,
+    "advertisingId": {
+      "usesAdvertisingId": false,
+      "purposes": [],
+      "note": "WFF resource-only face (hasCode=false). Answer No for Advertising ID."
+    },
+    "signInRequired": false,
+    "allFeaturesAvailableWithoutRestriction": true,
+    "targetAge": "18+",
+    "newsApp": false,
+    "covidApp": false,
+    "contentRating": {
+      "questionnaireCategory": "OTHER",
+      "iarcEmail": "ludovic.valente@gmail.com",
+      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent."
+    },
+    "dataSafety": {
+      "collectsOrShares": false,
+      "encryptedInTransit": true,
+      "inAppAccounts": false,
+      "outsideAppAccounts": false,
+      "userDataDeletion": false,
+      "dataTypes": [],
+      "note": "Do not reuse Arthur phone-app data_safety.csv."
+    },
+    "traderStatus": {
+      "isTrader": true,
+      "note": "GeoKing is the trader/publisher."
+    },
+    "foregroundServices": {
+      "mediaPlayback": false
+    }
+  },
+  "consoleSteps": [
+    {
+      "id": "create-app",
+      "title": "Create app",
+      "actions": [
+        "Play Console → All apps → Create app",
+        "App name: (see appName)",
+        "Default language: English (United States) — en-US",
+        "App or game: App",
+        "Free or paid: Paid",
+        "Accept declarations → Create app"
+      ]
+    },
+    {
+      "id": "capture-app-id",
+      "title": "Capture appId",
+      "actions": [
+        "Copy numeric appId from URL …/app/<APP_ID>/…",
+        "npm run bootstrap -- --slug REPLACE_SLUG --app-id <APP_ID>"
+      ]
+    },
+    {
+      "id": "store-settings",
+      "title": "Store settings (contact / category)",
+      "actions": [
+        "Category: Personalization",
+        "Contact / website / privacy from contact{} in this config"
+      ]
+    },
+    {
+      "id": "app-content",
+      "title": "App content declarations",
+      "actions": [
+        "Follow declarations{} in this config (trader, IARC, data safety, ads ID, health, …)"
+      ]
+    },
+    {
+      "id": "listing-api",
+      "title": "Store listing via API",
+      "actions": ["npm run listing -- --slug REPLACE_SLUG"]
+    },
+    {
+      "id": "stop",
+      "title": "Stop (init only)",
+      "actions": ["Do NOT upload an AAB here"]
+    }
+  ],
+  "playConsole": {
+    "appId": "",
+    "optInUrl": ""
+  }
+}

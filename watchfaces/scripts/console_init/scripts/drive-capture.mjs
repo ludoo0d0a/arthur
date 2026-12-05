@@ -22,7 +22,9 @@ import {
   DEVELOPER_ID,
   CONSOLE_HOME,
   connectConsoleBrowser,
+  extractAppIdFromUrl,
 } from "./lib.mjs";
+import { findExistingAppInList } from "./engine/index.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const slug = requireSlug(args);
@@ -46,8 +48,7 @@ function placeholderizeUrl(url) {
 }
 
 function extractAppId(url) {
-  const m = String(url).match(/\/app\/(\d+)(?:\/|$)/);
-  return m ? m[1] : null;
+  return extractAppIdFromUrl(url);
 }
 
 async function xpathFor(el) {
@@ -218,21 +219,22 @@ async function main() {
       await page.waitForTimeout(2000);
     }
 
-    // Detect if Seasons already exists
-    const existing = page.getByText(/Genart Seasons/i).first();
-    if (await existing.isVisible({ timeout: 3000 }).catch(() => false)) {
-      console.log("Genart Seasons already listed — opening it");
-      await existing.click();
-      await record(page, { op: "click", name: "Genart Seasons (existing)" });
-      await page.waitForTimeout(3000);
-      const appId = extractAppId(page.url());
-      if (appId) {
-        flow.appId = appId;
-        cfg.playConsole = { ...(cfg.playConsole || {}), appId };
-        saveConfig(slug, cfg);
-        writeListingPlayConsole(slug, { appId, developerId: cfg.developerId || DEVELOPER_ID });
-        await record(page, { op: "capture-app-id", value: appId });
-      }
+    // Search + pagination — app may not be on page 1 of the home list
+    console.log(`Looking for existing ${cfg.appName} / ${cfg.package}…`);
+    const existingId = await findExistingAppInList(page, {
+      appName: cfg.appName,
+      packageName: cfg.package,
+    });
+    if (existingId) {
+      console.log(`Already listed — appId=${existingId}`);
+      flow.appId = existingId;
+      cfg.playConsole = { ...(cfg.playConsole || {}), appId: existingId };
+      saveConfig(slug, cfg);
+      writeListingPlayConsole(slug, {
+        appId: existingId,
+        developerId: cfg.developerId || DEVELOPER_ID,
+      });
+      await record(page, { op: "capture-app-id", value: existingId });
       saveFlow();
       console.log("App already exists; flow saved. Leaving Chrome open.");
       await browser.close().catch(() => {}); // disconnect CDP only

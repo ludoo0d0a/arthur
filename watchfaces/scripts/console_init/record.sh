@@ -96,6 +96,6 @@ case "$MODE" in
       --channel chrome \
       --user-data-dir="$ROOT/profile" \
       --output="$OUT" \
-      "https://play.google.com/console/u/0/developers/8648842673731499425/app-list"
+      "https://play.google.com/console/u/0/developers/8648842673731499425/home"
     ;;
 esac

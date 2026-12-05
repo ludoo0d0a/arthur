@@ -1,0 +1,44 @@
+{
+  "$comment": "Step ops understood by scripts/engine/runner.mjs. Flows are data; engine is control.",
+  "ops": {
+    "goto": { "fields": ["value", "waitMs", "name"] },
+    "wait": { "fields": ["value|waitMs"] },
+    "click": {
+      "fields": [
+        "name",
+        "alts",
+        "xpath",
+        "prefer=xpath|role",
+        "match=first|last",
+        "roles",
+        "waitMs",
+        "waitForUrl",
+        "waitForUrlTimeoutMs"
+      ]
+    },
+    "check": { "fields": ["name", "alts", "xpath", "prefer", "roles"] },
+    "uncheck": { "fields": ["name", "alts", "xpath"] },
+    "fill": { "fields": ["name", "alts", "value", "xpath"] },
+    "find-existing-app": {
+      "fields": [
+        "listUrl",
+        "queries",
+        "onFound=skip-until-after:<op>",
+        "searchLabels",
+        "nextPageLabels",
+        "firstPageLabels",
+        "maxPages"
+      ]
+    },
+    "capture-app-id": { "fields": ["value", "timeoutMs", "tryDashboard"] },
+    "section": { "fields": ["name"], "note": "no-op marker" }
+  },
+  "placeholders": [
+    "{{slug}}",
+    "{{appName}}",
+    "{{package}}",
+    "{{appId}}",
+    "{{developerId}}",
+    "{{homeUrl}}"
+  ]
+}

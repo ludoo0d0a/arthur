@@ -10,7 +10,12 @@ package / appName / listingsDir / appId from the watchface listing manifest).
 
 **Stable create / declarations flows:** [`flows/_create.flow.json`](flows/_create.flow.json),
 [`flows/_declarations.flow.json`](flows/_declarations.flow.json) (placeholders
-`{{appName}}` / `{{package}}` / `{{appId}}`).
+`{{appName}}` / `{{package}}` / `{{appId}}` / `{{homeUrl}}`).
+
+**Architecture:** page control lives in [`scripts/engine/`](scripts/engine/)
+(`PageEngine` + `FlowRunner`); flow/step data stays in [`flows/*.json`](flows/)
+(see [`flows/_ops.schema.json`](flows/_ops.schema.json)). Configs stay in
+[`configs/`](configs/).
 
 **Out of scope:** AAB upload, `wear:internal`, production. Use
 `python3 watchfaces/scripts/play_pipeline.py` after init.

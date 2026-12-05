@@ -9,8 +9,12 @@ export const CONFIGS_DIR = path.join(INIT_ROOT, "configs");
 export const PROFILE_DIR = path.join(INIT_ROOT, "profile");
 export const RECORDINGS_DIR = path.join(INIT_ROOT, "recordings");
 export const DEVELOPER_ID = "8648842673731499425";
+/** Play Console all-apps home (app-list redirects here; list is paginated). */
 export const CONSOLE_HOME =
-  "https://play.google.com/console/u/0/developers/8648842673731499425/app-list";
+  `https://play.google.com/console/u/0/developers/${DEVELOPER_ID}/home`;
+
+export { extractAppIdFromUrl } from "./engine/url.mjs";
+export { findExistingAppInList } from "./engine/list.mjs";
 
 export function requireSlug(args, { flag = "--slug" } = {}) {
   const slug = args?.slug || args?._?.[0];

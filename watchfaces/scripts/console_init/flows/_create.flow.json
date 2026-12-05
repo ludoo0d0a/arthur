@@ -4,27 +4,35 @@
   "appName": "{{appName}}",
   "appId": "{{appId}}",
   "recordedAt": "2026-12-05T11:14:12.122Z",
-  "startUrl": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
+  "startUrl": "{{homeUrl}}",
   "locale": "fr-FR",
-  "notes": "Stable create-app flow (placeholders {{appName}}/{{package}}/{{appId}}). Captured via CDP against FR Play Console. For a new face: npm run init-config -- --slug <slug>, then ./login.sh and ./replay.sh --slug <slug> (or re-record with ./record.sh --drive if UI drifted). Replay uses role/text first, xpath fallback.",
+  "notes": "Data-only create flow. Engine: scripts/engine/. Placeholders {{appName}}/{{package}}/{{appId}}/{{homeUrl}}. find-existing-app uses Console search + pagination; onFound skips create form.",
   "steps": [
     {
+      "op": "find-existing-app",
+      "listUrl": "{{homeUrl}}",
+      "onFound": "skip-until-after:capture-app-id",
+      "searchLabels": ["Rechercher", "Search"],
+      "nextPageLabels": ["page suivante", "next page"],
+      "firstPageLabels": ["première page", "first page"]
+    },
+    {
       "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app-list",
-      "name": "app-list"
+      "value": "{{homeUrl}}",
+      "name": "home"
     },
     {
       "op": "click",
       "name": "Créer une application",
-      "strategy": "role/text",
+      "match": "first",
+      "alts": ["Create app"],
       "xpath": "//home-page[1]/div[1]/developer-header[1]/div[1]/console-button-set[1]/div[1]/console-button[3]/a[1]",
-      "alts": ["Create app"]
+      "roles": ["link", "button", "text"]
     },
     {
       "op": "fill",
       "name": "Nom de l'application",
       "value": "{{appName}}",
-      "strategy": "getByLabel",
       "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[1]/div[1]/div[3]/material-input[1]/label[1]/input[1]",
       "alts": ["App name"]
     },
@@ -32,54 +40,64 @@
       "op": "fill",
       "name": "Nom du package",
       "value": "{{package}}",
-      "strategy": "getByLabel",
       "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/material-input[1]/label[1]/input[1]",
       "alts": ["App package name"]
     },
     {
       "op": "click",
       "name": "Vérifier la disponibilité",
-      "strategy": "role/text",
+      "alts": ["Check availability"],
       "xpath": "//expandable-container[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/div[1]/button[1]",
-      "alts": ["Check availability"]
+      "roles": ["button", "text"],
+      "waitMs": 1500
     },
     {
       "op": "click",
-      "name": "radio Appli",
-      "strategy": "role=radio",
-      "alts": ["App", "Appli"]
+      "name": "Appli",
+      "alts": ["App"],
+      "roles": ["radio"]
     },
     {
       "op": "click",
-      "name": "radio Payant",
-      "strategy": "role=radio",
-      "alts": ["Paid", "Payant"]
+      "name": "Payant",
+      "alts": ["Paid"],
+      "roles": ["radio"]
     },
     {
       "op": "check",
       "name": "checkbox[0]",
       "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[1]/div[1]/div[3]/material-checkbox[1]/div[1]/input[1]",
+      "prefer": "xpath",
       "note": "Developer Program Policies"
     },
     {
       "op": "check",
       "name": "checkbox[1]",
       "xpath": "//div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/vertical-form-field[2]/div[1]/div[3]/material-checkbox[1]/div[1]/input[1]",
+      "prefer": "xpath",
       "note": "US export laws"
     },
     {
       "op": "click",
       "name": "Créer une application",
-      "strategy": "role=button exact",
+      "alts": ["Create app"],
       "xpath": "//div[1]/create-new-app-page[1]/form-bottom-bar[1]/bottom-bar-base[1]/div[1]/div[1]/div[1]/div[2]/console-button-set[1]/div[1]/console-button[1]/button[1]",
-      "alts": ["Create app"]
+      "prefer": "xpath",
+      "match": "last",
+      "roles": ["button"],
+      "waitMs": 3000,
+      "waitForUrl": "\\/app\\/\\d+",
+      "waitForUrlTimeoutMs": 45000,
+      "note": "Form submit (not header Create)"
     },
     {
-      "op": "capture-app-id"
+      "op": "capture-app-id",
+      "timeoutMs": 20000,
+      "tryDashboard": true
     },
     {
       "op": "goto",
-      "value": "https://play.google.com/console/u/0/developers/8648842673731499425/app/{{appId}}/app-content/overview",
+      "value": "https://play.google.com/console/u/0/developers/{{developerId}}/app/{{appId}}/app-content/overview",
       "name": "app-content"
     }
   ],

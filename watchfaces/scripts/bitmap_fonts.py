@@ -132,10 +132,10 @@ def group_lines() -> str:
     parts = ["        <!-- bf-groups:begin -->"]
     for slug, opt_id, _ttf, _w, _key, _label in BITMAP_FONTS:
         y_transform = (
-            "([CONFIGURATION.timePosition] == 0 ? 70 : "
+            "([CONFIGURATION.timePosition] == 0 ? 55 : "
             "([CONFIGURATION.timePosition] == 1 ? 175 : "
-            "([CONFIGURATION.timePosition] == 2 ? 290 : "
-            "([CONFIGURATION.timePosition] == 3 ? 45 : 305))))"
+            "([CONFIGURATION.timePosition] == 2 ? 275 : "
+            "([CONFIGURATION.timePosition] == 3 ? 35 : 295))))"
         )
         alpha_expr = f"([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
         # TimeText forbids Transform children (only Variant + Font/BitmapFont).
@@ -144,7 +144,7 @@ def group_lines() -> str:
             f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}">\n'
             f'            <Transform target="alpha" value="{alpha_expr}" />\n'
             f'            <Transform target="y" value="{y_transform}" />\n'
-            f'            <DigitalClock x="0" y="0" width="450" height="450">\n'
+            f'            <DigitalClock x="0" y="0" width="450" height="100">\n'
             f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
             f'                        x="0" y="0" width="450" height="100" alpha="255">\n'
             f'                <Variant mode="AMBIENT" target="alpha" value="0" />\n'

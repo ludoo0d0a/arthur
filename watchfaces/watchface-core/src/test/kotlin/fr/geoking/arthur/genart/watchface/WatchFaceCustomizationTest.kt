@@ -55,8 +55,10 @@ class WatchFaceCustomizationTest {
             WatchFaceCustomization.ClockFont.fromOptionId("5"),
         )
         assertEquals("1", WatchFaceCustomization.TimePosition.Center.optionId)
-        assertEquals(70, WatchFaceCustomization.TimePosition.fromOptionId("0").timeTextY)
-        assertEquals(290, WatchFaceCustomization.TimePosition.fromOptionId("2").timeTextY)
+        assertEquals(55, WatchFaceCustomization.TimePosition.fromOptionId("0").timeTextY)
+        assertEquals(275, WatchFaceCustomization.TimePosition.fromOptionId("2").timeTextY)
+        assertEquals(35, WatchFaceCustomization.TimePosition.fromOptionId("3").timeTextY)
+        assertEquals(295, WatchFaceCustomization.TimePosition.fromOptionId("4").timeTextY)
         assertEquals("0", WatchFaceCustomization.DisplayStyle.Digital.optionId)
         assertEquals(96, WatchFaceCustomization.TypeScale.Classic.fontSize)
         assertEquals("CONDENSED", WatchFaceCustomization.ClockFont.Condensed.width)

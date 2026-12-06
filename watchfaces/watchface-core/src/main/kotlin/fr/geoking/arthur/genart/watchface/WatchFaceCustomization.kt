@@ -84,11 +84,11 @@ object WatchFaceCustomization {
     }
 
     enum class TimePosition(val optionId: String, val timeTextY: Int) {
-        Upper("0", 70),
+        Upper("0", 55),
         Center("1", 175),
-        Lower("2", 290),
-        Top("3", 45),
-        Bottom("4", 305),
+        Lower("2", 275),
+        Top("3", 35),
+        Bottom("4", 295),
         ;
 
         companion object {

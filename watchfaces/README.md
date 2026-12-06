@@ -38,7 +38,7 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | — |
 
 Shared editor (shared-template faces): 5 art palettes · 5 time positions · **Device / 12-hour / 24-hour** time format · **Digital / Analog** · type size · **theme time colors** · **time fonts** (Device / Light / Medium / Bold / Condensed) · Flavors. Futurist retains its six background choices and custom color controls.
-Seasons adds Spring/Autumn/Winter engines, weather strip, and one complication slot.
+Seasons uses **4 season palettes** (Spring / Summer / Autumn / Winter), weather strip, season name under the complication, and one complication slot.
 
 ### Asset paths (per slug)
 
@@ -120,7 +120,7 @@ Warm sparks over a dusk dial.
 
 Spring, autumn, and winter washes with weather + Flavors.
 
-- **Palettes:** Spring · Autumn · Winter · Summer · Frost
+- **Palettes:** Spring · Summer · Autumn · Winter
 - **Flavors:** Spring Digital · Autumn Digital · Winter Analog
 - **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
 - **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`

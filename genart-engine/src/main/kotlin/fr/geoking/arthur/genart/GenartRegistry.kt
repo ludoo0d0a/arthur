@@ -76,6 +76,7 @@ import fr.geoking.arthur.genart.engines.DogStretchEngine
 import fr.geoking.arthur.genart.engines.PandaBambooEngine
 import fr.geoking.arthur.genart.engines.PandaRollEngine
 import fr.geoking.arthur.genart.engines.SeasonSpringWashEngine
+import fr.geoking.arthur.genart.engines.SeasonSummerWashEngine
 import fr.geoking.arthur.genart.engines.SeasonAutumnWashEngine
 import fr.geoking.arthur.genart.engines.SeasonWinterWashEngine
 import fr.geoking.arthur.genart.engines.FrostedWindowDawnEngine
@@ -333,6 +334,7 @@ import fr.geoking.arthur.genart.stills.DogStretchStill
 import fr.geoking.arthur.genart.stills.PandaBambooStill
 import fr.geoking.arthur.genart.stills.PandaRollStill
 import fr.geoking.arthur.genart.stills.SeasonSpringWashStill
+import fr.geoking.arthur.genart.stills.SeasonSummerWashStill
 import fr.geoking.arthur.genart.stills.SeasonAutumnWashStill
 import fr.geoking.arthur.genart.stills.SeasonWinterWashStill
 import fr.geoking.arthur.genart.stills.FrostedWindowDawnStill
@@ -2431,6 +2433,17 @@ object GenartRegistry {
             },
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SeasonSpringWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SeasonSummerWash,
+            stableId = "genart.seasonsummerwash",
+            title = "#257 - Lavis d'été",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SeasonSummerWashEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SeasonSummerWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
         ),
         GenartEngineDescriptor(

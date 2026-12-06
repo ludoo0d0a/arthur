@@ -105,7 +105,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 - Grow catalog from `GenartRegistry.watchSafeEngines()` only
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
-- [x] **Genart Seasons** — Spring / Autumn / Winter wash engines + weather strip
+- [x] **Genart Seasons** — Spring / Summer / Autumn / Winter wash engines + weather strip + season label
 - Styles a prevoir:
   - minimalist
   - digital

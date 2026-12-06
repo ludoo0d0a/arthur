@@ -178,6 +178,7 @@ Généré depuis `GenartRegistry` et la KDoc des moteurs.
 | 169 | [Lavis de printemps](seasonspringwash.md) | `genart.seasonspringwash` |
 | 170 | [Lavis d'automne](seasonautumnwash.md) | `genart.seasonautumnwash` |
 | 171 | [Lavis d'hiver](seasonwinterwash.md) | `genart.seasonwinterwash` |
+| 257 | [Lavis d'été](seasonsummerwash.md) | `genart.seasonsummerwash` |
 | 172 | [Fenêtre givrée à l'aube](frostedwindowdawn.md) | `genart.frostedwindowdawn` |
 | 173 | [Lueur de lanterne en papier](paperlantern.md) | `genart.paperlantern` |
 | 174 | [Lueur d'âtre](hearthglow.md) | `genart.hearthglow` |

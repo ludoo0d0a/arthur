@@ -168,7 +168,7 @@ encode_one() {
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
     -e "s|__DEFAULT_TYPE__|${def_type}|g" \
     "$template" >"$raw/watchface.xml"
-  python3 "$ROOT/watchfaces/scripts/configure_wff_template.py" "$raw/watchface.xml"
+  python3 "$ROOT/watchfaces/scripts/configure_wff_template.py" "$raw/watchface.xml" "$pcount"
 
   # Preview generation reads the freshly generated configuration and color values.
   python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
@@ -200,20 +200,16 @@ EOF
   fi
 
   # Ensure customization string resources exist (idempotent via rewrite of known keys).
-  python3 - "$strings" "$label0" "$label1" "$label2" "$label3" "$label4" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
+  python3 - "$strings" "$pcount" "$label0" "$label1" "$label2" "$label3" "$label4" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
 import re, sys
 from pathlib import Path
 path = Path(sys.argv[1])
-labels = sys.argv[2:7]
-clock_labels = sys.argv[7:12]
+pcount = int(sys.argv[2])
+labels = sys.argv[3:8]
+clock_labels = sys.argv[8:13]
 text = path.read_text()
 entries = {
     "cfg_palette": "Palette",
-    "cfg_palette_0": labels[0],
-    "cfg_palette_1": labels[1],
-    "cfg_palette_2": labels[2],
-    "cfg_palette_3": labels[3],
-    "cfg_palette_4": labels[4],
     "cfg_time_position": "Time position",
     "cfg_pos_top": "Top",
     "cfg_pos_upper": "Upper",
@@ -252,6 +248,11 @@ entries = {
     "flavor_winter_analog": "Winter Analog",
     "complication_one_label": "Info",
 }
+for i in range(min(pcount, 5)):
+    entries[f"cfg_palette_{i}"] = labels[i]
+# Drop leftover palette strings beyond this face's count (e.g. Seasons: 4).
+for i in range(pcount, 5):
+    text = re.sub(rf'\s*<string name="cfg_palette_{i}">.*?</string>\n?', "\n", text)
 for name, value in entries.items():
     pattern = rf'(<string name="{name}">)(.*?)(</string>)'
     repl = rf'\g<1>{value}\g<3>'

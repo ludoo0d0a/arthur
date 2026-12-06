@@ -67,24 +67,24 @@ internal object SeasonAutumnWashStill {
         paint.shader = null
 
         // Broad, translucent wash bands add the flowing painted atmosphere.
-        for (i in 0..3) {
-            val y = h * (0.39f + i * 0.145f)
+        for (i in 0..2) {
+            val y = h * (0.42f + i * 0.16f)
             val bend = (loopedFbm(t, radius = 1.1f + i * 0.1f, seedOffset = 43 + i * 17) - 0.5f) * minDim * 0.16f
             val band = Path().apply {
                 moveTo(-minDim * 0.12f, y)
                 cubicTo(w * 0.25f, y - minDim * 0.10f + bend, w * 0.62f, y + minDim * 0.10f - bend, w + minDim * 0.12f, y - minDim * 0.015f)
             }
             paint.style = Paint.Style.STROKE
-            paint.strokeWidth = minDim * (0.12f - i * 0.012f)
+            paint.strokeWidth = minDim * (0.12f - i * 0.014f)
             paint.strokeCap = Paint.Cap.ROUND
             paint.color = withAlpha(if (i % 2 == 0) amber else russet, (24 * dim).toInt())
             canvas.drawPath(band, paint)
         }
         paint.style = Paint.Style.FILL
 
-        // Drifting maple-like leaves with softly rendered lobes and a fine central vein.
+        // Drifting maple-like leaves — sparse for Wear WebP decode budget.
         val leafColors = intArrayOf(0xFFE5A84B.toInt(), 0xFFA3281E.toInt(), 0xFFE8B86D.toInt(), 0xFFD96624.toInt(), 0xFFC9783A.toInt())
-        for (i in 0 until 12) {
+        for (i in 0 until 7) {
             val seed = i * 97 + 5
             val phaseOffset = (i * 0.6180339f) % 1f
             val fall = (t + phaseOffset) % 1f
@@ -114,7 +114,7 @@ internal object SeasonAutumnWashStill {
         }
 
         // Tiny floating dust glints near the sun.
-        for (i in 0 until 9) {
+        for (i in 0 until 5) {
             val n = loopedFbm(t, radius = 1.25f, seedOffset = i * 31 + 137)
             val x = w * ((0.08f + i * 0.103f + (n - 0.5f) * 0.05f) % 1f)
             val y = h * (0.2f + (i % 5) * 0.13f + 0.025f * sin(t * 2f * PI.toFloat() + i))

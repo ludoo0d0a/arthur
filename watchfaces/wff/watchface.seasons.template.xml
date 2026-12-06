@@ -13,7 +13,6 @@
       <ListOption id="1" displayName="cfg_palette_1" icon="prev_palette_1" />
       <ListOption id="2" displayName="cfg_palette_2" icon="prev_palette_2" />
       <ListOption id="3" displayName="cfg_palette_3" icon="prev_palette_3" />
-      <ListOption id="4" displayName="cfg_palette_4" icon="prev_palette_4" />
     </ListConfiguration>
     <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="__DEFAULT_POSITION__">
       <ListOption id="3" displayName="cfg_pos_top" icon="prev_pos_3" />
@@ -71,11 +70,11 @@
         </ComplicationSlot>
       </Flavor>
       <Flavor id="flavor_autumn_digital" displayName="flavor_autumn_digital" icon="prev_flavor_autumn_digital">
-        <Configuration id="palette" optionId="1" />
+        <Configuration id="palette" optionId="2" />
         <Configuration id="displayStyle" optionId="0" />
         <Configuration id="typeScale" optionId="1" />
         <Configuration id="clockFont" optionId="2" />
-        <Configuration id="clockColor" optionId="2" />
+        <Configuration id="clockColor" optionId="3" />
         <Configuration id="timePosition" optionId="1" />
         <ComplicationSlot slotId="0">
           <DefaultProviderPolicy
@@ -84,9 +83,9 @@
         </ComplicationSlot>
       </Flavor>
       <Flavor id="flavor_winter_analog" displayName="flavor_winter_analog" icon="prev_flavor_winter_analog">
-        <Configuration id="palette" optionId="2" />
+        <Configuration id="palette" optionId="3" />
         <Configuration id="displayStyle" optionId="1" />
-        <Configuration id="clockColor" optionId="3" />
+        <Configuration id="clockColor" optionId="4" />
         <Configuration id="timePosition" optionId="1" />
         <ComplicationSlot slotId="0">
           <DefaultProviderPolicy
@@ -623,6 +622,44 @@
         </PartText>
       </Complication>
     </ComplicationSlot>
+
+    <!-- Season name under the complication (palette-gated). -->
+    <Group x="290" y="408" width="120" height="24" name="season_label_0">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 0 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Spring</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_1">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 1 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Summer</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_2">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 2 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Autumn</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_3">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 3 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Winter</Font>
+        </Text>
+      </PartText>
+    </Group>
 
   </Scene>
 </WatchFace>

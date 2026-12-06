@@ -136,6 +136,7 @@ class GenartCatalogTest {
         assertEquals(GenartEngineId.DogStretch, GenartCatalog.engineForId("genart.dogstretch"))
         assertEquals(GenartEngineId.PandaRoll, GenartCatalog.engineForId("genart.pandaroll"))
         assertEquals(GenartEngineId.SeasonSpringWash, GenartCatalog.engineForId("genart.seasonspringwash"))
+        assertEquals(GenartEngineId.SeasonSummerWash, GenartCatalog.engineForId("genart.seasonsummerwash"))
         assertEquals(GenartEngineId.SeasonAutumnWash, GenartCatalog.engineForId("genart.seasonautumnwash"))
         assertEquals(GenartEngineId.SeasonWinterWash, GenartCatalog.engineForId("genart.seasonwinterwash"))
         assertEquals(GenartEngineId.FrostedWindowDawn, GenartCatalog.engineForId("genart.frostedwindowdawn"))

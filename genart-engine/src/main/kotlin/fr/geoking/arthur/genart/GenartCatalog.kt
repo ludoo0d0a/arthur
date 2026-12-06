@@ -171,6 +171,7 @@ enum class GenartEngineId {
     DogStretch,
     PandaRoll,
     SeasonSpringWash,
+    SeasonSummerWash,
     SeasonAutumnWash,
     SeasonWinterWash,
     FrostedWindowDawn,

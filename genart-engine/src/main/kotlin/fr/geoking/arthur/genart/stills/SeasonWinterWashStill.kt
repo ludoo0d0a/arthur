@@ -67,7 +67,7 @@ internal object SeasonWinterWashStill {
         paint.shader = null
 
         // Snow motes have staggered phases so the still feels like a moment in the loop.
-        for (i in 0 until 26) {
+        for (i in 0 until 14) {
             val seed = i * 97 + 5
             val n = loopedFbm(t01, radius = 1.1f, octaves = 2, seedOffset = seed)
             val baseX = fract(i * 0.618034f + 0.13f)

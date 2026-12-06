@@ -8,22 +8,23 @@ import fr.geoking.arthur.genart.GenartEngineId
  * Interactive motion on device is a pre-baked WebP ([WffBakeConfig]); these fields
  * configure the offline baker, not a live Canvas renderer.
  *
- * Customization: each face bakes [WatchFaceCustomization.PALETTE_COUNT] palette
- * variants from [paletteGenerations]. Optional [paletteEngineIds] lets a face use
- * a different engine per palette (e.g. Seasons: Spring / Autumn / Winter).
+ * Customization: each face bakes palette variants from [paletteGenerations]
+ * (typically [WatchFaceCustomization.PALETTE_COUNT]; Seasons uses 4).
+ * Optional [paletteEngineIds] lets a face use a different engine per palette
+ * (e.g. Seasons: Spring / Summer / Autumn / Winter).
  * Defaults for the other WFF axes are shared option ids from
  * [WatchFaceCustomization].
  */
 data class GenartWatchFaceConfig(
     val engineId: GenartEngineId,
     /**
-     * At least [WatchFaceCustomization.PALETTE_COUNT] generation seeds; hand-authored faces may offer more.
+     * Generation seeds for baked palette variants (3–5 typical).
      * Index 0 is the default / screenshot / preview palette.
      */
     val paletteGenerations: List<Long>,
     /**
-     * When set, must have [WatchFaceCustomization.PALETTE_COUNT] engines —
-     * one per palette index. When null, every palette uses [engineId].
+     * When set, must match [paletteGenerations] size — one engine per palette.
+     * When null, every palette uses [engineId].
      */
     val paletteEngineIds: List<GenartEngineId>? = null,
     val defaultTimePosition: WatchFaceCustomization.TimePosition =
@@ -40,9 +41,8 @@ data class GenartWatchFaceConfig(
     val bakeSizePx: Int = 320,
 ) {
     init {
-        require(paletteGenerations.size >= WatchFaceCustomization.PALETTE_COUNT) {
-            "paletteGenerations must have at least ${WatchFaceCustomization.PALETTE_COUNT} seeds, " +
-                "got ${paletteGenerations.size}"
+        require(paletteGenerations.size >= 3) {
+            "paletteGenerations must have at least 3 seeds, got ${paletteGenerations.size}"
         }
         paletteEngineIds?.let { engines ->
             require(engines.size == paletteGenerations.size) {
@@ -52,7 +52,7 @@ data class GenartWatchFaceConfig(
         }
     }
 
-    /** Number of baked variants (5 on shared faces; hand-authored faces may offer more). */
+    /** Number of baked variants (5 on shared faces; 4 on Seasons). */
     val paletteCount: Int get() = paletteGenerations.size
 
     /** Default / primary generation (palette index 0). */
@@ -75,7 +75,7 @@ data class GenartWatchFaceConfig(
         val engine = engineIdAt(paletteIndex)
         return copy(
             engineId = engine,
-            paletteGenerations = List(WatchFaceCustomization.PALETTE_COUNT) { gen },
+            paletteGenerations = List(paletteCount) { gen },
             paletteEngineIds = null,
         )
     }
@@ -83,7 +83,7 @@ data class GenartWatchFaceConfig(
     /** Copy with a single active generation (for bakers that take one seed). */
     fun withGeneration(generation: Long): GenartWatchFaceConfig =
         copy(
-            paletteGenerations = List(WatchFaceCustomization.PALETTE_COUNT) { generation },
-            paletteEngineIds = paletteEngineIds?.take(WatchFaceCustomization.PALETTE_COUNT),
+            paletteGenerations = List(paletteCount) { generation },
+            paletteEngineIds = paletteEngineIds?.take(paletteCount),
         )
 }

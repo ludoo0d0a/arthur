@@ -1,5 +1,6 @@
 package fr.geoking.arthur.genart.watchface
 
+import fr.geoking.arthur.genart.GenartEngineId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -8,10 +9,15 @@ import org.junit.Test
 class WatchFaceCustomizationTest {
 
     @Test
-    fun catalogExposesFivePalettesPerFace() {
+    fun catalogExposesPalettesPerFace() {
         assertTrue(WatchFaceScreenshotCatalog.entries.isNotEmpty())
         for (entry in WatchFaceScreenshotCatalog.entries) {
-            assertTrue(entry.config.paletteCount >= WatchFaceCustomization.PALETTE_COUNT)
+            val expected = when (entry.slug) {
+                "seasons" -> 4
+                "futurist" -> 6
+                else -> WatchFaceCustomization.PALETTE_COUNT
+            }
+            assertEquals(expected, entry.config.paletteCount)
             assertEquals(
                 entry.config.paletteGenerations.size,
                 entry.paletteLabels.size,
@@ -21,6 +27,24 @@ class WatchFaceCustomizationTest {
                 assertEquals(entry.config.paletteGenerations.size, engines.size)
             }
         }
+    }
+
+    @Test
+    fun seasonsPalettesMatchFourSeasons() {
+        val seasons = WatchFaceScreenshotCatalog.entries.first { it.slug == "seasons" }
+        assertEquals(
+            listOf("Spring", "Summer", "Autumn", "Winter"),
+            seasons.paletteLabels,
+        )
+        assertEquals(
+            listOf(
+                GenartEngineId.SeasonSpringWash,
+                GenartEngineId.SeasonSummerWash,
+                GenartEngineId.SeasonAutumnWash,
+                GenartEngineId.SeasonWinterWash,
+            ),
+            seasons.config.paletteEngineIds,
+        )
     }
 
     @Test

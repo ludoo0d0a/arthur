@@ -4,8 +4,9 @@
     <string name="watch_face_name">Seasons</string>
     <string name="cfg_palette">Palette</string>
     <string name="cfg_palette_0">Spring</string>
-    <string name="cfg_palette_1">Autumn</string>
-    <string name="cfg_palette_2">Winter</string>
+    <string name="cfg_palette_1">Summer</string>
+    <string name="cfg_palette_2">Autumn</string>
+    <string name="cfg_palette_3">Winter</string>
     <string name="cfg_time_position">Time position</string>
     <string name="cfg_pos_upper">Upper</string>
     <string name="cfg_pos_center">Center</string>
@@ -28,9 +29,9 @@
     <string name="cfg_clock_color">Time color</string>
     <string name="cfg_clock_color_0">Soft White</string>
     <string name="cfg_clock_color_1">Spring</string>
-    <string name="cfg_clock_color_2">Autumn</string>
-    <string name="cfg_clock_color_3">Winter</string>
-    <string name="cfg_clock_color_4">Leaf Gold</string>
+    <string name="cfg_clock_color_2">Summer</string>
+    <string name="cfg_clock_color_3">Autumn</string>
+    <string name="cfg_clock_color_4">Winter</string>
     <string name="cfg_clock_font">Time font</string>
     <string name="cfg_clock_font_device">Device</string>
     <string name="cfg_clock_font_light">Light</string>
@@ -41,8 +42,6 @@
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>
     <string name="cfg_clock_font_jetbrains">JetBrains Mono</string>
-    <string name="cfg_palette_3">Summer</string>
-    <string name="cfg_palette_4">Frost</string>
     <string name="cfg_pos_top">Top</string>
     <string name="cfg_pos_bottom">Bottom</string>
     <string name="cfg_time_format">Time format</string>

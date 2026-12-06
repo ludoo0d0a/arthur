@@ -13,7 +13,6 @@
       <ListOption id="1" displayName="cfg_palette_1" icon="prev_palette_1" />
       <ListOption id="2" displayName="cfg_palette_2" icon="prev_palette_2" />
       <ListOption id="3" displayName="cfg_palette_3" icon="prev_palette_3" />
-      <ListOption id="4" displayName="cfg_palette_4" icon="prev_palette_4" />
     </ListConfiguration>
     <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="1">
       <ListOption id="3" displayName="cfg_pos_top" icon="prev_pos_3" />
@@ -39,9 +38,9 @@
     <ColorConfiguration id="clockColor" displayName="cfg_clock_color" defaultValue="0">
       <ColorOption id="0" displayName="cfg_clock_color_0" icon="prev_clock_color_0" colors="#ffffffff #ffcccccc #ffffffff" />
       <ColorOption id="1" displayName="cfg_clock_color_1" icon="prev_clock_color_1" colors="#ffdcfce7 #ff86efac #ffdcfce7" />
-      <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="#fffed7aa #fffdba74 #fffed7aa" />
-      <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="#ffe0f2fe #ffbae6fd #ffe0f2fe" />
-      <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="#fffef08a #fffde047 #fffef08a" />
+      <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="#fffef9c3 #fffde047 #fffef9c3" />
+      <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="#fffed7aa #fffdba74 #fffed7aa" />
+      <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="#ffe0f2fe #ffbae6fd #ffe0f2fe" />
     </ColorConfiguration>
     <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">
       <ListOption id="0" displayName="cfg_clock_font_device" icon="prev_font_0" />
@@ -71,11 +70,11 @@
         </ComplicationSlot>
       </Flavor>
       <Flavor id="flavor_autumn_digital" displayName="flavor_autumn_digital" icon="prev_flavor_autumn_digital">
-        <Configuration id="palette" optionId="1" />
+        <Configuration id="palette" optionId="2" />
         <Configuration id="displayStyle" optionId="0" />
         <Configuration id="typeScale" optionId="1" />
         <Configuration id="clockFont" optionId="2" />
-        <Configuration id="clockColor" optionId="2" />
+        <Configuration id="clockColor" optionId="3" />
         <Configuration id="timePosition" optionId="1" />
         <ComplicationSlot slotId="0">
           <DefaultProviderPolicy
@@ -84,9 +83,9 @@
         </ComplicationSlot>
       </Flavor>
       <Flavor id="flavor_winter_analog" displayName="flavor_winter_analog" icon="prev_flavor_winter_analog">
-        <Configuration id="palette" optionId="2" />
+        <Configuration id="palette" optionId="3" />
         <Configuration id="displayStyle" optionId="1" />
-        <Configuration id="clockColor" optionId="3" />
+        <Configuration id="clockColor" optionId="4" />
         <Configuration id="timePosition" optionId="1" />
         <ComplicationSlot slotId="0">
           <DefaultProviderPolicy
@@ -205,19 +204,6 @@
           <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_3" alpha="0">
             <Variant mode="AMBIENT" target="alpha" value="255" />
             <Image resource="genart_ambient_3" />
-          </PartImage>
-        </Group>
-      </ListOption>
-<ListOption id="4">
-        <Group x="0" y="0" width="450" height="450" name="genart_p4">
-          <PartAnimatedImage x="0" y="0" width="450" height="450" name="genart_anim_4">
-            <Variant mode="AMBIENT" target="alpha" value="0" />
-            <AnimationController play="ON_VISIBLE" repeat="TRUE" resumePlayBack="TRUE" />
-            <AnimatedImage resource="genart_interactive_4" format="WEBP" thumbnail="genart_thumb_4" />
-          </PartAnimatedImage>
-          <PartImage x="0" y="0" width="450" height="450" name="genart_ambient_layer_4" alpha="0">
-            <Variant mode="AMBIENT" target="alpha" value="255" />
-            <Image resource="genart_ambient_4" />
           </PartImage>
         </Group>
       </ListOption>
@@ -1352,6 +1338,44 @@
         </PartText>
       </Complication>
     </ComplicationSlot>
+
+    <!-- Season name under the complication (palette-gated). -->
+    <Group x="290" y="408" width="120" height="24" name="season_label_0">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 0 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Spring</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_1">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 1 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Summer</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_2">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 2 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Autumn</Font>
+        </Text>
+      </PartText>
+    </Group>
+    <Group x="290" y="408" width="120" height="24" name="season_label_3">
+      <Transform target="alpha" value="([CONFIGURATION.palette] == 3 ? 255 : 0)" />
+      <Variant mode="AMBIENT" target="alpha" value="0" />
+      <PartText x="0" y="0" width="120" height="24">
+        <Text align="CENTER" ellipsis="TRUE">
+          <Font family="SYNC_TO_DEVICE" size="16" weight="NORMAL" slant="NORMAL" color="[CONFIGURATION.clockColor.0]">Winter</Font>
+        </Text>
+      </PartText>
+    </Group>
 
   </Scene>
 </WatchFace>

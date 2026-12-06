@@ -47,7 +47,7 @@ internal fun SeasonWinterWashEngine(
     modifier: Modifier = Modifier,
 ) {
     val count = qualityCount(quality, low = 4, medium = 7, high = 11)
-    val flakeCount = qualityCount(quality, low = 12, medium = 22, high = 34)
+    val flakeCount = qualityCount(quality, low = 8, medium = 14, high = 20)
     val flakes = remember(flakeCount) {
         List(flakeCount) { i ->
             WinterFlake(

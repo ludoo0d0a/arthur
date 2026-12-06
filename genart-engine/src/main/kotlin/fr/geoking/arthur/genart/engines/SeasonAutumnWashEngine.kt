@@ -107,9 +107,10 @@ internal fun SeasonAutumnWashEngine(
     speed: Float,
     modifier: Modifier = Modifier,
 ) {
-    val washCount = qualityCount(quality, low = 4, medium = 7, high = 11)
-    val leafCount = qualityCount(quality, low = 10, medium = 18, high = 28)
-    val dustCount = qualityCount(quality, low = 8, medium = 14, high = 22)
+    // Keep particle counts modest — autumn leaves are path-heavy and freeze Wear when dense.
+    val washCount = qualityCount(quality, low = 3, medium = 4, high = 6)
+    val leafCount = qualityCount(quality, low = 5, medium = 8, high = 12)
+    val dustCount = qualityCount(quality, low = 4, medium = 7, high = 10)
 
     val leaves = remember(leafCount) { generateLeaves(leafCount) }
     val dustMotes = remember(dustCount) { generateDustMotes(dustCount) }

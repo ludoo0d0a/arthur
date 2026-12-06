@@ -24,6 +24,8 @@ def expand_palettes(xml: str) -> str:
     for palette_id in (3, 4):
         option = match.group(0)
         option = option.replace('<ListOption id="2">', f'<ListOption id="{palette_id}">', 1)
+        # Group names end in `_p<index>` (not `_2`), so rename them explicitly.
+        option = option.replace('name="genart_p2"', f'name="genart_p{palette_id}"', 1)
         option = re.sub(r'_2(?=[" ])', f'_{palette_id}', option)
         additions.append(option)
 
@@ -52,7 +54,8 @@ def expand_time_formats(xml: str) -> str:
                     '<TimeText ', f'<TimeText hourFormat="{hour_format}" ',
                 )
             alternatives.append(
-                f'<Group x="0" y="0" width="450" height="450">\n'
+                # WFF XSD requires a non-empty, unique name on every Group.
+                f'<Group x="0" y="0" width="450" height="450" name="time_format_{index}_{option_id}">\n'
                 f'  <Transform target="alpha" value="([CONFIGURATION.timeFormat] == {option_id} ? 255 : 0)" />\n'
                 f'  {formatted_clock}\n'
                 f'</Group>'
@@ -61,12 +64,23 @@ def expand_time_formats(xml: str) -> str:
     return xml
 
 
+def validate_group_names(root: ET.Element) -> None:
+    """WFF XSD requires every Group to have a unique, non-empty name."""
+    names = [group.get("name") for group in root.iter("Group")]
+    missing = names.count(None) + names.count("")
+    if missing:
+        raise ValueError(f"{missing} Group element(s) missing a name")
+    duplicates = {name for name in names if names.count(name) > 1}
+    if duplicates:
+        raise ValueError(f"duplicate Group name(s): {sorted(duplicates)}")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: configure_wff_template.py <watchface.xml>")
     path = Path(sys.argv[1])
     xml = expand_time_formats(expand_palettes(path.read_text()))
-    ET.fromstring(xml)
+    validate_group_names(ET.fromstring(xml))
     path.write_text(xml)
 
 

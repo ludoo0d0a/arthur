@@ -156,6 +156,7 @@ tasks.register<Exec>("validateWffMemory") {
             ":watchfaces:face-fireflies",
             ":watchfaces:face-silk",
             ":watchfaces:face-seasons",
+            ":watchfaces:face-futurist",
         )
     if (slug.isNotEmpty()) {
         dependsOn(":watchfaces:face-$slug:assembleDebug")

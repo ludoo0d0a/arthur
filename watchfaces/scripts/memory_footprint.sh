@@ -91,7 +91,7 @@ resolve_slug_apk() {
   return 1
 }
 
-ALL_SLUGS=(aurora nebula fireflies silk seasons)
+ALL_SLUGS=(aurora nebula fireflies silk seasons futurist)
 
 packages=()
 mode=""

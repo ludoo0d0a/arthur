@@ -159,6 +159,13 @@ Soft silk folds on a calm dial.
 # Bake WFF WebP/PNG + watchface.xml for one face
 ./gradlew bakeWffAssets -PwffBakeSlug=aurora
 
+# Validate watchface.xml against the official WFF XSD (google/watchface)
+./gradlew validateWffXml -PwffXmlSlug=aurora
+# or all faces:
+./gradlew validateWffXml
+# or script directly:
+watchfaces/scripts/wff-validate.sh --slug aurora
+
 # Memory footprint (Google play-validations; ambient ≤10MB / active ≤100MB)
 ./gradlew validateWffMemory -PwffMemorySlug=aurora
 # or all faces:
@@ -191,7 +198,7 @@ python3 watchfaces/scripts/play_pipeline.py checklist --slug aurora
 ## Regenerate previews and assets
 
 Everything under `watchfaces/face-<slug>/src/main/res/` that is not hand-written is generated.
-One command runs steps 1, 4, 5 (and 6 with `--listings`):
+One command runs steps 1–2, 4, 5 (and 6 with `--listings`):
 
 ```bash
 watchfaces/scripts/regen-assets.sh                  # all faces
@@ -209,6 +216,11 @@ Or run the steps by hand, in this order (each reads the output of the previous o
 | 4 | Store stills (interactive / ambient / wear shots) | `./gradlew generateWatchFaceScreenshots` | `screenshots/watchfaces/<slug>/…` |
 | 5 | Loop MP4 | `watchfaces/scripts/encode_loop_videos.sh` | `screenshots/watchfaces/<slug>/loop.mp4` |
 | 6 | Play listing texts + feature graphic | `python3 watchfaces/scripts/gen_listing_assets.py` | `playstore/watchfaces/<slug>/…`, `doc/playstore/…` |
+
+`regen-assets.sh` validates each generated `watchface.xml` between steps 1 and 4
+with the official WFF XSD validator from
+[google/watchface](https://github.com/google/watchface/tree/main/third_party/wff).
+Run it by hand with `./gradlew validateWffXml [-PwffXmlSlug=<slug>]`.
 
 Step 1 needs `ffmpeg` (or `cwebp` + `webpmux`) and Pillow for step 2–3 (`pip install Pillow`).
 `bakeWffAssets` (bake frames via `WffAssetBakeTest`) and the encode step are driven by

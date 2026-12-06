@@ -164,3 +164,31 @@ tasks.register<Exec>("validateWffMemory") {
         faceModules.forEach { dependsOn("$it:assembleDebug") }
     }
 }
+
+/**
+ * Official Watch Face Format XSD validator
+ * (https://github.com/google/watchface/tree/main/third_party/wff).
+ *
+ * Builds/caches `wff-validator.jar` under watchfaces/.tools/, then validates each
+ * face's `res/raw/watchface.xml` against its declared `format.version`
+ * (manifest property; falls back to 5). Pass `-PwffXmlSlug=aurora` or omit for all.
+ * Run it after `bakeWffAssets`, since the bake regenerates watchface.xml.
+ */
+tasks.register<Exec>("validateWffXml") {
+    group = "watchfaces"
+    description =
+        "Validate face watchface.xml against the WFF XSD " +
+            "(-PwffXmlSlug=aurora|nebula|… or all)"
+    workingDir = rootProject.projectDir
+    val slug =
+        ((findProperty("wffXmlSlug") ?: findProperty("wffBakeSlug")) as String?)
+            ?.trim()
+            .orEmpty()
+    val args =
+        if (slug.isNotEmpty()) {
+            listOf("bash", "watchfaces/scripts/wff-validate.sh", "--slug", slug)
+        } else {
+            listOf("bash", "watchfaces/scripts/wff-validate.sh", "--all")
+        }
+    commandLine(args)
+}

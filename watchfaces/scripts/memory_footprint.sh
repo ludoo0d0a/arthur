@@ -45,6 +45,7 @@ ensure_jar() {
       cd "$REPO_DIR"
       git sparse-checkout set \
         play-validations \
+        third_party/wff/gradle \
         third_party/wff/specification/validator \
         third_party/wff/specification/documents
     )

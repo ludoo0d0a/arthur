@@ -97,6 +97,9 @@ jobs:
       - name: Bake WFF assets (${{ matrix.slug }})
         run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon
 
+      - name: Validate WFF XML (${{ matrix.slug }})
+        run: ./gradlew validateWffXml -PwffXmlSlug=${{ matrix.slug }} --no-daemon
+
       - name: Memory footprint (${{ matrix.slug }})
         run: ./gradlew validateWffMemory -PwffMemorySlug=${{ matrix.slug }} --no-daemon
 

@@ -4,9 +4,10 @@
 # Steps (in order):
 #   1. bakeWffAssets             genart WebP/ambient/thumb, watch_preview, option previews,
 #                                bitmap fonts, watchface.xml (hand-authored faces: genart_*_0 only)
-#   2. generateWatchFaceScreenshots   screenshots/watchfaces/<slug>/{interactive,ambient}.png
-#   3. encode_loop_videos   screenshots/watchfaces/<slug>/loop.mp4
-#   4. gen_listing_assets   Play listing texts + feature graphic (only with --listings)
+#   2. validateWffXml           watchface.xml against the official WFF XSD
+#   3. generateWatchFaceScreenshots   screenshots/watchfaces/<slug>/{interactive,ambient}.png
+#   4. encode_loop_videos   screenshots/watchfaces/<slug>/loop.mp4
+#   5. gen_listing_assets   Play listing texts + feature graphic (only with --listings)
 #
 # Usage:
 #   watchfaces/scripts/regen-assets.sh                    # all faces
@@ -50,29 +51,32 @@ GRADLE_ARGS=()
 [[ -n "$FACE" ]] && GRADLE_ARGS+=("-PwffBakeSlug=$FACE")
 [[ -n "$FRAMES" ]] && GRADLE_ARGS+=("-PwffBakeFrameCount=$FRAMES")
 
-echo "==> [1/4] bakeWffAssets ${FACE:-(all faces)}"
+echo "==> [1/5] bakeWffAssets ${FACE:-(all faces)}"
 ./gradlew bakeWffAssets ${GRADLE_ARGS[@]+"${GRADLE_ARGS[@]}"}
 
+echo "==> [2/5] validateWffXml ${FACE:-(all faces)}"
+./gradlew validateWffXml ${FACE:+-PwffXmlSlug=$FACE}
+
 if [[ "$SCREENSHOTS" == 1 ]]; then
-  echo "==> [2/4] generateWatchFaceScreenshots ${FACE:-(all faces)}"
+  echo "==> [3/5] generateWatchFaceScreenshots ${FACE:-(all faces)}"
   ./gradlew generateWatchFaceScreenshots ${FACE:+-PwffBakeSlug=$FACE}
 else
-  echo "==> [2/4] screenshots skipped"
+  echo "==> [3/5] screenshots skipped"
 fi
 
 if [[ "$VIDEOS" == 1 ]]; then
-  echo "==> [3/4] loop videos ${FACE:-(all faces)}"
+  echo "==> [4/5] loop videos ${FACE:-(all faces)}"
   watchfaces/scripts/encode_loop_videos.sh \
     "$ROOT/watchfaces/watchface-core/build/wff-bake" ${FACE:+"$FACE"}
 else
-  echo "==> [3/4] loop videos skipped"
+  echo "==> [4/5] loop videos skipped"
 fi
 
 if [[ "$LISTINGS" == 1 ]]; then
-  echo "==> [4/4] Play listing assets ${FACE:-(all faces)}"
+  echo "==> [5/5] Play listing assets ${FACE:-(all faces)}"
   python3 watchfaces/scripts/gen_listing_assets.py ${FACE:+--slug "$FACE"}
 else
-  echo "==> [4/4] Play listing assets skipped (use --listings)"
+  echo "==> [5/5] Play listing assets skipped (use --listings)"
 fi
 
 echo "Done."

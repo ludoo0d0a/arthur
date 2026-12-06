@@ -55,6 +55,12 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    Defaults: 360 px, 8 fps, 12 s loop (~96 frames × 3 palettes). Override with
    `-PwffBakeFrameCount=48` for faster iteration.
 
+   Validate the generated XML against the official WFF XSD before building:
+   ```bash
+   ./gradlew validateWffXml -PwffXmlSlug=<slug>
+   # or: watchfaces/scripts/wff-validate.sh --slug <slug>
+   ```
+
 7. **Build / install**
    ```bash
    ./gradlew :watchfaces:face-<slug>:assembleDebug
@@ -98,7 +104,7 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    data safety, trader status, etc.).
 
 12. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
-    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` + `validateWffMemory` before bundle.
+    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` + `validateWffXml` + `validateWffMemory` before bundle.
 
 ## Debug on Wear OS 5/6
 

@@ -88,6 +88,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 
 ### Battery & ambient quality
 
+- [x] **WFF XML gate** — `./gradlew validateWffXml` (official WFF XSD; CI on release)
 - [x] **Memory footprint gate** — `./gradlew validateWffMemory` (Google play-validations; CI on release)
 - User-selectable bake size / fps presets (Low / Balanced / Smooth)
 - True AOD path review on round + square (Chin devices)
@@ -130,7 +131,7 @@ Faces are **WFF resource-only** AABs. Genart motion is a **baked animated WebP**
 |------|--------|
 | Format | `PartAnimatedImage` + WebP + ambient PNG + `DigitalClock` |
 | Bake | `./gradlew bakeWffAssets` (`WffBakeConfig`: 360 px / 8 fps / 12 s) |
-| Validate | `./gradlew validateWffMemory` (Google [play-validations](https://github.com/google/watchface/tree/main/play-validations)) + Wear OS 5/6 emulator |
+| Validate | `./gradlew validateWffXml` (WFF XSD) + `./gradlew validateWffMemory` (Google [play-validations](https://github.com/google/watchface/tree/main/play-validations)) + Wear OS 5/6 emulator |
 
 ## Out of scope (for now)
 

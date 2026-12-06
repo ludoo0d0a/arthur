@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SA = ROOT / "scripts" / ".play-service-account.json"
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 VERSION = "1.0.0"
-SLUGS = ("aurora", "nebula", "fireflies", "silk", "seasons")
+SLUGS = ("aurora", "nebula", "fireflies", "silk", "seasons", "futurist")
 
 
 def resolve_sa() -> Path:

@@ -1,0 +1,7 @@
+Genart Futurist is a battery-first Wear OS watch face built from generative art.
+
+Sci-fi lattices and plasma glows drift across the dial. Multiple backgrounds (Lit Lattice, Vortex Glow, Plasma Nova, and more), classic or analog time, and discrete type size — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html

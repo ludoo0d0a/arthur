@@ -24,6 +24,7 @@ import {
 } from "./lib.mjs";
 import { runFlow } from "./run-flow.mjs";
 import { runPendingDeclarations } from "./fill-declarations.mjs";
+import { runStoreSettings } from "./fill-store-settings.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const slug = requireSlug(args);
@@ -157,7 +158,9 @@ async function main() {
 
   const needsCdp = stages.some(
     (s) =>
-      (s.kind === "flow" || s.kind === "live-declarations") &&
+      (s.kind === "flow" ||
+        s.kind === "live-declarations" ||
+        s.kind === "live-store-settings") &&
       requiresMet(cfg, s) &&
       !shouldSkip(cfg, s),
   );
@@ -214,6 +217,23 @@ async function main() {
             `Declarations still pending (Attention requise / Commencer remaining). Re-run --from declarations.`,
           );
         }
+      } else if (stage.kind === "live-store-settings") {
+        if (!session.browser) {
+          const conn = await connectConsoleBrowser(chromium);
+          conn.page.setDefaultTimeout(30000);
+          session = conn;
+        }
+        const result = await runStoreSettings({
+          slug,
+          cfg,
+          page: session.page,
+          browser: session.browser,
+          keepOpen: true,
+        });
+        session.page = result.page || session.page;
+        cfg = result.cfg || loadConfig(slug);
+        cfg = markDone(cfg, stage);
+        console.log(`  ✓ ${stage.id} done (category + contact verified)`);
       } else if (stage.kind === "flow") {
         if (!session.browser) {
           const conn = await connectConsoleBrowser(chromium);

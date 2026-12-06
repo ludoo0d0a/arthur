@@ -110,7 +110,8 @@ export class PageEngine {
   async click(step) {
     const loc = await this.resolveLocator(step, { op: "click" });
     if (!loc) return false;
-    await loc.click();
+    // Play Console modals/overlays often intercept normal clicks.
+    await loc.click({ force: true }).catch(() => loc.click({ timeout: 8000 }));
     return true;
   }
 

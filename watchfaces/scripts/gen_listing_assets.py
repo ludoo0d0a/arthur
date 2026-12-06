@@ -243,6 +243,22 @@ def write_wear_screenshots(slug: str, bg: tuple[int, int, int]) -> list[Path]:
     return written
 
 
+def write_icon_512(slug: str, meta: dict[str, object]) -> Path:
+    """Play listing / launcher icon (512×512 RGB) from interactive still."""
+    bg = meta["bg"]  # type: ignore[assignment]
+    out = ROOT / "playstore" / "watchfaces" / slug / "icon-512.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    dial = to_rgb(load_shot(slug, "interactive.png"), bg=bg)  # type: ignore[arg-type]
+    dial = scale_square(dial, 512)
+    dial.save(out, format="PNG", optimize=True)
+    # Keep screenshots/logo.png in sync when missing (matches older faces)
+    logo = ROOT / "screenshots" / "watchfaces" / slug / "logo.png"
+    if not logo.is_file():
+        logo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out, logo)
+    return out
+
+
 def write_feature_graphic(slug: str, meta: dict[str, object]) -> Path:
     bg = meta["bg"]  # type: ignore[assignment]
     accent = meta["accent"]  # type: ignore[assignment]
@@ -379,6 +395,8 @@ def generate_one(slug: str) -> None:
     print(f"→ {slug} ({meta['package']})")
     shots = write_wear_screenshots(slug, bg)  # type: ignore[arg-type]
     print(f"  wear screenshots: {len(shots)}")
+    icon = write_icon_512(slug, meta)
+    print(f"  icon: {icon.relative_to(ROOT)}")
     fg = write_feature_graphic(slug, meta)
     print(f"  feature graphic: {fg.relative_to(ROOT)}")
     pack = write_listing_pack(slug, meta)

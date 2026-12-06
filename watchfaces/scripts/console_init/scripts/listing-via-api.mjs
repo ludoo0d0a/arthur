@@ -51,7 +51,7 @@ const hasInteractive = fs.existsSync(path.join(shotsDir, "interactive.png"));
 if (!hasInteractive) {
   console.warn(
     `⊘ listing skipped — missing screenshots/watchfaces/${slug}/interactive.png\n` +
-      `  Generate first: watchfaces/scripts/regen-assets.sh --face ${slug}`,
+      `  Generate first: watchfaces/scripts/regen_assets.sh --face ${slug} --listings`,
   );
   // Exit 10 = soft skip (pipeline must not mark listing done)
   process.exit(10);

@@ -22,11 +22,11 @@
     {
       "id": "store-settings",
       "title": "Store settings (contact / category)",
-      "kind": "flow",
-      "flowKind": "store-settings",
+      "kind": "live-store-settings",
       "requires": ["hasAppId"],
       "skipIf": "initStatus.storeSettings=done|storeSettings.status=set",
-      "mark": "initStatus.storeSettings"
+      "mark": "initStatus.storeSettings",
+      "note": "Live fill: category (Personnalisation) + contact email/website. Verifies Console text before marking done."
     },
     {
       "id": "paid-app",

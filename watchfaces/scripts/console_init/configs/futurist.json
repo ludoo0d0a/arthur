@@ -18,7 +18,8 @@
       "fr-FR"
     ],
     "listingsDir": "doc/playstore/watchfaces/futurist/listings/1.0.0",
-    "note": "Upload listing via npm run listing after bootstrap — not Playwright file pickers."
+    "note": "Upload listing via npm run listing after bootstrap — not Playwright file pickers.",
+    "status": "uploaded"
   },
   "declarations": {
     "governmentApp": false,
@@ -140,7 +141,7 @@
     "declarations": "done",
     "storeSettings": "done",
     "paidApp": "done",
-    "listing": "pending"
+    "listing": "done"
   },
   "pricing": {
     "basePrice": "1.99",
@@ -159,6 +160,7 @@
     "email": "ludovic.valente@gmail.com",
     "website": "https://arthur.geoking.fr",
     "privacyPolicyUrl": "https://arthur.geoking.fr/privacy.html",
-    "status": "set"
+    "status": "set",
+    "categoryLabel": "Personnalisation"
   }
 }

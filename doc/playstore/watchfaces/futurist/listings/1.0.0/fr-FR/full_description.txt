@@ -1,0 +1,7 @@
+Genart Futurist est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
+
+Des grilles sci-fi et des plasma dérivent sur le cadran. Plusieurs fonds (Lit Lattice, Vortex Glow, Plasma Nova, et plus), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+
+Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
+
+Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html

@@ -205,7 +205,7 @@ Or run the steps by hand, in this order (each reads the output of the previous o
 |---|------|---------|--------|
 | 1 | Genart WebP / ambient / thumb, hands, `raw/watchface.xml` `UserConfigurations`, `cfg_*` strings | `./gradlew bakeWffAssets [-PwffBakeSlug=<slug>] [-PwffBakeFrameCount=48]` | `drawable-nodpi/genart_{interactive,ambient,thumb}_{0,1,2}`, `watch_preview.png`, `hand_*.png`, `raw/watchface.xml`, `values/strings.xml` |
 | 2 | Bitmap-font glyphs (OFL fonts) | `python3 watchfaces/scripts/bitmap_fonts.py` | `drawable-nodpi/bf_<font>_<glyph>.png`, `BitmapFonts` block in templates / `watchface.xml` |
-| 3 | Editor option icons (position / display / type size / font) | `python3 watchfaces/scripts/option_previews.py [slug ...]` | `drawable-nodpi/prev_{pos,display,type,font}_*.png` |
+| 3 | Editor option previews | `python3 watchfaces/scripts/option_previews.py [slug ...]` | `drawable-nodpi/prev_*.png` (palette, background, colors, position, display, type, font and flavors) |
 | 4 | Store stills (interactive / ambient / wear shots) | `./gradlew generateWatchFaceScreenshots` | `screenshots/watchfaces/<slug>/…` |
 | 5 | Loop MP4 | `watchfaces/scripts/encode_loop_videos.sh` | `screenshots/watchfaces/<slug>/loop.mp4` |
 | 6 | Play listing texts + feature graphic | `python3 watchfaces/scripts/gen_listing_assets.py` | `playstore/watchfaces/<slug>/…`, `doc/playstore/…` |
@@ -218,10 +218,21 @@ Step 1 needs `ffmpeg` (or `cwebp` + `webpmux`) and Pillow for step 2–3 (`pip i
 > **Hand-authored faces (`face-futurist`)** are in `WatchFaceScreenshotCatalog` (so stills, loop video and
 > Play assets work) but carry a `watchfaces/face-<slug>/.hand-authored` marker. With it, the bake scripts only
 > write `genart_{interactive,ambient,thumb}_{0,1,2}` + `watch_preview.png`, and **never** touch its `raw/watchface.xml`,
-> `strings.xml`, bitmap fonts, hands or option previews (`encode_wff_webp.sh`,
-> `bitmap_fonts.py`, `option_previews.py` skip it). Its own palettes (`prev_color_{0..4}.png`)
-> are swatches made once with Pillow; keep `res/` to what `watchface.xml`, `AndroidManifest.xml` and
-> `watch_face_info.xml` reference.
+> `strings.xml`, bitmap fonts or hands. Editor option previews are generated separately;
+> keep `res/` to what `watchface.xml`, `AndroidManifest.xml` and `watch_face_info.xml` reference.
+
+Editor previews use `prev_palette_<id>` for the five shared faces, `prev_background_<id>`
+and `prev_color_<id>` for Futurist, `prev_clock_color_<id>` for shared clock colors, and
+`prev_flavor_<suffix>` for flavor IDs (`flavor_<suffix>`). They live in each module's
+`drawable-nodpi` as PNGs no larger than 400×400. Check references, dimensions, XML and
+shared-template consistency after generating them:
+
+```bash
+python3 -m unittest discover -s watchfaces/scripts -p 'test_option_previews.py'
+```
+
+WFF v2 accepts the color-option and flavor `icon` attributes, but they are deprecated in
+newer WFF versions and modern Wear OS editors may ignore them; display varies by OS and editor.
 
 ## Full Play Procedure
 

@@ -3,12 +3,12 @@
 
     <UserConfigurations>
         <ListConfiguration id="background" displayName="cfg_background" defaultValue="0">
-            <ListOption id="0" displayName="cfg_background_0" icon="genart_thumb_0" />
-            <ListOption id="1" displayName="cfg_background_1" icon="genart_thumb_1" />
-            <ListOption id="2" displayName="cfg_background_2" icon="genart_thumb_2" />
-            <ListOption id="3" displayName="cfg_background_3" icon="genart_thumb_3" />
-            <ListOption id="4" displayName="cfg_background_4" icon="genart_thumb_4" />
-            <ListOption id="5" displayName="cfg_background_5" icon="genart_thumb_5" />
+            <ListOption id="0" displayName="cfg_background_0" icon="prev_background_0" />
+            <ListOption id="1" displayName="cfg_background_1" icon="prev_background_1" />
+            <ListOption id="2" displayName="cfg_background_2" icon="prev_background_2" />
+            <ListOption id="3" displayName="cfg_background_3" icon="prev_background_3" />
+            <ListOption id="4" displayName="cfg_background_4" icon="prev_background_4" />
+            <ListOption id="5" displayName="cfg_background_5" icon="prev_background_5" />
         </ListConfiguration>
         <ListConfiguration id="colors" displayName="cfg_colors" defaultValue="0">
             <ListOption id="0" displayName="cfg_colors_0" icon="prev_color_0" />

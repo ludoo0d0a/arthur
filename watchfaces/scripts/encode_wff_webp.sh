@@ -89,8 +89,8 @@ encode_one() {
   local values="$out_dir/values"
   mkdir -p "$drawable" "$raw" "$values"
 
-  # Hand-authored faces (marker file) only get the genart background assets
-  # (all palettes + watch_preview); their watchface.xml / strings / previews are never touched.
+  # Hand-authored faces keep their own XML and strings; refresh their previews
+  # after updating the background assets.
   local hand_authored=0 pcount
   pcount="$(meta_get "$meta" paletteCount "$PALETTE_COUNT")"
   [[ -f "$FACE_ROOT/face-$slug/.hand-authored" ]] && hand_authored=1
@@ -112,7 +112,8 @@ encode_one() {
 
   if [[ "$hand_authored" == 1 ]]; then
     cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
-    echo "OK $slug (hand-authored: genart_*_{0..N} + watch_preview only)"
+    python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
+    echo "OK $slug (hand-authored: genart_*_{0..N}, watch_preview and option previews)"
     return 0
   fi
 
@@ -121,9 +122,6 @@ encode_one() {
   cp -f "$drawable/genart_ambient_0.png" "$drawable/genart_ambient.png"
   cp -f "$drawable/genart_thumb_0.png" "$drawable/genart_thumb.png"
   cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
-
-  # Editor preview icons for position / display / type / font options
-  python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
 
   # Bundled OFL fonts → BitmapFont glyph PNGs + XML (idempotent; all faces)
   python3 "$ROOT/watchfaces/scripts/bitmap_fonts.py" >/dev/null
@@ -170,6 +168,9 @@ encode_one() {
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
     -e "s|__DEFAULT_TYPE__|${def_type}|g" \
     "$template" >"$raw/watchface.xml"
+
+  # Preview generation reads the freshly generated configuration and color values.
+  python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
 
   # Palette + clock-color labels from bake meta (shared cfg_* strings live in face strings.xml)
   local label0 label1 label2

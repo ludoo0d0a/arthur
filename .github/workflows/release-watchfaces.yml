@@ -20,7 +20,7 @@ on:
       face:
         description: 'Watch face to release (all = every face)'
         type: choice
-        options: [all, aurora, nebula, fireflies, silk, seasons]
+        options: [all, aurora, nebula, fireflies, silk, seasons, futurist]
         default: all
       track:
         description: 'Play Store track'

@@ -8,8 +8,7 @@ android {
     enableKotlin = false
 
     defaultConfig {
-        // Faces declare WFF format.version=5. minSdk 34 was set for v2 (PartAnimatedImage / WEBP);
-        // confirm the minimum API for v5 before relying on it.
+        // WFF format.version=2 features (e.g. PartAnimatedImage / WEBP) need API 34+.
         minSdk 34
         targetSdk 36
     }

@@ -16,7 +16,7 @@ Genart is baked at build time to animated WebP + ambient PNG via
 |------|------|
 | [WFF overview](https://developer.android.com/training/wearables/wff) | Format, versioning, publish |
 | [WatchFace reference](https://developer.android.com/reference/wear-os/wff/watch-face?version=5) | Root XML element |
-| [Flavors](https://developer.android.com/training/wearables/wff/user-configuration/flavor) | Companion presets (WFF v5) |
+| [Flavors](https://developer.android.com/training/wearables/wff/user-configuration/flavor) | Companion presets (WFF v2) |
 | [Weather data](https://developer.android.com/training/wearables/wff/weather) | `[WEATHER.*]` expressions |
 | [GitHub samples](https://github.com/android/wear-os-samples/tree/main/WatchFaceFormat) | SimpleDigital, SimpleAnalog, Complications, Flavors, Weather |
 | [Flavors sample XML](https://github.com/android/wear-os-samples/blob/main/WatchFaceFormat/Flavors/watchface/src/main/res/raw/watchface.xml) | Canonical `<Flavors>` + `ListConfiguration` shape |
@@ -243,7 +243,7 @@ shared-template consistency after generating them:
 python3 -m unittest discover -s watchfaces/scripts -p 'test_option_previews.py'
 ```
 
-WFF v5 still accepts the color-option and flavor `icon` attributes, but they are deprecated in
+WFF v2 accepts the color-option and flavor `icon` attributes, but they are deprecated in
 newer WFF versions and modern Wear OS editors may ignore them; display varies by OS and editor.
 
 ## Full Play Procedure

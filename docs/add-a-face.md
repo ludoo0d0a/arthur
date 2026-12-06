@@ -63,8 +63,8 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
 
 7. **Build / install**
    ```bash
-   ./gradlew :watchfaces:face-<slug>:assembleDebug
-   adb install -r watchfaces/face-<slug>/build/outputs/apk/debug/*.apk
+   ./gradlew :watchfaces:face-<slug>:assembleRelease
+   adb install -r watchfaces/face-<slug>/build/outputs/apk/release/*.apk
    ```
    Use a **Wear OS 5/6** emulator or device. Android Studio: Watch Face run config,
    or set the face from the picker. Logcat filter: `runtime`.

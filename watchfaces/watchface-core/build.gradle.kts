@@ -8,6 +8,9 @@ android {
     defaultConfig {
         minSdk = 30
     }
+    // Release-only: unit tests (Robolectric bake/screenshot) run on the release variant,
+    // so there is no debug variant to build or maintain for this module.
+    testBuildType = "release"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -55,7 +58,7 @@ afterEvaluate {
     val bakeWffFrames =
         screenshotTasks.any { it.contains("bakeWffFramePngs") || it.contains("bakeWffAssets") }
     if (generateScreenshots || bakeWffFrames) {
-        tasks.named<Test>("testDebugUnitTest").configure {
+        tasks.named<Test>("testReleaseUnitTest").configure {
             if (generateScreenshots && !bakeWffFrames) {
                 filter {
                     includeTestsMatching(
@@ -96,7 +99,7 @@ tasks.register("generateWatchFaceScreenshots") {
     description =
         "Bake interactive + ambient PNGs for each face into screenshots/watchfaces/<slug>/ " +
             "(-PwatchFaceScreenshotSize=450)"
-    dependsOn("testDebugUnitTest")
+    dependsOn("testReleaseUnitTest")
 }
 
 tasks.register("bakeWffFramePngs") {
@@ -104,7 +107,7 @@ tasks.register("bakeWffFramePngs") {
     description =
         "Bake WFF PNG frame sequences into build/wff-bake/<slug>/ " +
             "(-PwffBakeSlug=aurora -PwffBakeFrameCount=96)"
-    dependsOn("testDebugUnitTest")
+    dependsOn("testReleaseUnitTest")
 }
 
 tasks.register<Exec>("encodeWffWebp") {
@@ -148,7 +151,7 @@ tasks.register<Exec>("validateWffMemory") {
             listOf("bash", "watchfaces/scripts/memory_footprint.sh", "--all")
         }
     commandLine(args)
-    // Assemble debug APKs first so --slug/--all can resolve packages.
+    // Assemble release APKs first so --slug/--all can resolve packages.
     val faceModules =
         listOf(
             ":watchfaces:face-aurora",
@@ -159,9 +162,9 @@ tasks.register<Exec>("validateWffMemory") {
             ":watchfaces:face-futurist",
         )
     if (slug.isNotEmpty()) {
-        dependsOn(":watchfaces:face-$slug:assembleDebug")
+        dependsOn(":watchfaces:face-$slug:assembleRelease")
     } else {
-        faceModules.forEach { dependsOn("$it:assembleDebug") }
+        faceModules.forEach { dependsOn("$it:assembleRelease") }
     }
 }
 

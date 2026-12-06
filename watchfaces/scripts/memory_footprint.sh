@@ -69,11 +69,10 @@ ensure_jar() {
 
 resolve_slug_apk() {
   local slug="$1"
-  local debug="$ROOT/watchfaces/face-$slug/build/outputs/apk/debug"
   local release="$ROOT/watchfaces/face-$slug/build/outputs/apk/release"
   local aab="$ROOT/watchfaces/face-$slug/build/outputs/bundle/release"
   local f
-  for dir in "$debug" "$release"; do
+  for dir in "$release"; do
     if [[ -d "$dir" ]]; then
       f="$(find "$dir" -maxdepth 1 -name '*.apk' | head -1 || true)"
       if [[ -n "$f" ]]; then
@@ -123,7 +122,7 @@ if [[ "$mode" == "all" ]]; then
     if p="$(resolve_slug_apk "$s")"; then
       packages+=("$p")
     else
-      echo "Missing APK/AAB for $s — run: ./gradlew :watchfaces:face-$s:assembleDebug" >&2
+      echo "Missing APK/AAB for $s — run: ./gradlew :watchfaces:face-$s:assembleRelease" >&2
       exit 1
     fi
   done
@@ -131,7 +130,7 @@ elif [[ "$mode" == "slug" ]]; then
   if p="$(resolve_slug_apk "$slug")"; then
     packages+=("$p")
   else
-    echo "Missing APK/AAB for $slug — run: ./gradlew :watchfaces:face-$slug:assembleDebug" >&2
+    echo "Missing APK/AAB for $slug — run: ./gradlew :watchfaces:face-$slug:assembleRelease" >&2
     exit 1
   fi
 fi

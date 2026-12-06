@@ -170,7 +170,7 @@ watchfaces/scripts/wff-validate.sh --slug aurora
 ./gradlew validateWffMemory -PwffMemorySlug=aurora
 # or all faces:
 ./gradlew validateWffMemory
-# or script directly (after assembleDebug):
+# or script directly (after assembleRelease):
 watchfaces/scripts/memory_footprint.sh --slug aurora
 
 # Screenshots (interactive / ambient / wear slots)

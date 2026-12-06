@@ -71,11 +71,36 @@ jobs:
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
           echo "Selected faces: $(echo "$MATRIX" | jq -r '.include[].slug' | paste -sd, -)"
 
-  release:
+  # Warm the Gradle cache once, before the face matrix starts. Without this, every
+  # face job cold-resolves the same AGP/Kotlin artifacts from Maven Central in parallel
+  # and gets HTTP 429 (Too Many Requests). setup-gradle saves ~/.gradle at the end of
+  # this job; the face jobs restore it read-only-in-spirit (same key, cache hit).
+  warm-gradle:
     needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore / save Gradle home cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-home-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/*') }}
+          restore-keys: |
+            gradle-home-${{ runner.os }}-
+
+      - name: Resolve build classpaths once
+        run: ./gradlew :watchfaces:watchface-core:dependencies :watchfaces:face-aurora:dependencies --console=plain
+
+  release:
+    needs: [prepare, warm-gradle]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
+      # Cap concurrency so the face jobs don't burst Maven Central / services.gradle.org.
+      max-parallel: 2
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     name: Release ${{ matrix.slug }}
     env:
@@ -89,19 +114,43 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Restore only: the warm-gradle job owns saving the cache (avoids parallel writers).
+      - name: Restore Gradle home cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-home-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/wrapper/*') }}
+          restore-keys: |
+            gradle-home-${{ runner.os }}-
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
       - name: Install WebP / ffmpeg / Pillow tools
         run: |
+          # Runner images usually ship most of these; only run apt when something is missing.
+          if command -v ffmpeg >/dev/null && command -v cwebp >/dev/null \
+             && command -v webpmux >/dev/null && python3 -c 'import PIL' 2>/dev/null \
+             && fc-list | grep -qi dejavu; then
+            echo "WFF bake tools already present; skipping apt."
+            exit 0
+          fi
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg webp python3-pil fonts-dejavu-core
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg webp python3-pil fonts-dejavu-core
 
-      - name: Bake WFF assets (${{ matrix.slug }})
-        run: ./gradlew bakeWffAssets -PwffBakeSlug=${{ matrix.slug }} --no-daemon
-
-      - name: Validate WFF XML (${{ matrix.slug }})
-        run: ./gradlew validateWffXml -PwffXmlSlug=${{ matrix.slug }} --no-daemon
-
-      - name: Memory footprint (${{ matrix.slug }})
-        run: ./gradlew validateWffMemory -PwffMemorySlug=${{ matrix.slug }} --no-daemon
+      # One Gradle invocation: bake → XSD validate → memory check share configuration and
+      # the daemon instead of paying three cold JVM + configuration starts per face.
+      # Order matters: validation reads the watchface.xml that the bake regenerates.
+      - name: Bake, validate and check WFF (${{ matrix.slug }})
+        run: >-
+          ./gradlew bakeWffAssets validateWffXml validateWffMemory
+          -PwffBakeSlug=${{ matrix.slug }}
+          -PwffXmlSlug=${{ matrix.slug }}
+          -PwffMemorySlug=${{ matrix.slug }}
 
       # gk-release-play resolves VERSION_* from playstore/version.properties (Arthur phone app).
       # Faces use a separate floor — stage it for this job only (workspace, not committed).
@@ -117,7 +166,7 @@ jobs:
           aab_glob: '${{ matrix.dir }}/build/outputs/bundle/release/*.aab'
           google_services_path: 'watchfaces/.ci/google-services.json'
           whatsnew_script: geoking-tools/bin/whatsnew.py
-          unit_test_tasks: ':watchfaces:watchface-core:testDebugUnitTest'
+          unit_test_tasks: ':watchfaces:watchface-core:testReleaseUnitTest'
           gradle_version: wrapper
           java_version: '21'
           version_name_override: ${{ github.ref_type == 'tag' && github.ref_name || '' }}

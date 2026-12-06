@@ -27,7 +27,7 @@ The script diffs the working tree (staged + unstaged + untracked) and picks the 
 
 | Changed paths | Build |
 |---|---|
-| `watchfaces/**` only | touched `:watchfaces:face-<slug>:assembleDebug`; all faces when a watchface-wide file changed (`watchface-core`, `wff/`, `face-*.gradle`); plus `:watchfaces:watchface-core:compileDebugKotlin` when the baker changed |
+| `watchfaces/**` only | touched `:watchfaces:face-<slug>:assembleRelease`; all faces when a watchface-wide file changed (`watchface-core`, `wff/`, `face-*.gradle`); plus `:watchfaces:watchface-core:compileReleaseKotlin` when the baker changed |
 | `genart-engine/**`, `shared/**`, `fractal/**`, `androidApp/**`, `composeApp/**`, Gradle build config (`gradle/`, `settings.gradle.kts`, root `build.gradle.kts`, `gradle.properties`, `buildSrc/`) | **full**: `:androidApp:assembleFullDebug`; plus `:watchfaces:watchface-core:compileDebugKotlin` when the engine/build config changed, plus faces when watchfaces also changed |
 | docs, listings, screenshots, CI, IDE config, tooling scripts | nothing |
 | anything unclassified | full (safe default) |

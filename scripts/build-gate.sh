@@ -190,17 +190,17 @@ case "$MODE" in
     MODE_LABEL="full (app / shared code changed)"
     tasks+=(":androidApp:assembleFullDebug")
     # The WFF baker is the other consumer of the shared genart engine.
-    [[ "$engine" == 1 ]] && tasks+=(":watchfaces:watchface-core:compileDebugKotlin")
+    [[ "$engine" == 1 ]] && tasks+=(":watchfaces:watchface-core:compileReleaseKotlin")
     for s in ${faces[@]+"${faces[@]}"}; do
-      tasks+=(":watchfaces:face-$s:assembleDebug")
+      tasks+=(":watchfaces:face-$s:assembleRelease")
     done
     ;;
   watchfaces)
     MODE_LABEL="watchfaces only"
     for s in ${faces[@]+"${faces[@]}"}; do
-      tasks+=(":watchfaces:face-$s:assembleDebug")
+      tasks+=(":watchfaces:face-$s:assembleRelease")
     done
-    [[ "$baker" == 1 ]] && tasks+=(":watchfaces:watchface-core:compileDebugKotlin")
+    [[ "$baker" == 1 ]] && tasks+=(":watchfaces:watchface-core:compileReleaseKotlin")
     ;;
 esac
 

@@ -19,12 +19,6 @@ android {
             // Critical: do not strip WFF drawables / raw XML.
             shrinkResources false
         }
-        debug {
-            applicationIdSuffix ".debug"
-            debuggable true
-            minifyEnabled false
-            shrinkResources false
-        }
     }
 
     buildFeatures {
@@ -35,6 +29,14 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+    }
+}
+
+// Release-only: AGP always creates a `debug` build type, so drop its variants entirely
+// (no assembleDebug / installDebug / debug AAB, no .debug applicationId suffix).
+androidComponents {
+    beforeVariants(selector().withBuildType("debug")) { variantBuilder ->
+        variantBuilder.enable = false
     }
 }
 

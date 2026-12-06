@@ -70,7 +70,7 @@ jobs:
           fi
           COUNT="$(echo "$MATRIX" | jq '.include | length')"
           if [ "$COUNT" -lt 1 ]; then
-            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk|seasons)"
+            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk|seasons|futurist)"
             exit 1
           fi
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"

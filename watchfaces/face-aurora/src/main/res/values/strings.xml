@@ -41,4 +41,12 @@
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>
     <string name="cfg_clock_font_jetbrains">JetBrains Mono</string>
+    <string name="cfg_palette_3">Aurora Glow</string>
+    <string name="cfg_palette_4">Deep Sea</string>
+    <string name="cfg_pos_top">Top</string>
+    <string name="cfg_pos_bottom">Bottom</string>
+    <string name="cfg_time_format">Time format</string>
+    <string name="cfg_time_format_device">Device setting</string>
+    <string name="cfg_time_format_12">12-hour (AM/PM)</string>
+    <string name="cfg_time_format_24">24-hour</string>
 </resources>

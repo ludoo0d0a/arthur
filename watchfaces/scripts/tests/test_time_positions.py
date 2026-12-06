@@ -22,32 +22,43 @@ class TimePositionTest(unittest.TestCase):
         files += [p for p in WATCHFACES.glob("face-*/src/main/res/raw/watchface.xml")
                   if not (p.parents[4] / ".hand-authored").exists()]
         self.assertEqual(len(files), 7)
-        pattern = re.compile(r"\[CONFIGURATION\.timePosition\] == 0 \? (\d+) : \(\[CONFIGURATION\.timePosition\] == 1 \? (\d+) : (\d+)\)")
+        pattern = re.compile(
+            r"\[CONFIGURATION\.timePosition\] == 0 \? (\d+) : "
+            r"\(\[CONFIGURATION\.timePosition\] == 1 \? (\d+) : "
+            r"\(\[CONFIGURATION\.timePosition\] == 2 \? (\d+) : "
+            r"\(\[CONFIGURATION\.timePosition\] == 3 \? (\d+) : (\d+)\)\)\)"
+        )
         for path in files:
             with self.subTest(path=path):
+                is_template = path.name.endswith(".template.xml")
                 root = ET.parse(path).getroot()
                 groups = [g for g in root.iter("Group") if g.get("name", "").startswith(("dig_t", "bf_"))]
                 self.assertEqual(len(groups), 19)
                 for group in groups:
-                    clock = group.find("DigitalClock")
-                    text = clock.findall("TimeText")
-                    self.assertEqual(len(text), 2)  # interactive and ambient
-                    height = int(text[0].get("height"))
-                    self.assertEqual(int(clock.get("height")), height)
-                    self.assertTrue(all(int(t.get("y")) == 0 and int(t.get("height")) == height for t in text))
+                    clocks = group.findall("DigitalClock") if is_template else group.findall(".//DigitalClock")
+                    self.assertEqual(len(clocks), 1 if is_template else 3, group.get("name"))
+                    for clock in clocks:
+                        text = clock.findall("TimeText")
+                        self.assertEqual(len(text), 2)  # interactive and ambient
+                        height = int(text[0].get("height"))
+                        self.assertEqual(int(clock.get("height")), height)
+                        self.assertTrue(all(int(t.get("y")) == 0 and int(t.get("height")) == height for t in text))
                     transform = group.find("Transform[@target='y']")
                     match = pattern.search(transform.get("value"))
                     self.assertIsNotNone(match, group.get("name"))
-                    top, center, bottom = map(int, match.groups())
-                    self.assertEqual((top, center, bottom), (45, 165, 265) if height == 120 else (55, 175, 275))
+                    upper, center, lower, top, bottom = map(int, match.groups())
+                    expected = (45, 165, 265, 25, 285) if height == 120 else (55, 175, 275, 35, 295)
+                    self.assertEqual((upper, center, lower, top, bottom), expected)
                     self.assertEqual(center + height / 2, 225)
-                    self.assertGreaterEqual(top, 40)
-                    self.assertLessEqual(bottom + height, 390)
+                    self.assertGreaterEqual(top, 25)
+                    self.assertGreaterEqual(upper, 40)
+                    self.assertLessEqual(lower + height, 390)
+                    self.assertLessEqual(bottom + height, 405)
 
     def test_bitmap_generator_and_preview_positions_match_templates(self):
         bitmap = load_script("bitmap_fonts")
         previews = load_script("option_previews")
-        self.assertEqual(previews.POSITIONS, {0: 55, 1: 175, 2: 275})
+        self.assertEqual(previews.POSITIONS, {0: 55, 1: 175, 2: 275, 3: 35, 4: 295})
         generated = ET.fromstring(f"<root>{bitmap.group_lines()}</root>")
         template = ET.parse(WATCHFACES / "wff" / "watchface.template.xml").getroot()
         for group in generated.findall("Group"):

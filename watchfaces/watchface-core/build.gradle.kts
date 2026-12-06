@@ -85,7 +85,7 @@ afterEvaluate {
                     systemProperty("wff.bake.size", it)
                 }
             }
-            // 3 palette variants × ~96 frames; keep headroom for Robolectric bitmaps.
+            // 5 palette variants × ~96 frames; keep headroom for Robolectric bitmaps.
             maxHeapSize = "4g"
         }
     }

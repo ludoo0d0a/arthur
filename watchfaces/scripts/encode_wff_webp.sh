@@ -2,7 +2,7 @@
 # Encode WFF bake PNG frames → animated WebP + copy assets into face modules.
 # Expects bake layout from WffAssetBakeTest:
 #   <bakeRoot>/<slug>/meta.properties
-#   <bakeRoot>/<slug>/p0|p1|p2/{frames/*.png,genart_ambient.png,genart_thumb.png}
+#   <bakeRoot>/<slug>/p0..pN/{frames/*.png,genart_ambient.png,genart_thumb.png}
 #
 # Usage:
 #   watchfaces/scripts/encode_wff_webp.sh <bakeRoot> [slug]
@@ -17,7 +17,7 @@ FACE_ROOT="${WFF_FACE_ROOT:-$ROOT/watchfaces}"
 TEMPLATE_SHARED="$ROOT/watchfaces/wff/watchface.template.xml"
 TEMPLATE_SEASONS="$ROOT/watchfaces/wff/watchface.seasons.template.xml"
 HANDS_DIR="$ROOT/watchfaces/wff/hands"
-PALETTE_COUNT=3
+PALETTE_COUNT=5
 
 if [[ ! -f "$TEMPLATE_SHARED" ]]; then
   echo "Missing template: $TEMPLATE_SHARED" >&2
@@ -168,15 +168,18 @@ encode_one() {
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
     -e "s|__DEFAULT_TYPE__|${def_type}|g" \
     "$template" >"$raw/watchface.xml"
+  python3 "$ROOT/watchfaces/scripts/configure_wff_template.py" "$raw/watchface.xml"
 
   # Preview generation reads the freshly generated configuration and color values.
   python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
 
   # Palette + clock-color labels from bake meta (shared cfg_* strings live in face strings.xml)
-  local label0 label1 label2
+  local label0 label1 label2 label3 label4
   label0="$(meta_get "$meta" paletteLabel0 "Palette 1")"
   label1="$(meta_get "$meta" paletteLabel1 "Palette 2")"
   label2="$(meta_get "$meta" paletteLabel2 "Palette 3")"
+  label3="$(meta_get "$meta" paletteLabel3 "Palette 4")"
+  label4="$(meta_get "$meta" paletteLabel4 "Palette 5")"
   local cl0 cl1 cl2 cl3 cl4
   cl0="$(meta_get "$meta" clockColorLabel0 "Soft White")"
   cl1="$(meta_get "$meta" clockColorLabel1 "Accent 1")"
@@ -197,22 +200,30 @@ EOF
   fi
 
   # Ensure customization string resources exist (idempotent via rewrite of known keys).
-  python3 - "$strings" "$label0" "$label1" "$label2" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
+  python3 - "$strings" "$label0" "$label1" "$label2" "$label3" "$label4" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
 import re, sys
 from pathlib import Path
 path = Path(sys.argv[1])
-labels = sys.argv[2:5]
-clock_labels = sys.argv[5:10]
+labels = sys.argv[2:7]
+clock_labels = sys.argv[7:12]
 text = path.read_text()
 entries = {
     "cfg_palette": "Palette",
     "cfg_palette_0": labels[0],
     "cfg_palette_1": labels[1],
     "cfg_palette_2": labels[2],
+    "cfg_palette_3": labels[3],
+    "cfg_palette_4": labels[4],
     "cfg_time_position": "Time position",
+    "cfg_pos_top": "Top",
     "cfg_pos_upper": "Upper",
     "cfg_pos_center": "Center",
     "cfg_pos_lower": "Lower",
+    "cfg_pos_bottom": "Bottom",
+    "cfg_time_format": "Time format",
+    "cfg_time_format_device": "Device setting",
+    "cfg_time_format_12": "12-hour (AM/PM)",
+    "cfg_time_format_24": "24-hour",
     "cfg_display_style": "Display",
     "cfg_display_digital": "Digital",
     "cfg_display_classic": "Digital",
@@ -253,7 +264,7 @@ PY
 
   local sz
   sz="$(wc -c <"$drawable/genart_interactive_0.webp" | tr -d ' ')"
-  echo "OK $slug webp0=${sz}B + p1/p2 + hands + watchface.xml + cfg strings"
+  echo "OK $slug webp0=${sz}B + p1..p$((pcount - 1)) + hands + watchface.xml + cfg strings"
 }
 
 shopt -s nullglob

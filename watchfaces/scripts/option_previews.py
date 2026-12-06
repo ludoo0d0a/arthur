@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Render round, screenshot-like WFF option previews from face XML and artwork.
 
-Common faces get position, display, type, font, palette, clock color and flavor
-previews; the hand-authored Futurist face gets background and color previews.
-Flavors use their XML configuration IDs, e.g. prev_flavor_digital.png.
-The snapshot time is 10:08:00. Weather/complications are live data and omitted.
+Common faces get position, time format, display, type, font, palette, clock
+color and flavor previews; the hand-authored Futurist face gets background and
+color previews. Flavors use their XML configuration IDs, e.g.
+prev_flavor_digital.png. The snapshot time is 10:08:00. Weather/complications
+are live data and omitted.
 
 Usage: python3 watchfaces/scripts/option_previews.py [slug ...]
 """
@@ -36,7 +37,7 @@ CONDENSED_CANDIDATES = [
     "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf",
 ]
 
-POSITIONS = {0: 55, 1: 175, 2: 275}  # TimeText y (box height 100)
+POSITIONS = {0: 55, 1: 175, 2: 275, 3: 35, 4: 295}  # TimeText y (box height 100); preserve IDs 0..2
 TYPES = {0: (72, 400), 1: (96, 700), 2: (112, 700)}  # size, weight
 FONTS = {  # weight, condensed
     0: (400, False),
@@ -121,13 +122,17 @@ def bundled_font(option_id, size_px):
     return f
 
 
-def draw_digital(img, y450, size450, weight, condensed, factory=None, color=(255, 255, 255)):
+def draw_digital(img, y450, size450, weight, condensed, factory=None, color=(255, 255, 255),
+                 text=None, subtext=None):
     k = img.width / DIAL
     d = ImageDraw.Draw(img)
     f = factory(int(size450 * k)) if factory else font(int(size450 * k), weight, condensed)
     box_h = 100 * k
     cy = (y450 * k) + box_h / 2
-    d.text((img.width / 2, cy), "%02d:%02d" % TIME, font=f, fill=color, anchor="mm")
+    d.text((img.width / 2, cy), text or ("%02d:%02d" % TIME), font=f, fill=color, anchor="mm")
+    if subtext:
+        sf = font(int(30 * k), 600, False)
+        d.text((img.width / 2, cy + 54 * k), subtext, font=sf, fill=color, anchor="mm")
 
 
 def draw_analog(img, color=(255, 255, 255), second=False):
@@ -264,6 +269,10 @@ def render_face(face_dir):
         img = base(thumb)
         draw_digital(img, y, classic[0], classic[1], False)
         finish(img, res / f"prev_pos_{i}.png")
+    for option_id, (label, sublabel) in {0: ("10:08", None), 1: ("10:08", "AM"), 2: ("22:08", None)}.items():
+        img = base(thumb)
+        draw_digital(img, POSITIONS[1], classic[0], classic[1], False, text=label, subtext=sublabel)
+        finish(img, res / f"prev_time_format_{option_id}.png")
     img = base(thumb)
     draw_digital(img, POSITIONS[1], classic[0], classic[1], False)
     finish(img, res / "prev_display_0.png")

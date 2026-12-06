@@ -12,11 +12,20 @@
       <ListOption id="0" displayName="cfg_palette_0" icon="prev_palette_0" />
       <ListOption id="1" displayName="cfg_palette_1" icon="prev_palette_1" />
       <ListOption id="2" displayName="cfg_palette_2" icon="prev_palette_2" />
+      <ListOption id="3" displayName="cfg_palette_3" icon="prev_palette_3" />
+      <ListOption id="4" displayName="cfg_palette_4" icon="prev_palette_4" />
     </ListConfiguration>
     <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="__DEFAULT_POSITION__">
+      <ListOption id="3" displayName="cfg_pos_top" icon="prev_pos_3" />
       <ListOption id="0" displayName="cfg_pos_upper" icon="prev_pos_0" />
       <ListOption id="1" displayName="cfg_pos_center" icon="prev_pos_1" />
       <ListOption id="2" displayName="cfg_pos_lower" icon="prev_pos_2" />
+      <ListOption id="4" displayName="cfg_pos_bottom" icon="prev_pos_4" />
+    </ListConfiguration>
+    <ListConfiguration id="timeFormat" displayName="cfg_time_format" defaultValue="0">
+      <ListOption id="0" displayName="cfg_time_format_device" icon="prev_time_format_0" />
+      <ListOption id="1" displayName="cfg_time_format_12" icon="prev_time_format_1" />
+      <ListOption id="2" displayName="cfg_time_format_24" icon="prev_time_format_2" />
     </ListConfiguration>
     <ListConfiguration id="displayStyle" displayName="cfg_display_style" defaultValue="__DEFAULT_DISPLAY__">
       <ListOption id="0" displayName="cfg_display_digital" icon="prev_display_0" />
@@ -195,7 +204,7 @@
                TimeText forbids Transform children (Variant + Font/BitmapFont only). -->
           <Group x="0" y="0" width="450" height="450" name="dig_t0_f0">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -213,7 +222,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t0_f1">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -231,7 +240,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t0_f2">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -249,7 +258,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t0_f3">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -267,7 +276,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t0_f4">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 0 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -285,7 +294,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t1_f0">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -303,7 +312,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t1_f1">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -321,7 +330,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t1_f2">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -339,7 +348,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t1_f3">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -357,7 +366,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t1_f4">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 1 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="100" alpha="255">
@@ -375,7 +384,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t2_f0">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 0 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : 265))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : ([CONFIGURATION.timePosition] == 2 ? 265 : ([CONFIGURATION.timePosition] == 3 ? 25 : 285))))" />
             <DigitalClock x="0" y="0" width="450" height="120">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="120" alpha="255">
@@ -393,7 +402,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t2_f1">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 1 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : 265))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : ([CONFIGURATION.timePosition] == 2 ? 265 : ([CONFIGURATION.timePosition] == 3 ? 25 : 285))))" />
             <DigitalClock x="0" y="0" width="450" height="120">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="120" alpha="255">
@@ -411,7 +420,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t2_f2">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 2 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : 265))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : ([CONFIGURATION.timePosition] == 2 ? 265 : ([CONFIGURATION.timePosition] == 3 ? 25 : 285))))" />
             <DigitalClock x="0" y="0" width="450" height="120">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="120" alpha="255">
@@ -429,7 +438,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t2_f3">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 3 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : 265))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : ([CONFIGURATION.timePosition] == 2 ? 265 : ([CONFIGURATION.timePosition] == 3 ? 25 : 285))))" />
             <DigitalClock x="0" y="0" width="450" height="120">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="120" alpha="255">
@@ -447,7 +456,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="dig_t2_f4">
             <Transform target="alpha" value="([CONFIGURATION.typeScale] == 2 &amp;&amp; [CONFIGURATION.clockFont] == 4 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : 265))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 45 : ([CONFIGURATION.timePosition] == 1 ? 165 : ([CONFIGURATION.timePosition] == 2 ? 265 : ([CONFIGURATION.timePosition] == 3 ? 25 : 285))))" />
             <DigitalClock x="0" y="0" width="450" height="120">
                         <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                                   x="0" y="0" width="450" height="120" alpha="255">
@@ -466,7 +475,7 @@
                 <!-- bf-groups:begin -->
           <Group x="0" y="0" width="450" height="450" name="bf_inter">
             <Transform target="alpha" value="([CONFIGURATION.clockFont] == 5 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
               <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                         x="0" y="0" width="450" height="100" alpha="255">
@@ -484,7 +493,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="bf_space">
             <Transform target="alpha" value="([CONFIGURATION.clockFont] == 6 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
               <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                         x="0" y="0" width="450" height="100" alpha="255">
@@ -502,7 +511,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="bf_playfair">
             <Transform target="alpha" value="([CONFIGURATION.clockFont] == 7 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
               <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                         x="0" y="0" width="450" height="100" alpha="255">
@@ -520,7 +529,7 @@
           </Group>
           <Group x="0" y="0" width="450" height="450" name="bf_jetbrains">
             <Transform target="alpha" value="([CONFIGURATION.clockFont] == 8 ? 255 : 0)" />
-            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : 275))" />
+            <Transform target="y" value="([CONFIGURATION.timePosition] == 0 ? 55 : ([CONFIGURATION.timePosition] == 1 ? 175 : ([CONFIGURATION.timePosition] == 2 ? 275 : ([CONFIGURATION.timePosition] == 3 ? 35 : 295))))" />
             <DigitalClock x="0" y="0" width="450" height="100">
               <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"
                         x="0" y="0" width="450" height="100" alpha="255">

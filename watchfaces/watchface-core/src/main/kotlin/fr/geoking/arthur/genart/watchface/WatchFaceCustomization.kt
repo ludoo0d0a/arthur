@@ -6,21 +6,24 @@ package fr.geoking.arthur.genart.watchface
  * Face AABs stay resource-only; these IDs / layout tokens drive the shared
  * [watchfaces/wff/watchface.template.xml] and per-face catalog defaults.
  *
- * Axes: genart palette · time position · digital/analog · type size ·
+ * Axes: genart palette · time position · time format · digital/analog · type size ·
  * clock color (theme ColorConfiguration) · clock font style · Flavors.
  */
 object WatchFaceCustomization {
 
-    const val PALETTE_COUNT: Int = 3
+    const val PALETTE_COUNT: Int = 5
 
     /** Suggested time-color swatches per face (ColorConfiguration options). */
     const val CLOCK_COLOR_COUNT: Int = 5
 
-    /** WFF [ListConfiguration] id — swaps baked genart art. */
+    /** WFF [ListConfiguration] id — swaps baked genart art (five options on shared faces). */
     const val CFG_PALETTE: String = "palette"
 
     /** WFF [ListConfiguration] id — digital time vertical placement. */
     const val CFG_TIME_POSITION: String = "timePosition"
+
+    /** WFF [ListConfiguration] id — device-default, 12-hour, or 24-hour notation. */
+    const val CFG_TIME_FORMAT: String = "timeFormat"
 
     /** WFF [ListConfiguration] id — digital (numeric) vs analog hands. */
     const val CFG_DISPLAY_STYLE: String = "displayStyle"
@@ -81,14 +84,28 @@ object WatchFaceCustomization {
     }
 
     enum class TimePosition(val optionId: String, val timeTextY: Int) {
-        Upper("0", 70),
+        Upper("0", 55),
         Center("1", 175),
-        Lower("2", 290),
+        Lower("2", 275),
+        Top("3", 35),
+        Bottom("4", 295),
         ;
 
         companion object {
             fun fromOptionId(id: String): TimePosition =
                 entries.firstOrNull { it.optionId == id } ?: Center
+        }
+    }
+
+    enum class TimeFormat(val optionId: String, val hourFormat: String) {
+        Device("0", "SYNC_TO_DEVICE"),
+        Hour12("1", "12"),
+        Hour24("2", "24"),
+        ;
+
+        companion object {
+            fun fromOptionId(id: String): TimeFormat =
+                entries.firstOrNull { it.optionId == id } ?: Device
         }
     }
 

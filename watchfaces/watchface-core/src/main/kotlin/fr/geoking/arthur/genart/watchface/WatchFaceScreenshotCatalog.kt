@@ -5,7 +5,7 @@ import fr.geoking.arthur.genart.watchface.WatchFaceCustomization.ClockColorOptio
 
 /**
  * All shippable faces: drives screenshots and WFF asset baking (`bakeWffAssets`).
- * When adding `watchfaces/face-<slug>`, append an entry here (engine + 3 palette seeds
+ * When adding `watchfaces/face-<slug>`, append an entry here (engine + five or more palette seeds
  * + theme-tied clock color suggestions).
  */
 object WatchFaceScreenshotCatalog {
@@ -13,7 +13,7 @@ object WatchFaceScreenshotCatalog {
     data class Entry(
         val slug: String,
         val config: GenartWatchFaceConfig,
-        /** Editor labels for the three palette options (must match face strings). */
+        /** Editor labels for each selectable background palette (must match face strings). */
         val paletteLabels: List<String>,
         /**
          * Theme-related time color swatches ([WatchFaceCustomization.CLOCK_COLOR_COUNT]).
@@ -38,9 +38,9 @@ object WatchFaceScreenshotCatalog {
             slug = "aurora",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.Aurora,
-                paletteGenerations = listOf(13L, 2L, 3L),
+                paletteGenerations = listOf(13L, 2L, 3L, 5L, 8L),
             ),
-            paletteLabels = listOf("Ocean", "Ice", "Teal Mist"),
+            paletteLabels = listOf("Ocean", "Ice", "Teal Mist", "Aurora Glow", "Deep Sea"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
@@ -49,7 +49,7 @@ object WatchFaceScreenshotCatalog {
                 ClockColorOption("Soft Gold", "#fffde68a", "#fffbbf24", "#fffde68a"),
             ),
         ),
-        // Hand-authored WFF (see face-futurist/.hand-authored): the 3 palette engines are its
+        // Hand-authored WFF (see face-futurist/.hand-authored): the palette engines are its
         // selectable backgrounds; its UI colors/palettes live in its own watchface.xml.
         Entry(
             slug = "futurist",
@@ -82,9 +82,9 @@ object WatchFaceScreenshotCatalog {
             slug = "nebula",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.Nebula,
-                paletteGenerations = listOf(8L, 9L, 1L),
+                paletteGenerations = listOf(8L, 9L, 1L, 4L, 6L),
             ),
-            paletteLabels = listOf("Indigo Night", "Soft Violet", "Deep Blue"),
+            paletteLabels = listOf("Indigo Night", "Soft Violet", "Deep Blue", "Cosmic Dust", "Blue Haze"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Indigo", "#ffc7d2fe", "#ffa5b4fc", "#ffc7d2fe"),
@@ -97,9 +97,9 @@ object WatchFaceScreenshotCatalog {
             slug = "fireflies",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.Fireflies,
-                paletteGenerations = listOf(4L, 5L, 6L),
+                paletteGenerations = listOf(4L, 5L, 6L, 7L, 8L),
             ),
-            paletteLabels = listOf("Amber Ember", "Golden Dusk", "Copper Glow"),
+            paletteLabels = listOf("Amber Ember", "Golden Dusk", "Copper Glow", "Solar Flare", "Candlelight"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Amber", "#fffde68a", "#fffbbf24", "#fffde68a"),
@@ -112,9 +112,9 @@ object WatchFaceScreenshotCatalog {
             slug = "silk",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.SilkFolds,
-                paletteGenerations = listOf(9L, 10L, 11L),
+                paletteGenerations = listOf(9L, 10L, 11L, 12L, 13L),
             ),
-            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate"),
+            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate", "Midnight Silk", "Champagne"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Violet", "#ffede9fe", "#ffc4b5fd", "#ffede9fe"),
@@ -131,10 +131,12 @@ object WatchFaceScreenshotCatalog {
                     GenartEngineId.SeasonSpringWash,
                     GenartEngineId.SeasonAutumnWash,
                     GenartEngineId.SeasonWinterWash,
+                    GenartEngineId.SeasonSpringWash,
+                    GenartEngineId.SeasonAutumnWash,
                 ),
-                paletteGenerations = listOf(7L, 12L, 3L),
+                paletteGenerations = listOf(7L, 12L, 3L, 8L, 13L),
             ),
-            paletteLabels = listOf("Spring", "Autumn", "Winter"),
+            paletteLabels = listOf("Spring", "Autumn", "Winter", "Summer", "Frost"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Spring", "#ffdcfce7", "#ff86efac", "#ffdcfce7"),

@@ -5,7 +5,7 @@ The companion phone editor shows a ListOption's `icon` as its preview; without
 one it falls back to a gray circle. For each face this writes, into
 watchfaces/face-<slug>/src/main/res/drawable-nodpi/ :
 
-  prev_pos_{0,1,2}.png      time position  (upper / center / lower)
+  prev_pos_{0..4}.png       time position  (top / upper / center / lower / bottom)
   prev_display_{0,1}.png    digital / analog
   prev_type_{0,1,2}.png     type size      (compact / classic / bold)
   prev_font_{0..4}.png      time font      (device/light/medium/bold/condensed)
@@ -41,7 +41,7 @@ CONDENSED_CANDIDATES = [
     "/usr/share/fonts/TTF/DejaVuSansCondensed.ttf",
 ]
 
-POSITIONS = {0: 70, 1: 175, 2: 290}  # TimeText y (box height 100)
+POSITIONS = {0: 70, 1: 175, 2: 290, 3: 45, 4: 305}  # Preserve legacy position IDs 0..2
 TYPES = {0: (72, 400), 1: (96, 700), 2: (112, 700)}  # size, weight
 FONTS = {  # weight, condensed
     0: (400, False),
@@ -160,25 +160,25 @@ def render_face(face_dir):
         draw_digital(img, y, classic[0], classic[1], False)
         finish(img, res / f"prev_pos_{i}.png")
     img = base(thumb)
-    draw_digital(img, POSITIONS[1], classic[0], classic[1], False)
+    draw_digital(img, POSITIONS[2], classic[0], classic[1], False)
     finish(img, res / "prev_display_0.png")
     img = base(thumb)
     draw_analog(img)
     finish(img, res / "prev_display_1.png")
     for i, (size, weight) in TYPES.items():
         img = base(thumb)
-        draw_digital(img, POSITIONS[1], size, weight, False)
+        draw_digital(img, POSITIONS[2], size, weight, False)
         finish(img, res / f"prev_type_{i}.png")
     for i, (weight, cond) in FONTS.items():
         img = base(thumb)
-        draw_digital(img, POSITIONS[1], classic[0], weight, cond)
+        draw_digital(img, POSITIONS[2], classic[0], weight, cond)
         finish(img, res / f"prev_font_{i}.png")
     for i in BUNDLED:
         img = base(thumb)
         draw_digital(img, POSITIONS[1], classic[0], 0, False,
                      factory=lambda px, i=i: bundled_font(i, px))
         finish(img, res / f"prev_font_{i}.png")
-    print(f"OK {face_dir.name}: {13 + len(BUNDLED)} option previews")
+    print(f"OK {face_dir.name}: {15 + len(BUNDLED)} option previews")
 
 
 def main():

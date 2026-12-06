@@ -37,7 +37,7 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
 | **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | — |
 
-Shared editor (all faces): 3 art palettes · time position · **Digital / Analog** · type size · **theme time colors** · **time fonts** (Device / Light / Medium / Bold / Condensed) · Flavors.  
+Shared editor (shared-template faces): 5 art palettes · 5 time positions · **Device / 12-hour / 24-hour** time format · **Digital / Analog** · type size · **theme time colors** · **time fonts** (Device / Light / Medium / Bold / Condensed) · Flavors. Futurist retains its six background choices and custom color controls.
 Seasons adds Spring/Autumn/Winter engines, weather strip, and one complication slot.
 
 ### Asset paths (per slug)
@@ -66,7 +66,7 @@ First-time Play Console create + declarations (Playwright record/replay): [`watc
 
 Calm aurora bands on a dark dial.
 
-- **Palettes:** Ocean · Ice · Teal Mist
+- **Palettes:** Ocean · Ice · Teal Mist · Aurora Glow · Deep Sea
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.aurora
 - **Join testers:** https://play.google.com/apps/internaltest/4697702097515784283/join?hl=en-US
 - **Package / module:** `fr.geoking.face.aurora` · `:watchfaces:face-aurora`
@@ -84,7 +84,7 @@ Calm aurora bands on a dark dial.
 
 Indigo clouds through a night-sky dial.
 
-- **Palettes:** Indigo Night · Soft Violet · Deep Blue
+- **Palettes:** Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.nebula
 - **Join testers:** https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US
 - **Package / module:** `fr.geoking.face.nebula` · `:watchfaces:face-nebula`
@@ -102,7 +102,7 @@ Indigo clouds through a night-sky dial.
 
 Warm sparks over a dusk dial.
 
-- **Palettes:** Amber Ember · Golden Dusk · Copper Glow
+- **Palettes:** Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies
 - **Join testers:** https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US
 - **Package / module:** `fr.geoking.face.fireflies` · `:watchfaces:face-fireflies`
@@ -120,7 +120,7 @@ Warm sparks over a dusk dial.
 
 Spring, autumn, and winter washes with weather + Flavors.
 
-- **Palettes:** Spring · Autumn · Winter
+- **Palettes:** Spring · Autumn · Winter · Summer · Frost
 - **Flavors:** Spring Digital · Autumn Digital · Winter Analog
 - **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
 - **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
@@ -139,7 +139,7 @@ Spring, autumn, and winter washes with weather + Flavors.
 
 Soft silk folds on a calm dial.
 
-- **Palettes:** Soft Violet · Rose Dusk · Slate
+- **Palettes:** Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne
 - **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.silk
 - **Join testers:** https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US
 - **Package / module:** `fr.geoking.face.silk` · `:watchfaces:face-silk`
@@ -203,7 +203,7 @@ Or run the steps by hand, in this order (each reads the output of the previous o
 
 | # | What | Command | Writes |
 |---|------|---------|--------|
-| 1 | Genart WebP / ambient / thumb, hands, `raw/watchface.xml` `UserConfigurations`, `cfg_*` strings | `./gradlew bakeWffAssets [-PwffBakeSlug=<slug>] [-PwffBakeFrameCount=48]` | `drawable-nodpi/genart_{interactive,ambient,thumb}_{0,1,2}`, `watch_preview.png`, `hand_*.png`, `raw/watchface.xml`, `values/strings.xml` |
+| 1 | Genart WebP / ambient / thumb, hands, `raw/watchface.xml` `UserConfigurations`, `cfg_*` strings | `./gradlew bakeWffAssets [-PwffBakeSlug=<slug>] [-PwffBakeFrameCount=48]` | `drawable-nodpi/genart_{interactive,ambient,thumb}_{0..4}`, `watch_preview.png`, `hand_*.png`, `raw/watchface.xml`, `values/strings.xml` |
 | 2 | Bitmap-font glyphs (OFL fonts) | `python3 watchfaces/scripts/bitmap_fonts.py` | `drawable-nodpi/bf_<font>_<glyph>.png`, `BitmapFonts` block in templates / `watchface.xml` |
 | 3 | Editor option icons (position / display / type size / font) | `python3 watchfaces/scripts/option_previews.py [slug ...]` | `drawable-nodpi/prev_{pos,display,type,font}_*.png` |
 | 4 | Store stills (interactive / ambient / wear shots) | `./gradlew generateWatchFaceScreenshots` | `screenshots/watchfaces/<slug>/…` |

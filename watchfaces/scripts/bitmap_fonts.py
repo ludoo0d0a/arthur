@@ -126,13 +126,16 @@ def group_lines() -> str:
     """Digital groups for each bitmap font.
 
     Gate visibility with Transform alpha — WFF ignores expression strings in the
-    Group alpha= attribute, which used to stack every font on top of each other.
+    Group alpha= attribute. The template post-processor adds the time-format
+    variants to these and the device-font clocks in one shared pass.
     """
     parts = ["        <!-- bf-groups:begin -->"]
     for slug, opt_id, _ttf, _w, _key, _label in BITMAP_FONTS:
         y_transform = (
             "([CONFIGURATION.timePosition] == 0 ? 70 : "
-            "([CONFIGURATION.timePosition] == 1 ? 175 : 290))"
+            "([CONFIGURATION.timePosition] == 1 ? 175 : "
+            "([CONFIGURATION.timePosition] == 2 ? 290 : "
+            "([CONFIGURATION.timePosition] == 3 ? 45 : 305))))"
         )
         alpha_expr = f"([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
         # TimeText forbids Transform children (only Variant + Font/BitmapFont).

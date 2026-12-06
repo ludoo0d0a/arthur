@@ -8,10 +8,10 @@ import org.junit.Test
 class WatchFaceCustomizationTest {
 
     @Test
-    fun catalogExposesThreePalettesPerFace() {
+    fun catalogExposesFivePalettesPerFace() {
         assertTrue(WatchFaceScreenshotCatalog.entries.isNotEmpty())
         for (entry in WatchFaceScreenshotCatalog.entries) {
-            assertTrue(entry.config.paletteGenerations.size >= WatchFaceCustomization.PALETTE_COUNT)
+            assertTrue(entry.config.paletteCount >= WatchFaceCustomization.PALETTE_COUNT)
             assertEquals(
                 entry.config.paletteGenerations.size,
                 entry.paletteLabels.size,
@@ -39,7 +39,10 @@ class WatchFaceCustomizationTest {
 
     @Test
     fun sharedAxesHaveExpectedOptionCounts() {
-        assertEquals(3, WatchFaceCustomization.TimePosition.entries.size)
+        assertEquals(5, WatchFaceCustomization.TimePosition.entries.size)
+        assertEquals(3, WatchFaceCustomization.TimeFormat.entries.size)
+        assertEquals("12", WatchFaceCustomization.TimeFormat.Hour12.hourFormat)
+        assertEquals("24", WatchFaceCustomization.TimeFormat.Hour24.hourFormat)
         assertEquals(2, WatchFaceCustomization.DisplayStyle.entries.size)
         assertEquals(3, WatchFaceCustomization.TypeScale.entries.size)
         assertEquals(9, WatchFaceCustomization.ClockFont.entries.size)
@@ -52,6 +55,8 @@ class WatchFaceCustomizationTest {
             WatchFaceCustomization.ClockFont.fromOptionId("5"),
         )
         assertEquals("1", WatchFaceCustomization.TimePosition.Center.optionId)
+        assertEquals(70, WatchFaceCustomization.TimePosition.fromOptionId("0").timeTextY)
+        assertEquals(290, WatchFaceCustomization.TimePosition.fromOptionId("2").timeTextY)
         assertEquals("0", WatchFaceCustomization.DisplayStyle.Digital.optionId)
         assertEquals(96, WatchFaceCustomization.TypeScale.Classic.fontSize)
         assertEquals("CONDENSED", WatchFaceCustomization.ClockFont.Condensed.width)
@@ -85,7 +90,7 @@ class WatchFaceCustomizationTest {
         val base = WatchFaceScreenshotCatalog.entries.first().config
         val overridden = base.withGeneration(42L)
         assertEquals(42L, overridden.generation)
-        assertEquals(listOf(42L, 42L, 42L), overridden.paletteGenerations)
+        assertEquals(List(WatchFaceCustomization.PALETTE_COUNT) { 42L }, overridden.paletteGenerations)
     }
 
     @Test

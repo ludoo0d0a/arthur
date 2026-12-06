@@ -11,13 +11,13 @@ import fr.geoking.arthur.genart.GenartEngineId
  * Customization: each face bakes [WatchFaceCustomization.PALETTE_COUNT] palette
  * variants from [paletteGenerations]. Optional [paletteEngineIds] lets a face use
  * a different engine per palette (e.g. Seasons: Spring / Autumn / Winter).
- * Defaults for the other three WFF axes are shared option ids from
+ * Defaults for the other WFF axes are shared option ids from
  * [WatchFaceCustomization].
  */
 data class GenartWatchFaceConfig(
     val engineId: GenartEngineId,
     /**
-     * Exactly [WatchFaceCustomization.PALETTE_COUNT] generation seeds.
+     * At least [WatchFaceCustomization.PALETTE_COUNT] generation seeds; hand-authored faces may offer more.
      * Index 0 is the default / screenshot / preview palette.
      */
     val paletteGenerations: List<Long>,
@@ -52,7 +52,7 @@ data class GenartWatchFaceConfig(
         }
     }
 
-    /** Number of baked variants (3 by default; hand-authored faces may offer more). */
+    /** Number of baked variants (5 on shared faces; hand-authored faces may offer more). */
     val paletteCount: Int get() = paletteGenerations.size
 
     /** Default / primary generation (palette index 0). */
@@ -75,12 +75,15 @@ data class GenartWatchFaceConfig(
         val engine = engineIdAt(paletteIndex)
         return copy(
             engineId = engine,
-            paletteGenerations = listOf(gen, gen, gen),
+            paletteGenerations = List(WatchFaceCustomization.PALETTE_COUNT) { gen },
             paletteEngineIds = null,
         )
     }
 
     /** Copy with a single active generation (for bakers that take one seed). */
     fun withGeneration(generation: Long): GenartWatchFaceConfig =
-        copy(paletteGenerations = listOf(generation, generation, generation))
+        copy(
+            paletteGenerations = List(WatchFaceCustomization.PALETTE_COUNT) { generation },
+            paletteEngineIds = paletteEngineIds?.take(WatchFaceCustomization.PALETTE_COUNT),
+        )
 }

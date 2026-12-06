@@ -41,7 +41,7 @@ CONDENSED_CANDIDATES = [
     "/usr/share/fonts/TTF/DejaVuSansCondensed.ttf",
 ]
 
-POSITIONS = {0: 70, 1: 175, 2: 290}  # TimeText y (box height 100)
+POSITIONS = {0: 55, 1: 175, 2: 275}  # TimeText y (box height 100)
 TYPES = {0: (72, 400), 1: (96, 700), 2: (112, 700)}  # size, weight
 FONTS = {  # weight, condensed
     0: (400, False),

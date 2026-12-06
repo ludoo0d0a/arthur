@@ -9,9 +9,9 @@
 
   <UserConfigurations>
     <ListConfiguration id="palette" displayName="cfg_palette" defaultValue="0">
-      <ListOption id="0" displayName="cfg_palette_0" icon="genart_thumb_0" />
-      <ListOption id="1" displayName="cfg_palette_1" icon="genart_thumb_1" />
-      <ListOption id="2" displayName="cfg_palette_2" icon="genart_thumb_2" />
+      <ListOption id="0" displayName="cfg_palette_0" icon="prev_palette_0" />
+      <ListOption id="1" displayName="cfg_palette_1" icon="prev_palette_1" />
+      <ListOption id="2" displayName="cfg_palette_2" icon="prev_palette_2" />
     </ListConfiguration>
     <ListConfiguration id="timePosition" displayName="cfg_time_position" defaultValue="1">
       <ListOption id="0" displayName="cfg_pos_upper" icon="prev_pos_0" />
@@ -28,11 +28,11 @@
       <ListOption id="2" displayName="cfg_type_bold" icon="prev_type_2" />
     </ListConfiguration>
     <ColorConfiguration id="clockColor" displayName="cfg_clock_color" defaultValue="0">
-      <ColorOption id="0" displayName="cfg_clock_color_0" colors="#ffffffff #ffcccccc #ffffffff" />
-      <ColorOption id="1" displayName="cfg_clock_color_1" colors="#ffdcfce7 #ff86efac #ffdcfce7" />
-      <ColorOption id="2" displayName="cfg_clock_color_2" colors="#fffed7aa #fffdba74 #fffed7aa" />
-      <ColorOption id="3" displayName="cfg_clock_color_3" colors="#ffe0f2fe #ffbae6fd #ffe0f2fe" />
-      <ColorOption id="4" displayName="cfg_clock_color_4" colors="#fffef08a #fffde047 #fffef08a" />
+      <ColorOption id="0" displayName="cfg_clock_color_0" icon="prev_clock_color_0" colors="#ffffffff #ffcccccc #ffffffff" />
+      <ColorOption id="1" displayName="cfg_clock_color_1" icon="prev_clock_color_1" colors="#ffdcfce7 #ff86efac #ffdcfce7" />
+      <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="#fffed7aa #fffdba74 #fffed7aa" />
+      <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="#ffe0f2fe #ffbae6fd #ffe0f2fe" />
+      <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="#fffef08a #fffde047 #fffef08a" />
     </ColorConfiguration>
     <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">
       <ListOption id="0" displayName="cfg_clock_font_device" icon="prev_font_0" />
@@ -48,7 +48,7 @@
           <!-- bf-options:end -->
     </ListConfiguration>
     <Flavors defaultValue="flavor_spring_digital">
-      <Flavor id="flavor_spring_digital" displayName="flavor_spring_digital">
+      <Flavor id="flavor_spring_digital" displayName="flavor_spring_digital" icon="prev_flavor_spring_digital">
         <Configuration id="palette" optionId="0" />
         <Configuration id="displayStyle" optionId="0" />
         <Configuration id="typeScale" optionId="1" />
@@ -61,7 +61,7 @@
               defaultSystemProviderType="SHORT_TEXT" />
         </ComplicationSlot>
       </Flavor>
-      <Flavor id="flavor_autumn_digital" displayName="flavor_autumn_digital">
+      <Flavor id="flavor_autumn_digital" displayName="flavor_autumn_digital" icon="prev_flavor_autumn_digital">
         <Configuration id="palette" optionId="1" />
         <Configuration id="displayStyle" optionId="0" />
         <Configuration id="typeScale" optionId="1" />
@@ -74,7 +74,7 @@
               defaultSystemProviderType="SHORT_TEXT" />
         </ComplicationSlot>
       </Flavor>
-      <Flavor id="flavor_winter_analog" displayName="flavor_winter_analog">
+      <Flavor id="flavor_winter_analog" displayName="flavor_winter_analog" icon="prev_flavor_winter_analog">
         <Configuration id="palette" optionId="2" />
         <Configuration id="displayStyle" optionId="1" />
         <Configuration id="clockColor" optionId="3" />

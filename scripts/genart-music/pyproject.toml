@@ -1,0 +1,11 @@
+[project]
+name = "arthur-genart-music"
+version = "0.1.0"
+description = "Local MusicGen generation of ambient music from genart prompts"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "torch>=2.2",
+    "transformers>=4.40",
+    "numpy",
+    "scipy",
+]

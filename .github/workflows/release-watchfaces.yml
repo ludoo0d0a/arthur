@@ -1,6 +1,7 @@
 name: Release watch faces to Play Store
 
-# Separate Play listings per face (fr.geoking.face.*). Matrix over gk-release-play.
+# One Play listing per face (fr.geoking.face.<slug>), one matrix job per face.
+# The face list lives only in the `prepare` job (FACES). Adding a face = add its slug there.
 # Requires: KEYSTORE_* + PLAY_SERVICE_ACCOUNT_JSON (+ GOOGLE_SERVICES_JSON for the
 # shared decode step). Create each package in Play Console before first upload.
 
@@ -18,9 +19,8 @@ on:
   workflow_dispatch:
     inputs:
       face:
-        description: 'Watch face to release (all = every face)'
-        type: choice
-        options: [all, aurora, nebula, fireflies, silk, seasons, futurist]
+        description: 'Watch face slug to release, or all (see FACES in the prepare job)'
+        type: string
         default: all
       track:
         description: 'Play Store track'
@@ -50,27 +50,22 @@ jobs:
           FACE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.face || 'all' }}
         run: |
           set -euo pipefail
-          ALL='[
-            {"slug":"aurora","package":"fr.geoking.face.aurora","module":":watchfaces:face-aurora","dir":"watchfaces/face-aurora"},
-            {"slug":"nebula","package":"fr.geoking.face.nebula","module":":watchfaces:face-nebula","dir":"watchfaces/face-nebula"},
-            {"slug":"fireflies","package":"fr.geoking.face.fireflies","module":":watchfaces:face-fireflies","dir":"watchfaces/face-fireflies"},
-            {"slug":"silk","package":"fr.geoking.face.silk","module":":watchfaces:face-silk","dir":"watchfaces/face-silk"},
-            {"slug":"seasons","package":"fr.geoking.face.seasons","module":":watchfaces:face-seasons","dir":"watchfaces/face-seasons"},
-
-{"slug":"futurist","package":"fr.geoking.face.futurist","module":":watchfaces:face-futurist","dir":"watchfaces/face-futurist"}
-
-          ]'
+          # Single source of truth: slug → fr.geoking.face.<slug>, :watchfaces:face-<slug>, watchfaces/face-<slug>.
+          FACES="aurora nebula fireflies silk seasons futurist"
           FACE="$(echo "${FACE:-all}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
-          if [ -z "$FACE" ] || [ "$FACE" = "all" ]; then
-            MATRIX="$(echo "$ALL" | jq -c '{include:.}')"
-          else
-            MATRIX="$(echo "$ALL" | jq -c --arg f "$FACE" '
-              {include: [ .[] | select(.slug == $f) ]}
-            ')"
-          fi
+          MATRIX="$(printf '%s\n' $FACES | jq -R -s -c --arg f "$FACE" '
+            split("\n") | map(select(. != ""))
+            | map(select($f == "" or $f == "all" or . == $f))
+            | {include: map({
+                slug: .,
+                package: ("fr.geoking.face." + .),
+                module: (":watchfaces:face-" + .),
+                dir: ("watchfaces/face-" + .)
+              })}
+          ')"
           COUNT="$(echo "$MATRIX" | jq '.include | length')"
           if [ "$COUNT" -lt 1 ]; then
-            echo "::error::Unknown face='$FACE' (expected all|aurora|nebula|fireflies|silk|seasons|futurist)"
+            echo "::error::Unknown face='$FACE' (expected all or one of: $FACES)"
             exit 1
           fi
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"

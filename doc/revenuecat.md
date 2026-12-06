@@ -111,23 +111,25 @@ Free music styles (no purchase): `jazz_piano`, `zen`, `soft_guitar`.
 | Premium | 1 | 4,99 € |
 | Diamond | 1 | 29,99 € |
 | Personal | 1 | 2,99 € |
-| Genart | 37 | 1,99 € (35) / 2,99 € (2) |
-| Audio | 22 | 0,99 € (13) / 1,99 € (5) / 2,99 € (4) |
-| **Content packs (excl. Diamond)** | **60** | |
-| **Sellable packs (incl. Diamond)** | **61** | |
-| **Products total (incl. Premium)** | **62** | |
+| Genart | 20 | 1,99 € (18) / 2,99 € (2) |
+| Audio | 22 | 0,99 € (12) / 1,99 € (6) / 2,99 € (4) |
+| **Content packs (excl. Diamond)** | **43** | |
+| **Sellable packs (incl. Diamond)** | **44** | |
+| **Products total (incl. Premium)** | **45** | |
 
-Somme à l’unité (60 content packs, hors Premium / Diamond) ≈ **113,40 €**.  
-Diamond **29,99 €** ≈ −74 % vs achat unitaire.  
+Somme à l’unité (43 content packs, hors Premium / Diamond) ≈ **80,57 €** (Genart 41,80 € + Audio 35,78 € + Personal 2,99 €).  
+Diamond **29,99 €** ≈ −63 % vs achat unitaire.  
 Premium + Diamond = **34,98 €** pour UX + tout le contenu.
 
 ## Play Console checklist
 
 Create each product as a **managed / one-time** IAP (not subscription). Price FR = column above. Product id must match **exactly**.
 
-### Genart (37) — RC + Play done (2026-11-22)
+### Genart (20 actifs) — RC + Play done (2026-11-22)
 
-RC store-state plans applied all 37 SKUs to Google Play (FR base price + equalize). Spot-check ACTIVE / sold in FR in Play Console; no manual create needed for genart.
+RC store-state plans applied the Genart SKUs to Google Play (FR base price + equalize). Spot-check ACTIVE / sold in FR in Play Console; no manual create needed for genart.
+
+Le code ne référence que les **20 packs Genart** de `GenartPackTopics.monetizedTopicSuffixes`. Un ancien décompte annonçait 37 SKU : les 17 IDs en trop ne sont pas utilisés par l'app. À vérifier dans la Console (RC et Play) : s'ils existent encore, les archiver, ne pas les supprimer sans contrôle.
 
 ### Still TODO in Play (+ RC)
 

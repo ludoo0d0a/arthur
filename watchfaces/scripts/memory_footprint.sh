@@ -26,6 +26,16 @@ AMBIENT_MB="${WFF_AMBIENT_MB:-10}"
 ACTIVE_MB="${WFF_ACTIVE_MB:-100}"
 SCHEMA_VERSION="${WFF_SCHEMA_VERSION:-}"
 
+# Use the project's Gradle wrapper (same version, same GRADLE_USER_HOME cache) instead of
+# the upstream pinned one, so CI restores a single Gradle distribution + dependency cache.
+sync_wrapper() {
+  local dir="$1"
+  mkdir -p "$dir/gradle/wrapper"
+  cp -f "$ROOT/gradlew" "$dir/gradlew"
+  cp -f "$ROOT/gradle/wrapper/gradle-wrapper.jar" "$ROOT/gradle/wrapper/gradle-wrapper.properties" "$dir/gradle/wrapper/"
+  chmod +x "$dir/gradlew"
+}
+
 ensure_jar() {
   if [[ -n "$JAR" && -f "$JAR" ]]; then
     return 0
@@ -52,6 +62,7 @@ ensure_jar() {
   fi
 
   echo "Building memory-footprint.jar…"
+  sync_wrapper "$PLAY_VAL"
   (
     cd "$PLAY_VAL"
     ./gradlew :memory-footprint:executable-jar -q \
@@ -105,6 +116,12 @@ while [[ $# -gt 0 ]]; do
       mode=slug
       slug="$2"
       shift 2
+      ;;
+    --build-tools)
+      # CI warm-up: build/cache the memory-footprint jar only.
+      ensure_jar
+      echo "Memory jar ready: $JAR"
+      exit 0
       ;;
     --help|-h)
       sed -n '2,20p' "$0"

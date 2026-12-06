@@ -26,6 +26,16 @@ FORMAT_VERSION="${WFF_FORMAT_VERSION:-}"
 DEFAULT_VERSION="${WFF_DEFAULT_VERSION:-5}"
 MAX_VERSION=5
 
+# Use the project's Gradle wrapper (same version, same GRADLE_USER_HOME cache) instead of
+# the upstream pinned one, so CI restores a single Gradle distribution + dependency cache.
+sync_wrapper() {
+  local dir="$1"
+  mkdir -p "$dir/gradle/wrapper"
+  cp -f "$ROOT/gradlew" "$dir/gradlew"
+  cp -f "$ROOT/gradle/wrapper/gradle-wrapper.jar" "$ROOT/gradle/wrapper/gradle-wrapper.properties" "$dir/gradle/wrapper/"
+  chmod +x "$dir/gradlew"
+}
+
 ensure_jar() {
   if [[ -n "$JAR" && -f "$JAR" ]]; then
     return 0
@@ -56,6 +66,7 @@ ensure_jar() {
   fi
 
   echo "Building wff-validator.jar…" >&2
+  sync_wrapper "$WFF_DIR"
   (
     cd "$WFF_DIR"
     ./gradlew :specification:validator:executable-jar -q
@@ -120,6 +131,12 @@ while [[ $# -gt 0 ]]; do
       ;;
     --help|-h)
       usage
+      exit 0
+      ;;
+    --build-tools)
+      # CI warm-up: build/cache the validator jar only (no XML checked).
+      ensure_jar
+      echo "Validator jar ready: $JAR"
       exit 0
       ;;
     --*)

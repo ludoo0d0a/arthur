@@ -94,6 +94,21 @@ jobs:
       - name: Resolve build classpaths once
         run: ./gradlew :watchfaces:watchface-core:dependencies :watchfaces:face-aurora:dependencies --console=plain
 
+      # The WFF XSD validator and memory-footprint jars are built by Google's own Gradle
+      # project (watchfaces/.tools/google-watchface). That build resolves AGP 8.7.3 from
+      # Maven Central and hits 429 when every face job does it at once. Build once here
+      # and cache watchfaces/.tools; bump the key suffix to refresh the upstream tools.
+      - name: Build WFF validator jars once
+        run: |
+          bash watchfaces/scripts/wff-validate.sh --build-tools
+          bash watchfaces/scripts/memory_footprint.sh --build-tools
+
+      - name: Save WFF tools cache
+        uses: actions/cache/save@v4
+        with:
+          path: watchfaces/.tools
+          key: wff-tools-${{ runner.os }}-v2
+
   release:
     needs: [prepare, warm-gradle]
     runs-on: ubuntu-24.04
@@ -141,6 +156,14 @@ jobs:
           fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg webp python3-pil fonts-dejavu-core
+
+      # Pre-built validator/memory jars from warm-gradle (skips the upstream Gradle build).
+      - name: Restore WFF tools cache
+        uses: actions/cache/restore@v4
+        with:
+          path: watchfaces/.tools
+          key: wff-tools-${{ runner.os }}-v2
+          fail-on-cache-miss: false
 
       # One Gradle invocation: bake → XSD validate → memory check share configuration and
       # the daemon instead of paying three cold JVM + configuration starts per face.

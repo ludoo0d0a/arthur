@@ -26,6 +26,7 @@
     "appContent": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-content/overview",
     "releases": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/releases/overview",
     "publishing": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/publishing",
-    "internalTesting": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/tracks/internal-testing"
+    "internalTesting": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/tracks/internal-testing",
+    "advancedDistribution": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/advanced-distribution?tab=releaseTypes"
   }
 }

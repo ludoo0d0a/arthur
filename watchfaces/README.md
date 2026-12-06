@@ -291,6 +291,7 @@ python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
 
 Google Play still keeps some app-content forms outside the upload APIs. For a new face draft, these remain manual:
 
+- **Wear OS form factor** (`…/advanced-distribution?tab=releaseTypes` → Ajouter un facteur de forme → Wear OS) — without this, CI fails with `Track not found: wear:internal`
 - Trader status
 - Content rating / IARC
 - Data safety
@@ -304,17 +305,18 @@ The script prints the exact Console URLs stored in the manifest so these steps a
 1. Create the new module and register the slug as described in `docs/add-a-face.md`.
 2. Create the paid Play draft manually once with package `fr.geoking.face.<slug>`.
 3. Save the Play Console ids / URLs in `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`.
-4. Generate assets and publish the initial draft:
+4. Enable Wear OS form factor: `playConsole.advancedDistribution` → **Ajouter un facteur de forme** → **Wear OS**.
+5. Generate assets and publish the initial draft:
 
 ```bash
 python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
 ```
 
-5. Open the remaining manual Play Console pages:
+6. Open the remaining manual Play Console pages:
 
 ```bash
 python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
 ```
 
-6. Complete the required Play Console forms once for that app.
-7. For future updates, reuse the same `publish --generate --draft` command or the CI workflow `release-watchfaces.yml`.
+7. Complete the required Play Console forms once for that app.
+8. For future updates, reuse the same `publish --generate --draft` command or the CI workflow `release-watchfaces.yml`.

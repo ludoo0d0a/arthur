@@ -228,6 +228,8 @@ def build_play_console_block(
         "releases": f"{base}/releases/overview",
         "publishing": f"{base}/publishing",
         "internalTesting": f"{base}/tracks/internal-testing",
+        # Wear OS form factor + dedicated wear:* tracks (required before CI wear:internal).
+        "advancedDistribution": f"{base}/advanced-distribution?tab=releaseTypes",
     }
     if opt_in_url:
         block["optInUrl"] = opt_in_url
@@ -269,8 +271,16 @@ def cmd_checklist(args: argparse.Namespace) -> int:
         print(f"releases: {play_console.get('releases', '')}")
         print(f"publishing: {play_console.get('publishing', '')}")
         print(f"internal testing: {play_console.get('internalTesting', '')}")
+        print(
+            "Wear form factor (before wear:internal): "
+            f"{play_console.get('advancedDistribution', '')}"
+        )
         print(f"tester join: {play_console.get('optInUrl', '')}")
         print("manual Play Console items still required:")
+        print(
+            "- Wear OS form factor "
+            "(advancedDistribution → Ajouter un facteur de forme → Wear OS)"
+        )
         print("- Trader status")
         print("- Content rating / IARC")
         print("- Data safety")

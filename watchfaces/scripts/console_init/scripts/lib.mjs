@@ -180,6 +180,8 @@ export function buildPlayConsoleBlock({
     releases: `${base}/releases/overview`,
     publishing: `${base}/publishing`,
     internalTesting: `${base}/tracks/internal-testing`,
+    // Wear OS form factor + dedicated wear:* tracks (required before CI wear:internal).
+    advancedDistribution: `${base}/advanced-distribution?tab=releaseTypes`,
   };
   if (optInUrl) {
     block.optInUrl = optInUrl;

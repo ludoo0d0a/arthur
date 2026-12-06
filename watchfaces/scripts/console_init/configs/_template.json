@@ -120,11 +120,22 @@
       ]
     },
     {
+      "id": "wear-form-factor",
+      "title": "Wear OS form factor (dedicated tracks)",
+      "actions": [
+        "Open advancedDistribution URL (…/advanced-distribution?tab=releaseTypes)",
+        "Facteurs de forme → Ajouter un facteur de forme → Wear OS",
+        "Follow Console steps (Wear screenshots already via listing API)",
+        "Enable dedicated Wear OS release track if prompted (wear:internal)",
+        "Required before CI / play_pipeline can upload to wear:internal"
+      ]
+    },
+    {
       "id": "stop",
       "title": "Stop (init only)",
       "actions": [
         "Do NOT upload an AAB in this session",
-        "Release / wear:internal stays on play_pipeline.py later"
+        "Release / wear:internal stays on play_pipeline.py later (after Wear form factor)"
       ]
     }
   ],
@@ -137,7 +148,8 @@
     "declarations": "pending",
     "storeSettings": "pending",
     "paidApp": "pending",
-    "listing": "pending"
+    "listing": "pending",
+    "wearFormFactor": "pending"
   },
   "pricing": {
     "basePrice": "1.99",

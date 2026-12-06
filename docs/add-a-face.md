@@ -94,7 +94,12 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json` under `playConsole`
    (include `optInUrl` from Internal testing → Testers → Copy link, with `/join?hl=en-US`).
 
-11. **Automated publication**
+11. **Wear OS form factor** (required before `wear:internal` exists)
+    Open `playConsole.advancedDistribution`
+    (`…/advanced-distribution?tab=releaseTypes`) → **Ajouter un facteur de forme** →
+    **Wear OS**. Without this, CI fails with `Track not found: wear:internal`.
+
+12. **Automated publication**
    ```bash
    python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
    python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
@@ -103,7 +108,7 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    The checklist command prints the remaining Console-only pages (content rating,
    data safety, trader status, etc.).
 
-12. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
+13. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
     add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` + `validateWffXml` + `validateWffMemory` before bundle.
 
 ## Debug on Wear OS 5/6

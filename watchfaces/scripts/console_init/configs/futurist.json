@@ -124,24 +124,37 @@
       ]
     },
     {
+      "id": "wear-form-factor",
+      "title": "Wear OS form factor (dedicated tracks)",
+      "actions": [
+        "Open https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/advanced-distribution?tab=releaseTypes",
+        "Facteurs de forme → Ajouter un facteur de forme → Wear OS",
+        "Follow Console steps (Wear screenshots already via listing API)",
+        "Enable dedicated Wear OS release track if prompted (wear:internal)",
+        "Required before CI / play_pipeline can upload to wear:internal"
+      ]
+    },
+    {
       "id": "stop",
       "title": "Stop (init only)",
       "actions": [
         "Do NOT upload an AAB in this session",
-        "Release / wear:internal stays on play_pipeline.py later"
+        "Release / wear:internal stays on play_pipeline.py later (after Wear form factor)"
       ]
     }
   ],
   "playConsole": {
     "appId": "4972255114237647060",
-    "optInUrl": ""
+    "optInUrl": "",
+    "advancedDistribution": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/advanced-distribution?tab=releaseTypes"
   },
   "initStatus": {
     "create": "done",
     "declarations": "done",
     "storeSettings": "done",
     "paidApp": "done",
-    "listing": "done"
+    "listing": "done",
+    "wearFormFactor": "pending"
   },
   "pricing": {
     "basePrice": "1.99",

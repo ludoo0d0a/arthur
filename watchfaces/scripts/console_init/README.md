@@ -17,8 +17,12 @@ package / appName / listingsDir / appId from the watchface listing manifest).
 (see [`flows/_ops.schema.json`](flows/_ops.schema.json)). Configs stay in
 [`configs/`](configs/).
 
-**Out of scope:** AAB upload, `wear:internal`, production. Use
-`python3 watchfaces/scripts/play_pipeline.py` after init.
+**Before first CI upload:** enable Wear OS form factor (creates `wear:internal`):
+Paramètres avancés → Facteurs de forme →
+`…/advanced-distribution?tab=releaseTypes` → **Ajouter un facteur de forme** → **Wear OS**.
+
+**Out of scope:** AAB upload, production. Use
+`python3 watchfaces/scripts/play_pipeline.py` after Wear form factor + init.
 
 ## Setup (once)
 

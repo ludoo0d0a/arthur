@@ -195,7 +195,8 @@ jobs:
           version_name_override: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           is_workflow_dispatch: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
           # Wear OS form-factor tracks (`wear:internal`, …) — not mobile `internal`.
-          # First upload per face still needs Console (Wear form factor + signing key).
+          # First upload per face needs Console Wear form factor:
+          # …/advanced-distribution?tab=releaseTypes → Ajouter un facteur de forme → Wear OS.
           workflow_dispatch_track: ${{ github.event_name == 'workflow_dispatch' && format('wear:{0}', github.event.inputs.track) || '' }}
           workflow_dispatch_skip_review: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.changesNotSentForReview == 'true' && 'true' || 'false' }}
           default_track: wear:internal

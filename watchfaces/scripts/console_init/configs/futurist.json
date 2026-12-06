@@ -137,7 +137,7 @@
   },
   "initStatus": {
     "create": "done",
-    "declarations": "pending",
+    "declarations": "done",
     "storeSettings": "done",
     "paidApp": "done",
     "listing": "pending"

@@ -135,10 +135,14 @@ async function runApiStage(stage, cfg) {
     encoding: "utf8",
     stdio: "inherit",
   });
+  // Exit 10 = soft skip (e.g. listing assets/screenshots not ready yet)
+  if (r.status === 10) {
+    return { cfg, skipped: true };
+  }
   if (r.status !== 0) {
     throw new Error(`API stage ${stage.id} failed (exit ${r.status})`);
   }
-  return cfg;
+  return { cfg, skipped: false };
 }
 
 async function main() {
@@ -233,9 +237,14 @@ async function main() {
           await session.browser.close().catch(() => {});
           session = { browser: null, context: null, page: null };
         }
-        cfg = await runApiStage(stage, cfg);
-        cfg = markDone(loadConfig(slug), stage);
-        console.log(`  ✓ ${stage.id} done`);
+        const apiResult = await runApiStage(stage, cfg);
+        cfg = apiResult.cfg || loadConfig(slug);
+        if (apiResult.skipped) {
+          console.log(`  ⊘ ${stage.id} skipped (assets not ready — not marked done)`);
+        } else {
+          cfg = markDone(loadConfig(slug), stage);
+          console.log(`  ✓ ${stage.id} done`);
+        }
       } else {
         throw new Error(`Unknown stage kind: ${stage.kind}`);
       }

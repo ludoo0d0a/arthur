@@ -3,6 +3,8 @@
  * After playConsole.appId exists, upload EN/FR listing via Play API.
  */
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 import {
   loadConfig,
   requireSlug,
@@ -42,6 +44,17 @@ function run(cmd, cmdArgs) {
   if (r.status !== 0) {
     process.exit(r.status || 1);
   }
+}
+
+const shotsDir = path.join(REPO_ROOT, "screenshots", "watchfaces", slug);
+const hasInteractive = fs.existsSync(path.join(shotsDir, "interactive.png"));
+if (!hasInteractive) {
+  console.warn(
+    `⊘ listing skipped — missing screenshots/watchfaces/${slug}/interactive.png\n` +
+      `  Generate first: watchfaces/scripts/regen-assets.sh --face ${slug}`,
+  );
+  // Exit 10 = soft skip (pipeline must not mark listing done)
+  process.exit(10);
 }
 
 if (generate) {

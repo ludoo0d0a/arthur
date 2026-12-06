@@ -141,6 +141,10 @@ async function clickRe(page, patterns, meta = {}) {
   const list = Array.isArray(patterns) ? patterns : [patterns];
   for (const p of list) {
     const re = typeof p === "string" ? new RegExp(p, "i") : p;
+    // Never advance while an OK confirmation dialog is open (e.g. under-13 ages).
+    if (/^(Suivant|Next|Enregistrer|Save|Soumettre|Submit|Continuer|Continue)$/i.test(re.source?.replace(/^\^|\$$/g, "") || "")) {
+      await dismissOkDialog(page, meta, { waitMs: 1200 });
+    }
     // Prefer roles before getByText — free text often matches help copy
     // (e.g. "aucune connexion…") instead of the Non radio.
     for (const loc of [
@@ -248,6 +252,51 @@ async function chooseYes(page, meta = {}) {
   return false;
 }
 
+/** Dismiss Play Console confirmation dialogs (under-13 ages, etc.). Prefer dialog-scoped OK. */
+async function dismissOkDialog(page, meta = {}, { waitMs = 2500 } = {}) {
+  const deadline = Date.now() + waitMs;
+  let clicked = false;
+  while (Date.now() <= deadline) {
+    // Broad match: Play uses role=dialog; text may use NBSP around ages.
+    const dialog = page.locator("[role=dialog]").filter({ hasText: /OK/i }).last();
+    const okCandidates = [
+      dialog.getByRole("button", { name: /^OK$/i }),
+      page.getByRole("dialog").getByRole("button", { name: /^OK$/i }),
+      page.locator("[role=dialog] button").filter({ hasText: /^OK$/i }),
+      page.getByRole("button", { name: /^OK$/i }),
+    ];
+    let target = null;
+    for (const loc of okCandidates) {
+      const el = loc.first();
+      if (await el.isVisible().catch(() => false)) {
+        target = el;
+        break;
+      }
+    }
+    if (!target) {
+      if (clicked) break;
+      await sleep(page, 250);
+      continue;
+    }
+    try {
+      await target.click({ force: true, timeout: 5000 });
+    } catch {
+      await target.evaluate((n) => n.click()).catch(() => {});
+    }
+    await rec(page, { op: "click", name: "modal OK", ...meta });
+    clicked = true;
+    await sleep(page, 600);
+    const still = await page
+      .locator("[role=dialog]")
+      .filter({ hasText: /OK/i })
+      .last()
+      .isVisible()
+      .catch(() => false);
+    if (!still) break;
+  }
+  return clicked;
+}
+
 async function saveNext(page, meta = {}) {
   for (let i = 0; i < 6; i++) {
     const clicked = await clickRe(
@@ -281,16 +330,61 @@ async function gotoOverview(page) {
   await sleep(page, 3000);
 }
 
-function classifyPage(text, url) {
+/** Map overview / page titles (FR+EN) → fill kind. Prefer this over body heuristics. */
+function classifyByTitle(title) {
+  const t = String(title || "").toLowerCase().trim();
+  if (!t) return null;
+  if (/règles de confidentialité|privacy policy/.test(t)) return "privacy";
+  if (/cible et contenu|target audience|target and content/.test(t)) return "target";
+  if (/sécurité des données|data safety|data security/.test(t)) return "data-safety";
+  if (/classification du contenu|content rating/.test(t)) return "content-rating";
+  if (/identifiant publicitaire|advertising id/.test(t)) return "ad-id";
+  if (/^annonces$|^ads$|contient des annonces|contains ads/.test(t)) return "ads";
+  if (/informations de connexion|app access|accès à l.?appli/.test(t)) return "app-access";
+  if (/gouvernement|government/.test(t)) return "government";
+  if (/fonctionnalité.?financi|financial feature/.test(t)) return "financial";
+  if (/santé|health/.test(t)) return "health";
+  if (/actualité|news/.test(t)) return "news";
+  if (/covid/.test(t)) return "covid";
+  if (/commerçant|trader|merchant|professionnel|trader status/.test(t)) return "trader";
+  return null;
+}
+
+function classifyPage(text, url, titleHint = "") {
+  // 1) Explicit overview card / document title
+  const byTitle = classifyByTitle(titleHint);
+  if (byTitle) return byTitle;
+
   const t = text.toLowerCase();
   const u = url.toLowerCase();
+
+  // 2) URL path (stepper labels pollute body text)
+  if (/\/privacy-policy\b/.test(u)) return "privacy";
+  if (/\/target-audience/.test(u)) return "target";
+  if (/\/data-privacy-security|\/data-safety|\/data-security/.test(u)) return "data-safety";
+  if (/\/ads\b|\/ads-declaration|\/advertising-id/.test(u)) {
+    return /advertising-id|identifiant/.test(u + t) ? "ad-id" : "ads";
+  }
+  if (/\/content-rating/.test(u)) return "content-rating";
+  if (/\/testing-credentials|\/app-access/.test(u)) return "app-access";
+  if (/\/government/.test(u)) return "government";
+  if (/\/financial/.test(u)) return "financial";
+  if (/\/health/.test(u)) return "health";
+  if (/\/news/.test(u)) return "news";
+  if (/\/covid/.test(u)) return "covid";
+  if (/\/trader|\/merchant/.test(u)) return "trader";
+
+  // 3) Page document title embedded in body / browser title line
+  const docTitle = classifyByTitle((text.split("\n").find((l) => l.trim()) || "").trim());
+  if (docTitle) return docTitle;
+
   if (/privacy-policy|règles de confidentialité|privacy policy/.test(t + u)) return "privacy";
   if (/identifiant publicitaire|advertising id/.test(t + u)) return "ad-id";
-  if (/\bannonces\b|\bads\b|contient des annonces|contains ads/.test(t + u) && !/identifiant/.test(t))
-    return "ads";
+  // Target before ads: body often includes stepper « Annonces » on âge-cible pages.
+  if (/cible et contenu|target audience|tranche d.?âge|target age|âge cible/.test(t + u)) return "target";
+  if (/contient des annonces|contains ads|votre appli contient.?elle des annonces/.test(t)) return "ads";
   if (/sécurité des données|data safety|data security/.test(t + u)) return "data-safety";
   if (/classification du contenu|content rating|iarc|questionnaire/.test(t + u)) return "content-rating";
-  if (/cible et contenu|target audience|tranche d.?âge|target age/.test(t + u)) return "target";
   if (/informations de connexion|app access|accès à l.?appli/.test(t + u)) return "app-access";
   if (/gouvernement|government/.test(t + u)) return "government";
   if (/financière|financial/.test(t + u)) return "financial";
@@ -359,26 +453,51 @@ async function fillByKind(page, kind) {
       break;
     }
     case "target": {
-      // All age bands including minors (watch faces are for everyone)
+      // All age bands including minors (watch faces are for everyone).
+      // Suivant stays disabled until ≥1 band is checked — never skip this.
       const ageBands = page.locator("[debug-id=age-band-checkboxes]");
-      const ageCount = await ageBands.count();
-      for (let i = 0; i < ageCount; i++) {
-        const el = ageBands.nth(i);
-        const input = el.locator("input");
-        const checked = await input.isChecked().catch(async () => (await el.getAttribute("aria-checked")) === "true");
-        if (!checked) {
-          await el.click({ force: true });
-          await rec(page, { op: "check", name: `age-band:${(await el.innerText()).trim().slice(0, 40)}`, section: kind });
-          await sleep(page, 300);
+      let ageCount = await ageBands.count();
+      if (ageCount === 0) {
+        // Fallback: material checkboxes under the age form
+        const byRole = page.getByRole("checkbox", {
+          name: /5.?ans|6-8|9-12|13-15|16-17|18/i,
+        });
+        ageCount = await byRole.count();
+        for (let i = 0; i < ageCount; i++) {
+          const el = byRole.nth(i);
+          const checked = await el.isChecked().catch(() => false);
+          if (!checked) {
+            await el.check({ force: true }).catch(() => el.click({ force: true }));
+            await rec(page, {
+              op: "check",
+              name: `age-band:${(await el.innerText().catch(() => "")).trim().slice(0, 40) || i}`,
+              section: kind,
+            });
+            await sleep(page, 250);
+          }
+        }
+      } else {
+        for (let i = 0; i < ageCount; i++) {
+          const el = ageBands.nth(i);
+          const input = el.locator("input");
+          const checked = await input
+            .isChecked()
+            .catch(async () => (await el.getAttribute("aria-checked")) === "true");
+          if (!checked) {
+            await el.click({ force: true });
+            await rec(page, {
+              op: "check",
+              name: `age-band:${(await el.innerText()).trim().slice(0, 40)}`,
+              section: kind,
+            });
+            // Modal can appear as soon as a <13 band is selected
+            await dismissOkDialog(page, { section: kind }, { waitMs: 1200 });
+            await sleep(page, 200);
+          }
         }
       }
-      // Dismiss under-13 warning modal
-      const okModal = page.getByRole("button", { name: /^OK$/i });
-      if (await okModal.first().isVisible().catch(() => false)) {
-        await okModal.first().click({ force: true });
-        await rec(page, { op: "click", name: "modal OK under-13", section: kind });
-        await sleep(page, 600);
-      }
+      // Under-13 warning modal blocks Suivant until OK is clicked
+      await dismissOkDialog(page, { section: kind }, { waitMs: 3500 });
       // Do not enable adults-only limiter
       const adultsOnly = page.locator("[debug-id=adults-only-checkbox] input");
       if (await adultsOnly.count()) {
@@ -387,10 +506,35 @@ async function fillByKind(page, kind) {
           await rec(page, { op: "uncheck", name: "adults-only", section: kind });
         }
       }
+      // Wait until Suivant is enabled (ages required); never re-click ages if dialog open
+      const nextBtn = page.getByRole("button", { name: /^Suivant$|^Next$/i }).first();
+      for (let w = 0; w < 10; w++) {
+        await dismissOkDialog(page, { section: kind }, { waitMs: 400 });
+        if (await nextBtn.isVisible().catch(() => false) && !(await nextBtn.isDisabled().catch(() => true))) break;
+        const dialogOpen = await page.getByRole("dialog").first().isVisible().catch(() => false);
+        if (dialogOpen) continue;
+        // re-check any still-unchecked band
+        const again = page.locator("[debug-id=age-band-checkboxes]");
+        for (let i = 0; i < (await again.count()); i++) {
+          const el = again.nth(i);
+          const input = el.locator("input");
+          const checked = await input
+            .isChecked()
+            .catch(async () => (await el.getAttribute("aria-checked")) === "true");
+          if (!checked) await el.click({ force: true });
+        }
+        await dismissOkDialog(page, { section: kind }, { waitMs: 1500 });
+        await sleep(page, 400);
+      }
+      await dismissOkDialog(page, { section: kind }, { waitMs: 500 });
+      if (await nextBtn.isDisabled().catch(() => true)) {
+        throw new Error("target ages: Suivant still disabled after checking age bands");
+      }
       await saveNext(page, { section: kind });
       // multi-step: COPPA cert, ads confirm, Teacher Approved = No, summary save
       for (let i = 0; i < 12; i++) {
         if (/app-content\/overview/.test(page.url())) break;
+        await dismissOkDialog(page, { section: kind }, { waitMs: 600 });
         const body = await page.locator("body").innerText();
         const legal = page.locator("[debug-id=legal-compliance-accepted-checkbox]");
         if (await legal.count()) {
@@ -417,31 +561,58 @@ async function fillByKind(page, kind) {
         }
         if (!(await clickRe(page, [/^Suivant$/, /^Next$/, /^Enregistrer$/, /^Save$/], { section: kind }))) break;
         await sleep(page, 1500);
-        if (await okModal.first().isVisible().catch(() => false)) {
-          await okModal.first().click({ force: true });
-          await sleep(page, 500);
-        }
+        await dismissOkDialog(page, { section: kind }, { waitMs: 800 });
       }
       break;
     }
     case "data-safety": {
-      await clickRe(page, [/Commencer|Start|Suivant|Next/i], { section: kind });
-      await sleep(page, 1500);
-      for (let i = 0; i < 20; i++) {
+      // 5 steps: Aperçu intro → Collecte (Oui/Non) → … → Aperçu final → Enregistrer
+      // Do NOT match stepper « Aperçu » as the final summary (that caused infinite loops).
+      for (let i = 0; i < 24; i++) {
         if (/app-content\/overview/.test(page.url())) break;
         await snap(page, `data-safety-${i}`);
         const body = await page.locator("body").innerText();
-        if (/collecte|collect|partage|share|données utilisateur|user data/i.test(body)) {
-          await chooseNo(page, { section: kind });
+        const finalPreview =
+          /Aperçu de la fiche Play\s*Store|Play Store preview|Aucune collecte de données déclarée|no data (collected|shared)/i.test(
+            body,
+          ) || /Étape\s*5\s*sur\s*5/i.test(body);
+
+        if (finalPreview) {
+          // Exact Enregistrer — never « Enregistrer le/comme brouillon »
+          const save = page.getByRole("button", { name: /^Enregistrer$|^Save$/i });
+          if (await save.first().isVisible().catch(() => false) && !(await save.first().isDisabled().catch(() => true))) {
+            await save.first().click({ force: true });
+            await rec(page, { op: "click", name: "Enregistrer data-safety", section: kind });
+            await sleep(page, 2500);
+            break;
+          }
+          if (await clickRe(page, [/^Soumettre$/, /^Submit$/], { section: kind })) {
+            await sleep(page, 2500);
+            break;
+          }
         }
-        if (/aperçu|preview|récapitulatif|summary/i.test(body)) {
-          await clickRe(page, [/Soumettre|Submit|Enregistrer|Save/i], { section: kind });
-          await sleep(page, 2000);
-          break;
+
+        // Collection / family-badge questions → Non (watch faces collect nothing)
+        if (
+          /collecte-t-elle|collects or shares|types de données utilisateur requis|règles pour les contenus familiaux|family policy/i.test(
+            body,
+          )
+        ) {
+          const nons = page.getByRole("radio", { name: /^(Non|No)$/i });
+          const n = await nons.count();
+          for (let r = 0; r < n; r++) {
+            const el = nons.nth(r);
+            if (!(await el.isVisible().catch(() => false))) continue;
+            if (await el.isChecked().catch(() => false)) continue;
+            await el.check({ force: true }).catch(() => el.click({ force: true }));
+            await rec(page, { op: "click", name: `radio Non[${r}]`, section: kind });
+            await sleep(page, 300);
+          }
         }
-        if (!(await clickRe(page, [/^Suivant$/, /^Next$/, /Continuer|Continue/i], { section: kind }))) {
-          await saveNext(page, { section: kind });
-          break;
+
+        if (!(await clickRe(page, [/^Suivant$/, /^Next$/], { section: kind }))) {
+          // Intro sometimes only has Suivant; avoid matching sidebar "Commencer"
+          if (!(await clickRe(page, [/^Continuer$/, /^Continue$/], { section: kind }))) break;
         }
         await sleep(page, 1500);
       }
@@ -652,8 +823,13 @@ export async function fillPendingDeclarations(page, { maxRounds = 16 } = {}) {
     await sleep(page, 3000);
 
     const body = await page.locator("body").innerText();
-    const kind = classifyPage(body, page.url());
-    console.log(`Opened section kind=${kind} url=${page.url()}`);
+    const pageTitle = await page.title().catch(() => "");
+    // Identify by overview card title first (e.g. « Sécurité des données »), then doc title, URL, body.
+    const kind =
+      classifyByTitle(title) ||
+      classifyByTitle(pageTitle.split("|")[0]) ||
+      classifyPage(body, page.url(), title);
+    console.log(`Opened section kind=${kind} title="${title || pageTitle}" url=${page.url()}`);
     await fillByKind(page, kind);
     filled++;
     await sleep(page, 1500);

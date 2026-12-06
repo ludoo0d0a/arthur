@@ -152,6 +152,31 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "bg": (12, 28, 18),
         "accent": (134, 239, 172),
     },
+    "futurist": {
+        "package": "fr.geoking.face.futurist",
+        "title_en": "Genart Futurist",
+        "title_fr": "Genart Futurist",
+        "short_en": "Sci-fi lattice genart dial for Wear OS",
+        "short_fr": "Cadran genart futuriste pour Wear OS",
+        "full_en": """Genart Futurist is a battery-first Wear OS watch face built from generative art.
+
+Sci-fi lattices and plasma glows drift across the dial. Multiple backgrounds (Lit Lattice, Vortex Glow, Plasma Nova, and more), classic or analog time, and discrete type size — all in the system editor.
+
+Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
+
+Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
+""",
+        "full_fr": """Genart Futurist est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
+
+Des grilles sci-fi et des plasma dérivent sur le cadran. Plusieurs fonds (Lit Lattice, Vortex Glow, Plasma Nova, et plus), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+
+Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
+
+Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
+""",
+        "bg": (6, 10, 22),
+        "accent": (94, 234, 212),
+    },
 }
 
 

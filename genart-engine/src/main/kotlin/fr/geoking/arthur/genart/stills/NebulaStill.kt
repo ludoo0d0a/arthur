@@ -7,6 +7,12 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
 import fr.geoking.arthur.genart.phase01
+import fr.geoking.arthur.genart.positiveRadius
+import fr.geoking.arthur.genart.seededCycles
+import fr.geoking.arthur.genart.seededRange
+import fr.geoking.arthur.genart.seededUnit
+import fr.geoking.arthur.genart.slowFadeVisibility
+import fr.geoking.arthur.genart.twinkleVisibility
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -153,14 +159,19 @@ internal object NebulaStill {
         }
 
         // 3. Multi-Tier Starfield (fractions of minDim — crisp at near-4K, no pixel blocks)
+        val genSeed = generation.toInt() * 100_003
+        val loopAngle = loop * 2f * PI.toFloat()
+
         for (j in 0 until 220) {
             val sx = rnd.nextFloat() * w
             val sy = rnd.nextFloat() * h
             val a = 0.2f + rnd.nextFloat() * 0.55f
             val starSize = (0.0007f + rnd.nextFloat() * 0.0018f) * minDim
+            val vis = starVisibility(loopAngle, genSeed + j * 97, allowSlowFade = true, minTwinkleFloor = 0.10f)
+            if (vis <= 0.005f) continue
             val tint = if (j % 4 == 0) 0xFFDB2777.toInt() else if (j % 3 == 0) 0xFF60A5FA.toInt() else 0xFFFFFFFF.toInt()
-            paint.color = Color.argb((a * 255).toInt(), Color.red(tint), Color.green(tint), Color.blue(tint))
-            canvas.drawCircle(sx, sy, starSize.coerceAtLeast(0.8f), paint)
+            paint.color = Color.argb((a * vis * 255).toInt().coerceIn(0, 255), Color.red(tint), Color.green(tint), Color.blue(tint))
+            canvas.drawCircle(sx, sy, (starSize * (0.80f + 0.25f * vis)).coerceAtLeast(0.8f), paint)
         }
 
         for (j in 0 until 48) {
@@ -169,32 +180,61 @@ internal object NebulaStill {
             val a = 0.45f + rnd.nextFloat() * 0.5f
             val coreSize = (0.0016f + rnd.nextFloat() * 0.0024f) * minDim
             val glowSize = coreSize * (2.8f + rnd.nextFloat() * 2.2f)
+            val vis = starVisibility(loopAngle, genSeed + 50_000 + j * 113, allowSlowFade = true, minTwinkleFloor = 0.16f)
+            if (vis <= 0.005f) continue
+            val scaledGlow = (glowSize * (0.78f + 0.28f * vis)).positiveRadius()
             paint.shader = RadialGradient(
-                sx, sy, glowSize,
-                intArrayOf(Color.argb((a * 130).toInt(), 255, 255, 255), Color.TRANSPARENT),
+                sx, sy, scaledGlow,
+                intArrayOf(Color.argb((a * vis * 130).toInt().coerceIn(0, 255), 255, 255, 255), Color.TRANSPARENT),
                 floatArrayOf(0f, 1f),
                 Shader.TileMode.CLAMP,
             )
-            canvas.drawCircle(sx, sy, glowSize, paint)
+            canvas.drawCircle(sx, sy, scaledGlow, paint)
             paint.shader = null
-            paint.color = Color.argb((a * 255).toInt(), 255, 255, 255)
-            canvas.drawCircle(sx, sy, coreSize.coerceAtLeast(1f), paint)
+            paint.color = Color.argb((a * vis * 255).toInt().coerceIn(0, 255), 255, 255, 255)
+            canvas.drawCircle(sx, sy, (coreSize * (0.80f + 0.25f * vis)).coerceAtLeast(1f), paint)
         }
 
         for (j in 0 until 12) {
             val sx = rnd.nextFloat() * w
             val sy = rnd.nextFloat() * h
             val flareLen = (0.012f + rnd.nextFloat() * 0.02f) * minDim
-            paint.color = Color.argb(200, 255, 255, 255)
+            val vis = starVisibility(loopAngle, genSeed + 90_000 + j * 131, allowSlowFade = false, minTwinkleFloor = 0.42f)
+            val scaledFlare = flareLen * (0.78f + 0.30f * vis)
+            paint.color = Color.argb((200 * vis).toInt().coerceIn(0, 255), 255, 255, 255)
             paint.strokeWidth = (0.0012f * minDim).coerceAtLeast(1.1f)
-            canvas.drawLine(sx - flareLen, sy, sx + flareLen, sy, paint)
-            canvas.drawLine(sx, sy - flareLen, sx, sy + flareLen, paint)
+            canvas.drawLine(sx - scaledFlare, sy, sx + scaledFlare, sy, paint)
+            canvas.drawLine(sx, sy - scaledFlare, sx, sy + scaledFlare, paint)
             paint.style = Paint.Style.FILL
-            canvas.drawCircle(sx, sy, (0.0028f * minDim).coerceAtLeast(1.6f), paint)
+            canvas.drawCircle(sx, sy, (0.0028f * minDim * (0.85f + 0.20f * vis)).coerceAtLeast(1.6f), paint)
         }
 
         paint.alpha = 255
         paint.strokeWidth = 1f
+    }
+
+    private fun starVisibility(
+        loopAngle: Float,
+        seed: Int,
+        allowSlowFade: Boolean,
+        minTwinkleFloor: Float,
+    ): Float {
+        val phaseOffset = seededRange(seed + 61, 0f, 2f * PI.toFloat())
+        return if (allowSlowFade && seededUnit(seed + 47) < 0.34f) {
+            slowFadeVisibility(
+                angleRad = loopAngle,
+                cycles = seededCycles(seed + 19, 1, 2),
+                phaseOffset = phaseOffset,
+                threshold = seededRange(seed + 71, 0.22f, 0.38f),
+            )
+        } else {
+            twinkleVisibility(
+                angleRad = loopAngle,
+                cycles = seededCycles(seed + 19, 3, 6),
+                phaseOffset = phaseOffset,
+                floor = seededRange(seed + 73, minTwinkleFloor, minTwinkleFloor + 0.20f),
+            )
+        }
     }
 
     private fun resolveColor(index: Int, palette: AnimationPalette, isHighlight: Boolean): Int {

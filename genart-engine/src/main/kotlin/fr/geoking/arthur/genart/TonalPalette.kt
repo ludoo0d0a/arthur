@@ -111,6 +111,38 @@ internal fun loopSin01(t01: Float, cycles: Int = 1, phase: Float = 0f): Float =
     sin01(phase01(t01) * 2f * kotlin.math.PI.toFloat() * cycles + phase)
 
 /**
+ * Smoothstep-gated fade visibility in `[0, 1]` for stars that slowly appear from darkness,
+ * peak smoothly, and disappear back to `0` for part of each cycle.
+ */
+internal fun slowFadeVisibility(
+    angleRad: Float,
+    cycles: Int,
+    phaseOffset: Float,
+    threshold: Float,
+): Float {
+    val wave = sin01(angleRad * cycles + phaseOffset)
+    val u = ((wave - threshold) / (1f - threshold)).coerceIn(0f, 1f)
+    return u * u * (3f - 2f * u)
+}
+
+/**
+ * Organic scintillation visibility in `[floor, 1]` combining a primary wave with an integer
+ * harmonic so stars twinkle smoothly without harsh strobing.
+ */
+internal fun twinkleVisibility(
+    angleRad: Float,
+    cycles: Int,
+    phaseOffset: Float,
+    floor: Float,
+): Float {
+    val wave = sin01(angleRad * cycles + phaseOffset)
+    val shimmer = sin01(angleRad * (cycles * 2 + 1) + phaseOffset * 1.7f)
+    val combined = wave * 0.78f + shimmer * 0.22f
+    val shaped = combined * combined
+    return floor + (1f - floor) * shaped
+}
+
+/**
  * Android [android.graphics.RadialGradient] requires radius > 0; Compose brushes crash
  * the process with IllegalArgumentException otherwise (no ErrorLogger hook in draw).
  */

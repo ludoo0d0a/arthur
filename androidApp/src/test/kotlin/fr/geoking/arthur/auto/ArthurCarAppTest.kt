@@ -610,12 +610,19 @@ class ArthurCarAppTest {
             assertTrue("Initially should be playing", screen.isPlaying())
 
             screen.advance(+1, isAuto = true)
-            assertTrue("Should still be playing after 1 auto-rotation (2nd image)", screen.isPlaying())
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            assertTrue("Should still be playing after 1 auto-rotation", screen.isPlaying())
 
             screen.advance(+1, isAuto = true)
-            assertTrue("Should pause on the 3rd image (2nd auto-rotation)", !screen.isPlaying())
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            assertTrue("Should still be playing after 2 auto-rotations", screen.isPlaying())
+
+            screen.advance(+1, isAuto = true)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            assertTrue("Should pause after 3 consecutive auto-rotations", !screen.isPlaying())
 
             screen.advance(-1, isAuto = false)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
             assertTrue("Manual step resumes playing and resets counter", screen.isPlaying())
         } finally {
             org.koin.core.context.stopKoin()

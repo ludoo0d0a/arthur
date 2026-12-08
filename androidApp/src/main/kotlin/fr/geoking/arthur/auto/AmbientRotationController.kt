@@ -14,6 +14,7 @@ import fr.geoking.arthur.shared.domain.isGenerative
 import fr.geoking.arthur.shared.domain.resolveAmbientArtwork
 import fr.geoking.arthur.shared.engine.ContentEngine
 import fr.geoking.arthur.source.AmbientAudioSettings
+import fr.geoking.arthur.source.AmbientStillPicker
 import fr.geoking.arthur.source.ArtworkImageCache
 import fr.geoking.arthur.source.DeveloperSettings
 import fr.geoking.arthur.source.InvalidArtworkStore
@@ -387,7 +388,7 @@ internal class AmbientRotationController(
             }
         } else {
             consecutiveAutoRotations += 1
-            if (limitAutoRotation && consecutiveAutoRotations >= 2) {
+            if (limitAutoRotation && consecutiveAutoRotations >= 3) {
                 isPlaying = false
                 consecutiveAutoRotations = 0
                 rotationJob?.cancel()
@@ -415,7 +416,40 @@ internal class AmbientRotationController(
     }
 
     private suspend fun applyAutoAdvance() {
-        applyManualAdvance(delta = +1)
+        if (catalog.isEmpty()) return
+        val eligible = catalog.mapNotNull { art ->
+            if (invalidStore.isInvalid(art.id)) null else art.id
+        }.toSet()
+        if (eligible.isEmpty()) return
+
+        var pickedId = AmbientStillPicker.pickNextRandom(
+            poolIds = catalog.map { it.id },
+            currentId = current?.id,
+            seenIds = seenIds,
+            recentIds = rotationSettings.recentStillIds(),
+            eligibleIds = eligible,
+        )
+        val noUnseen = eligible.all { it in seenIds } || pickedId == null
+        if (noUnseen) {
+            renewCatalog()
+            val renewedEligible = catalog.mapNotNull { art ->
+                if (invalidStore.isInvalid(art.id)) null else art.id
+            }.toSet()
+            if (renewedEligible.all { it in seenIds }) {
+                seenIds = current?.id?.let { setOf(it) }.orEmpty()
+            }
+            pickedId = AmbientStillPicker.pickNextRandom(
+                poolIds = catalog.map { it.id },
+                currentId = current?.id,
+                seenIds = seenIds,
+                recentIds = rotationSettings.recentStillIds(),
+                eligibleIds = renewedEligible,
+            )
+        }
+
+        val next = catalog.firstOrNull { it.id == pickedId } ?: return
+        showArtwork(next)
+        if (isPlaying) startRotation()
     }
 
     private suspend fun showArtwork(art: Artwork) {

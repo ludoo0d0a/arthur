@@ -2,8 +2,8 @@
 """Render round, screenshot-like WFF option previews from face XML and artwork.
 
 Common faces get position, time format, display, type, font, palette, clock
-color and flavor previews; the hand-authored Futurist face gets background and
-color previews. Flavors use their XML configuration IDs, e.g.
+color and flavor previews; the hand-authored Futurist face gets background
+previews. Flavors use their XML configuration IDs, e.g.
 prev_flavor_digital.png. The snapshot time is 10:08:00. Weather/complications
 are live data and omitted.
 
@@ -174,34 +174,75 @@ def render_common_options(res, xml):
         finish(common_snapshot(res, config, colors), res / f"prev_{flavor.get('id')}.png")
 
 
-def futurist_snapshot(res, xml, background, color_id):
-    # Futurist uses a 40% black overlay and block/hour and bar/minute geometry.
-    # Read the colors from its hand-authored scene, not the old preview icons.
-    option = xml.find(f"./Scene/ListConfiguration[@id='colors']/ListOption[@id='{color_id}']")
-    parts = option.findall("./Group/PartDraw")
-    dark = rgb(parts[0].find("./Rectangle/Fill").get("color"))
-    active = rgb(parts[1].find("./Rectangle/Fill").get("color"))
-    seconds = rgb(parts[25].find("./Rectangle/Fill").get("color"))
-    img = base(res / f"genart_thumb_{background}.png", dim=0.4)
-    draw = ImageDraw.Draw(img)
+def rgba(wff_color):
+    """Return Pillow RGBA from a WFF #AARRGGBB color."""
+    value = wff_color.lstrip("#")
+    if len(value) == 6:
+        value = "FF" + value
+    a, r, g, b = (int(value[i:i + 2], 16) for i in (0, 2, 4, 6))
+    return (r, g, b, a)
+
+
+def futurist_hud(xml, background):
+    configs = xml.findall("./Scene/ListConfiguration[@id='background']")
+    option = configs[1].find(f"./ListOption[@id='{background}']")
+    group = option.find("Group")
+    fills = [el.get("color") for el in group.findall("./PartDraw/RoundRectangle/Fill")]
+    strokes = [el.get("color") for el in group.findall("./PartDraw/RoundRectangle/Stroke")]
+    veil = group.find("./PartDraw/Rectangle/Fill").get("color")
+    return {
+        "veil": rgba(veil),
+        "idle_fill": rgba(fills[0]),
+        "halo": rgba(fills[1]),
+        "active": rgba(fills[2]),
+        "seconds": rgba(fills[-1]),
+        "idle_stroke": rgba(strokes[0]),
+        "active_stroke": rgba(strokes[1]),
+    }
+
+
+def futurist_snapshot(res, xml, background):
+    # Compact HUD: 36px hour tiles, minutes above seconds, colors tied to the background.
+    hud = futurist_hud(xml, background)
+    veil_alpha = hud["veil"][3] / 255
+    img = base(res / f"genart_thumb_{background}.png", dim=veil_alpha).convert("RGBA")
     k = img.width / DIAL
 
-    def rect(x, y, w, h, fill):
-        draw.rectangle((round(x * k), round(y * k), round((x + w) * k) - 1,
-                        round((y + h) * k) - 1), fill=fill)
+    def box(x, y, w, h):
+        return (round(x * k), round(y * k), round((x + w) * k) - 1, round((y + h) * k) - 1)
 
+    def tile(x, y, w, h, radius, fill, stroke=None, halo=None):
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(layer)
+        if halo:
+            pad = 4
+            draw.rounded_rectangle(box(x - pad, y - pad, w + pad * 2, h + pad * 2),
+                                   radius=max(1, round((radius + pad) * k)), fill=halo)
+        draw.rounded_rectangle(box(x, y, w, h), radius=max(1, round(radius * k)), fill=fill)
+        if stroke:
+            draw.rounded_rectangle(box(x, y, w, h), radius=max(1, round(radius * k)),
+                                   outline=stroke, width=max(1, round(1.5 * k)))
+        img.alpha_composite(layer)
+
+    tile_size, gap, x0, y0 = 36, 14, 82, 102
     for i in range(12):
-        rect(50 + (i % 6) * 60, 90 + (i // 6) * 60, 50, 50,
-             active if i < TIME[0] else dark)
-    rect(75, 250, 300, 16, dark)
-    rect(75, 250, 1, 16, seconds)  # 00 seconds in the preview
+        x = x0 + (i % 6) * (tile_size + gap)
+        y = y0 + (i // 6) * (tile_size + gap)
+        if i < TIME[0]:
+            tile(x, y, tile_size, tile_size, 7, hud["active"], hud["active_stroke"], hud["halo"])
+        else:
+            tile(x, y, tile_size, tile_size, 7, hud["idle_fill"], hud["idle_stroke"])
+
+    bar_x, bar_w, bar_h, min_y, sec_y, min_w, min_gap = 85, 280, 11, 214, 236, 40, 8
     for i in range(6):
-        x = 75 + i * 51
-        rect(x, 300, 44, 14, dark)
+        x = bar_x + i * (min_w + min_gap)
+        tile(x, min_y, min_w, bar_h, 5, hud["idle_fill"], hud["idle_stroke"])
         fraction = max(0, min(1, (TIME[1] - 10 * i) / 10))
         if fraction:
-            rect(x, 300, 44 * fraction, 14, active)
-    return img
+            tile(x, min_y, min_w * fraction, bar_h, 5, hud["active"])
+    tile(bar_x, sec_y, bar_w, bar_h, 5, hud["idle_fill"], hud["idle_stroke"])
+    tile(bar_x, sec_y, 1, bar_h, 5, hud["seconds"])  # 00 seconds in the preview
+    return img.convert("RGB")
 
 
 def render_futurist(face_dir, xml):
@@ -209,11 +250,8 @@ def render_futurist(face_dir, xml):
     user = xml.find("UserConfigurations")
     for option in user.findall("./ListConfiguration[@id='background']/ListOption"):
         option_id = option.get("id")
-        finish(futurist_snapshot(res, xml, option_id, "0"), res / f"prev_background_{option_id}.png")
-    for option in user.findall("./ListConfiguration[@id='colors']/ListOption"):
-        option_id = option.get("id")
-        finish(futurist_snapshot(res, xml, "0", option_id), res / f"prev_color_{option_id}.png")
-    print(f"OK {face_dir.name}: background and color previews")
+        finish(futurist_snapshot(res, xml, option_id), res / f"prev_background_{option_id}.png")
+    print(f"OK {face_dir.name}: background previews")
 
 
 def render_face(face_dir):

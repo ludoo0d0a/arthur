@@ -111,6 +111,51 @@ encode_one() {
   done
 
   if [[ "$hand_authored" == 1 ]]; then
+    # Futurist Superdrive is much brighter than the other backgrounds; darken it
+    # so the HUD rectangles stay readable. Keep this in the encode step so a rebake
+    # does not restore the original glare.
+    if [[ "$slug" == "futurist" && -f "$drawable/genart_thumb_2.png" ]]; then
+      python3 - "$drawable" <<'PY'
+from pathlib import Path
+from PIL import Image, ImageEnhance
+import subprocess, sys, tempfile, shutil
+
+drawable = Path(sys.argv[1])
+factor = 0.38
+
+def darken(im):
+    if im.mode == "RGBA":
+        rgb = ImageEnhance.Brightness(im.convert("RGB")).enhance(factor)
+        out = rgb.convert("RGBA")
+        out.putalpha(im.getchannel("A"))
+        return out
+    return ImageEnhance.Brightness(im.convert("RGB")).enhance(factor)
+
+for name in ("genart_thumb_2.png", "genart_ambient_2.png"):
+    path = drawable / name
+    darken(Image.open(path)).save(path, optimize=True)
+
+webp = drawable / "genart_interactive_2.webp"
+work = Path(tempfile.mkdtemp(prefix="futurist-sd-"))
+frames = work / "frames"
+frames.mkdir()
+subprocess.check_call(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                       "-i", str(webp), str(frames / "%03d.png")])
+pngs = sorted(frames.glob("*.png"))
+for fp in pngs:
+    darken(Image.open(fp)).save(fp)
+encoded = work / "out.webp"
+args = ["webpmux"]
+for i, fp in enumerate(pngs):
+    wf = work / f"{i:03d}.webp"
+    subprocess.check_call(["cwebp", "-quiet", "-q", "72", str(fp), "-o", str(wf)])
+    args += ["-frame", str(wf), "+125+0+0+0-b"]
+args += ["-loop", "0", "-bgcolor", "0,0,0,255", "-o", str(encoded)]
+subprocess.check_call(args)
+shutil.copy2(encoded, webp)
+shutil.rmtree(work)
+PY
+    fi
     cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
     python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
     echo "OK $slug (hand-authored: genart_*_{0..N}, watch_preview and option previews)"

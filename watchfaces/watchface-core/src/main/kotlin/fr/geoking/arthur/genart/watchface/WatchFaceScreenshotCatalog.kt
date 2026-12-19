@@ -82,17 +82,13 @@ object WatchFaceScreenshotCatalog {
                 // Sci-fi backgrounds offered as the "Background" option.
                 paletteEngineIds = listOf(
                     GenartEngineId.LitLattice,
-                    GenartEngineId.VortexGlow,
                     GenartEngineId.PlasmaNova,
-                    GenartEngineId.EnergyTendrils,
                     GenartEngineId.Superdrive,
-                    GenartEngineId.IonTrail,
                 ),
-                paletteGenerations = listOf(13L, 2L, 3L, 4L, 5L, 6L),
+                paletteGenerations = listOf(13L, 3L, 5L),
             ),
             paletteLabels = listOf(
-                "Lit Lattice", "Vortex Glow", "Plasma Nova",
-                "Energy Tendrils", "Superdrive", "Ion Trail",
+                "Lit Lattice", "Plasma Nova", "Superdrive",
             ),
             clockColors = listOf(
                 softWhite(),

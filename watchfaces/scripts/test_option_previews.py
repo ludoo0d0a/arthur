@@ -95,14 +95,18 @@ class OptionPreviewsTest(unittest.TestCase):
                         if item.tag == "Flavor":
                             self.assertTrue(option_id.startswith("flavor_"))
                             self.assertEqual(item.get("icon"), "prev_flavor_" + option_id[len("flavor_"):])
-                        elif config.get("id") in ("palette", "background", "colors", "clockColor", "timeFormat"):
+                        elif config.get("id") in ("palette", "background", "clockColor", "timeFormat"):
                             prefix = {"palette": "palette", "background": "background",
-                                      "colors": "color", "clockColor": "clock_color",
+                                      "clockColor": "clock_color",
                                       "timeFormat": "time_format"}[config.get("id")]
                             self.assertEqual(item.get("icon"), f"prev_{prefix}_{option_id}")
             if slug == "futurist":
                 self.assertEqual(configs.find("ListConfiguration[@id='background']").get("defaultValue"), "0")
-                self.assertEqual(configs.find("ListConfiguration[@id='colors']").get("defaultValue"), "0")
+                self.assertEqual(
+                    len(configs.findall("ListConfiguration[@id='background']/ListOption")),
+                    3,
+                )
+                self.assertIsNone(configs.find("ListConfiguration[@id='colors']"))
 
 
 if __name__ == "__main__":

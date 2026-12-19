@@ -2,17 +2,8 @@
 <resources>
     <string name="app_name">Genart futurist</string>
     <string name="watch_face_name">futurist</string>
-    <string name="cfg_colors">Colors</string>
-    <string name="cfg_colors_0">Light blue</string>
-    <string name="cfg_colors_1">Dark blue</string>
-    <string name="cfg_colors_2">Dark gray</string>
-    <string name="cfg_colors_3">Dark purple</string>
-    <string name="cfg_colors_4">Dark red</string>
     <string name="cfg_background">Background</string>
     <string name="cfg_background_0">Lit Lattice</string>
-    <string name="cfg_background_1">Vortex Glow</string>
-    <string name="cfg_background_2">Plasma Nova</string>
-    <string name="cfg_background_3">Energy Tendrils</string>
-    <string name="cfg_background_4">Superdrive</string>
-    <string name="cfg_background_5">Ion Trail</string>
+    <string name="cfg_background_1">Plasma Nova</string>
+    <string name="cfg_background_2">Superdrive</string>
 </resources>

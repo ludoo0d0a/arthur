@@ -201,7 +201,7 @@ def futurist_hud(xml, background):
     }
 
 
-def futurist_snapshot(res, xml, background):
+def futurist_snapshot(res, xml, background, digital=False):
     # Compact HUD: 36px hour tiles, minutes above seconds, colors tied to the background.
     hud = futurist_hud(xml, background)
     veil_alpha = hud["veil"][3] / 255
@@ -242,7 +242,13 @@ def futurist_snapshot(res, xml, background):
             tile(x, min_y, min_w * fraction, bar_h, 5, hud["active"])
     tile(bar_x, sec_y, bar_w, bar_h, 5, hud["idle_fill"], hud["idle_stroke"])
     tile(bar_x, sec_y, 1, bar_h, 5, hud["seconds"])  # 00 seconds in the preview
-    return img.convert("RGB")
+    img = img.convert("RGB")
+    if digital:
+        draw = ImageDraw.Draw(img)
+        face = bundled_font(3, max(1, round(36 * k)))
+        draw.text((img.width / 2, (308 + 28) * k), "%02d:%02d" % TIME,
+                  font=face, fill=hud["active_stroke"][:3], anchor="mm")
+    return img
 
 
 def render_futurist(face_dir, xml):
@@ -251,7 +257,13 @@ def render_futurist(face_dir, xml):
     for option in user.findall("./ListConfiguration[@id='background']/ListOption"):
         option_id = option.get("id")
         finish(futurist_snapshot(res, xml, option_id), res / f"prev_background_{option_id}.png")
-    print(f"OK {face_dir.name}: background previews")
+    for option in user.findall("./ListConfiguration[@id='format']/ListOption"):
+        option_id = option.get("id")
+        finish(
+            futurist_snapshot(res, xml, "0", digital=(option_id == "1")),
+            res / f"prev_format_{option_id}.png",
+        )
+    print(f"OK {face_dir.name}: background and format previews")
 
 
 def render_face(face_dir):

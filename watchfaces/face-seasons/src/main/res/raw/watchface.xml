@@ -36,11 +36,11 @@
       <ListOption id="2" displayName="cfg_type_bold" icon="prev_type_2" />
     </ListConfiguration>
     <ColorConfiguration id="clockColor" displayName="cfg_clock_color" defaultValue="0">
-      <ColorOption id="0" displayName="cfg_clock_color_0" icon="prev_clock_color_0" colors="#ffffffff #ffd1d1d1 #ffffffff" />
-      <ColorOption id="1" displayName="cfg_clock_color_1" icon="prev_clock_color_1" colors="#ffdcfce7 #ff8df5b1 #ffdcfce7" />
-      <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="#fffef9c3 #fffcf173 #fffef9c3" />
-      <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="#fffed7aa #fffdb35e #fffed7aa" />
-      <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="#ffe0f2fe #ff8ccffb #ffe0f2fe" />
+      <ColorOption id="0" displayName="cfg_clock_color_0" icon="prev_clock_color_0" colors="#ffffffff #ffcccccc #ffffffff" />
+      <ColorOption id="1" displayName="cfg_clock_color_1" icon="prev_clock_color_1" colors="#ffdcfce7 #ff86efac #ffdcfce7" />
+      <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="#fffef9c3 #fffde047 #fffef9c3" />
+      <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="#fffed7aa #fffdba74 #fffed7aa" />
+      <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="#ffe0f2fe #ffbae6fd #ffe0f2fe" />
     </ColorConfiguration>
     <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">
       <ListOption id="0" displayName="cfg_clock_font_inter" icon="prev_font_0" />

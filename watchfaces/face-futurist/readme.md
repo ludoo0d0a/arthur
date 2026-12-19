@@ -2,7 +2,7 @@
 
 Sci-fi lattices and plasma glows, read as a HUD of hour blocks plus minute and second bars.
 
-[Catalog](README.md) · Hand-authored WFF
+[Catalog](../README.md) · Hand-authored WFF
 
 ## Identity
 
@@ -12,7 +12,7 @@ Sci-fi lattices and plasma glows, read as a HUD of hour blocks plus minute and s
 | Package | `fr.geoking.face.futurist` |
 | Module | `:watchfaces:face-futurist` |
 | Backgrounds | `GenartEngineId.LitLattice` · `PlasmaNova` · `Superdrive` |
-| Source | Hand-written [`watchfaces/face-futurist/src/main/res/raw/watchface.xml`](face-futurist/src/main/res/raw/watchface.xml) |
+| Source | Hand-written [`watchfaces/face-futurist/src/main/res/raw/watchface.xml`](src/main/res/raw/watchface.xml) |
 | Marker | `watchfaces/face-futurist/.hand-authored` |
 
 Bake scripts stay in `WatchFaceScreenshotCatalog` so stills, loop video, and Play assets work. They write `genart_{interactive,ambient,thumb}_{0,1,2}` and `watch_preview.png`, and **never** rewrite `watchface.xml`, `strings.xml`, bitmap fonts, or hands.
@@ -40,25 +40,25 @@ Store listing is still in init (no public tester join URL in the listing manifes
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/futurist/interactive.png) | ![ambient](../screenshots/watchfaces/futurist/ambient.png) | ![icon](../playstore/watchfaces/futurist/icon-512.png) | ![feature](../playstore/watchfaces/futurist/feature-graphic.png) |
+| ![interactive](../../screenshots/watchfaces/futurist/interactive.png) | ![ambient](../../screenshots/watchfaces/futurist/ambient.png) | ![icon](../../playstore/watchfaces/futurist/icon-512.png) | ![feature](../../playstore/watchfaces/futurist/feature-graphic.png) |
 
 ### Backgrounds
 
 | Lit Lattice | Plasma Nova | Superdrive |
 |:-----------:|:-----------:|:----------:|
-| ![Lit Lattice](face-futurist/src/main/res/drawable-nodpi/prev_background_0.png) | ![Plasma Nova](face-futurist/src/main/res/drawable-nodpi/prev_background_1.png) | ![Superdrive](face-futurist/src/main/res/drawable-nodpi/prev_background_2.png) |
+| ![Lit Lattice](src/main/res/drawable-nodpi/prev_background_0.png) | ![Plasma Nova](src/main/res/drawable-nodpi/prev_background_1.png) | ![Superdrive](src/main/res/drawable-nodpi/prev_background_2.png) |
 
 ### Palettes (Lit Lattice)
 
 | Theme | Ice | Violet | Gold | Silver |
 |:-----:|:---:|:------:|:----:|:------:|
-| ![Theme](face-futurist/src/main/res/drawable-nodpi/prev_palette_0.png) | ![Ice](face-futurist/src/main/res/drawable-nodpi/prev_palette_1.png) | ![Violet](face-futurist/src/main/res/drawable-nodpi/prev_palette_2.png) | ![Gold](face-futurist/src/main/res/drawable-nodpi/prev_palette_3.png) | ![Silver](face-futurist/src/main/res/drawable-nodpi/prev_palette_4.png) |
+| ![Theme](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Ice](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Violet](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Gold](src/main/res/drawable-nodpi/prev_palette_3.png) | ![Silver](src/main/res/drawable-nodpi/prev_palette_4.png) |
 
 ### Format
 
 | HUD | Digital |
 |:---:|:-------:|
-| ![HUD](face-futurist/src/main/res/drawable-nodpi/prev_format_0.png) | ![Digital](face-futurist/src/main/res/drawable-nodpi/prev_format_1.png) |
+| ![HUD](src/main/res/drawable-nodpi/prev_format_0.png) | ![Digital](src/main/res/drawable-nodpi/prev_format_1.png) |
 
 Wear shots: `screenshots/watchfaces/futurist/wear/screen/{en,fr}/`. Encode a loop with `watchfaces/scripts/encode_loop_videos.sh` after bake if `loop.mp4` is missing.
 

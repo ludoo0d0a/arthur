@@ -2,7 +2,7 @@
 
 Calm aurora bands on a dark dial.
 
-[Catalog](README.md) · Shared-template face
+[Catalog](../README.md) · Shared-template face
 
 ## Identity
 
@@ -12,7 +12,7 @@ Calm aurora bands on a dark dial.
 | Package | `fr.geoking.face.aurora` |
 | Module | `:watchfaces:face-aurora` |
 | Engine | `GenartEngineId.Aurora` |
-| Template | [`watchfaces/wff/watchface.template.xml`](wff/watchface.template.xml) |
+| Template | [`watchfaces/wff/watchface.template.xml`](../wff/watchface.template.xml) |
 
 ## Editor
 
@@ -31,17 +31,17 @@ Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analo
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/aurora/interactive.png) | ![ambient](../screenshots/watchfaces/aurora/ambient.png) | ![icon](../playstore/watchfaces/aurora/icon-512.png) | ![feature](../playstore/watchfaces/aurora/feature-graphic.png) |
+| ![interactive](../../screenshots/watchfaces/aurora/interactive.png) | ![ambient](../../screenshots/watchfaces/aurora/ambient.png) | ![icon](../../playstore/watchfaces/aurora/icon-512.png) | ![feature](../../playstore/watchfaces/aurora/feature-graphic.png) |
 
 ### Palettes
 
 | Ocean | Ice | Teal Mist | Aurora Glow | Deep Sea |
 |:-----:|:---:|:---------:|:-----------:|:--------:|
-| ![Ocean](face-aurora/src/main/res/drawable-nodpi/prev_palette_0.png) | ![Ice](face-aurora/src/main/res/drawable-nodpi/prev_palette_1.png) | ![Teal Mist](face-aurora/src/main/res/drawable-nodpi/prev_palette_2.png) | ![Aurora Glow](face-aurora/src/main/res/drawable-nodpi/prev_palette_3.png) | ![Deep Sea](face-aurora/src/main/res/drawable-nodpi/prev_palette_4.png) |
+| ![Ocean](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Ice](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Teal Mist](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Aurora Glow](src/main/res/drawable-nodpi/prev_palette_3.png) | ![Deep Sea](src/main/res/drawable-nodpi/prev_palette_4.png) |
 
-<video src="../screenshots/watchfaces/aurora/loop.mp4" controls width="320"></video>
+<video src="../../screenshots/watchfaces/aurora/loop.mp4" controls width="320"></video>
 
-Loop: [loop.mp4](../screenshots/watchfaces/aurora/loop.mp4) · Wear shots: `screenshots/watchfaces/aurora/wear/screen/{en,fr}/`
+Loop: [loop.mp4](../../screenshots/watchfaces/aurora/loop.mp4) · Wear shots: `screenshots/watchfaces/aurora/wear/screen/{en,fr}/`
 
 ## Commands
 

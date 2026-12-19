@@ -2,7 +2,7 @@
 
 Indigo clouds through a night-sky dial.
 
-[Catalog](README.md) · Shared-template face
+[Catalog](../README.md) · Shared-template face
 
 ## Identity
 
@@ -12,7 +12,7 @@ Indigo clouds through a night-sky dial.
 | Package | `fr.geoking.face.nebula` |
 | Module | `:watchfaces:face-nebula` |
 | Engine | `GenartEngineId.Nebula` |
-| Template | [`watchfaces/wff/watchface.template.xml`](wff/watchface.template.xml) |
+| Template | [`watchfaces/wff/watchface.template.xml`](../wff/watchface.template.xml) |
 
 ## Editor
 
@@ -31,17 +31,17 @@ Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analo
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/nebula/interactive.png) | ![ambient](../screenshots/watchfaces/nebula/ambient.png) | ![icon](../playstore/watchfaces/nebula/icon-512.png) | ![feature](../playstore/watchfaces/nebula/feature-graphic.png) |
+| ![interactive](../../screenshots/watchfaces/nebula/interactive.png) | ![ambient](../../screenshots/watchfaces/nebula/ambient.png) | ![icon](../../playstore/watchfaces/nebula/icon-512.png) | ![feature](../../playstore/watchfaces/nebula/feature-graphic.png) |
 
 ### Palettes
 
 | Indigo Night | Soft Violet | Deep Blue | Cosmic Dust | Blue Haze |
 |:------------:|:-----------:|:---------:|:-----------:|:---------:|
-| ![Indigo Night](face-nebula/src/main/res/drawable-nodpi/prev_palette_0.png) | ![Soft Violet](face-nebula/src/main/res/drawable-nodpi/prev_palette_1.png) | ![Deep Blue](face-nebula/src/main/res/drawable-nodpi/prev_palette_2.png) | ![Cosmic Dust](face-nebula/src/main/res/drawable-nodpi/prev_palette_3.png) | ![Blue Haze](face-nebula/src/main/res/drawable-nodpi/prev_palette_4.png) |
+| ![Indigo Night](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Soft Violet](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Deep Blue](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Cosmic Dust](src/main/res/drawable-nodpi/prev_palette_3.png) | ![Blue Haze](src/main/res/drawable-nodpi/prev_palette_4.png) |
 
-<video src="../screenshots/watchfaces/nebula/loop.mp4" controls width="320"></video>
+<video src="../../screenshots/watchfaces/nebula/loop.mp4" controls width="320"></video>
 
-Loop: [loop.mp4](../screenshots/watchfaces/nebula/loop.mp4) · Wear shots: `screenshots/watchfaces/nebula/wear/screen/{en,fr}/`
+Loop: [loop.mp4](../../screenshots/watchfaces/nebula/loop.mp4) · Wear shots: `screenshots/watchfaces/nebula/wear/screen/{en,fr}/`
 
 ## Commands
 

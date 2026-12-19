@@ -2,7 +2,7 @@
 
 Warm sparks over a dusk dial.
 
-[Catalog](README.md) · Shared-template face
+[Catalog](../README.md) · Shared-template face
 
 ## Identity
 
@@ -12,7 +12,7 @@ Warm sparks over a dusk dial.
 | Package | `fr.geoking.face.fireflies` |
 | Module | `:watchfaces:face-fireflies` |
 | Engine | `GenartEngineId.Fireflies` |
-| Template | [`watchfaces/wff/watchface.template.xml`](wff/watchface.template.xml) |
+| Template | [`watchfaces/wff/watchface.template.xml`](../wff/watchface.template.xml) |
 
 ## Editor
 
@@ -31,17 +31,17 @@ Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analo
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/fireflies/interactive.png) | ![ambient](../screenshots/watchfaces/fireflies/ambient.png) | ![icon](../playstore/watchfaces/fireflies/icon-512.png) | ![feature](../playstore/watchfaces/fireflies/feature-graphic.png) |
+| ![interactive](../../screenshots/watchfaces/fireflies/interactive.png) | ![ambient](../../screenshots/watchfaces/fireflies/ambient.png) | ![icon](../../playstore/watchfaces/fireflies/icon-512.png) | ![feature](../../playstore/watchfaces/fireflies/feature-graphic.png) |
 
 ### Palettes
 
 | Amber Ember | Golden Dusk | Copper Glow | Solar Flare | Candlelight |
 |:-----------:|:-----------:|:-----------:|:-----------:|:-----------:|
-| ![Amber Ember](face-fireflies/src/main/res/drawable-nodpi/prev_palette_0.png) | ![Golden Dusk](face-fireflies/src/main/res/drawable-nodpi/prev_palette_1.png) | ![Copper Glow](face-fireflies/src/main/res/drawable-nodpi/prev_palette_2.png) | ![Solar Flare](face-fireflies/src/main/res/drawable-nodpi/prev_palette_3.png) | ![Candlelight](face-fireflies/src/main/res/drawable-nodpi/prev_palette_4.png) |
+| ![Amber Ember](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Golden Dusk](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Copper Glow](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Solar Flare](src/main/res/drawable-nodpi/prev_palette_3.png) | ![Candlelight](src/main/res/drawable-nodpi/prev_palette_4.png) |
 
-<video src="../screenshots/watchfaces/fireflies/loop.mp4" controls width="320"></video>
+<video src="../../screenshots/watchfaces/fireflies/loop.mp4" controls width="320"></video>
 
-Loop: [loop.mp4](../screenshots/watchfaces/fireflies/loop.mp4) · Wear shots: `screenshots/watchfaces/fireflies/wear/screen/{en,fr}/`
+Loop: [loop.mp4](../../screenshots/watchfaces/fireflies/loop.mp4) · Wear shots: `screenshots/watchfaces/fireflies/wear/screen/{en,fr}/`
 
 ## Commands
 

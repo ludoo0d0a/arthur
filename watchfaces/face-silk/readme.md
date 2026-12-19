@@ -2,7 +2,7 @@
 
 Soft silk folds on a calm dial.
 
-[Catalog](README.md) · Shared-template face
+[Catalog](../README.md) · Shared-template face
 
 ## Identity
 
@@ -12,7 +12,7 @@ Soft silk folds on a calm dial.
 | Package | `fr.geoking.face.silk` |
 | Module | `:watchfaces:face-silk` |
 | Engine | `GenartEngineId.SilkFolds` |
-| Template | [`watchfaces/wff/watchface.template.xml`](wff/watchface.template.xml) |
+| Template | [`watchfaces/wff/watchface.template.xml`](../wff/watchface.template.xml) |
 
 ## Editor
 
@@ -31,17 +31,17 @@ Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analo
 
 | Interactive | Ambient | Icon | Feature graphic |
 |:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/silk/interactive.png) | ![ambient](../screenshots/watchfaces/silk/ambient.png) | ![icon](../playstore/watchfaces/silk/icon-512.png) | ![feature](../playstore/watchfaces/silk/feature-graphic.png) |
+| ![interactive](../../screenshots/watchfaces/silk/interactive.png) | ![ambient](../../screenshots/watchfaces/silk/ambient.png) | ![icon](../../playstore/watchfaces/silk/icon-512.png) | ![feature](../../playstore/watchfaces/silk/feature-graphic.png) |
 
 ### Palettes
 
 | Soft Violet | Rose Dusk | Slate | Midnight Silk | Champagne |
 |:-----------:|:---------:|:-----:|:-------------:|:---------:|
-| ![Soft Violet](face-silk/src/main/res/drawable-nodpi/prev_palette_0.png) | ![Rose Dusk](face-silk/src/main/res/drawable-nodpi/prev_palette_1.png) | ![Slate](face-silk/src/main/res/drawable-nodpi/prev_palette_2.png) | ![Midnight Silk](face-silk/src/main/res/drawable-nodpi/prev_palette_3.png) | ![Champagne](face-silk/src/main/res/drawable-nodpi/prev_palette_4.png) |
+| ![Soft Violet](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Rose Dusk](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Slate](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Midnight Silk](src/main/res/drawable-nodpi/prev_palette_3.png) | ![Champagne](src/main/res/drawable-nodpi/prev_palette_4.png) |
 
-<video src="../screenshots/watchfaces/silk/loop.mp4" controls width="320"></video>
+<video src="../../screenshots/watchfaces/silk/loop.mp4" controls width="320"></video>
 
-Loop: [loop.mp4](../screenshots/watchfaces/silk/loop.mp4) · Wear shots: `screenshots/watchfaces/silk/wear/screen/{en,fr}/`
+Loop: [loop.mp4](../../screenshots/watchfaces/silk/loop.mp4) · Wear shots: `screenshots/watchfaces/silk/wear/screen/{en,fr}/`
 
 ## Commands
 

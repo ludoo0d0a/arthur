@@ -1,19 +1,16 @@
 # Watch faces (Genart Wear)
 
+| [![Genart Aurora](../screenshots/watchfaces/aurora/interactive.png)](face-aurora/readme.md) | [![Genart Nebula](../screenshots/watchfaces/nebula/interactive.png)](face-nebula/readme.md) | [![Genart Fireflies](../screenshots/watchfaces/fireflies/interactive.png)](face-fireflies/readme.md) |
+|:---:|:---:|:---:|
+| [Genart Aurora](face-aurora/readme.md) | [Genart Nebula](face-nebula/readme.md) | [Genart Fireflies](face-fireflies/readme.md) |
+| [![Genart Silk](../screenshots/watchfaces/silk/interactive.png)](face-silk/readme.md) | [![Genart Seasons](../screenshots/watchfaces/seasons/interactive.png)](face-seasons/readme.md) | [![Genart Futurist](../screenshots/watchfaces/futurist/interactive.png)](face-futurist/readme.md) |
+| [Genart Silk](face-silk/readme.md) | [Genart Seasons](face-seasons/readme.md) | [Genart Futurist](face-futurist/readme.md) |
+
 Sellable **Wear OS** faces as Watch Face Format AABs (`hasCode=false`).
 Genart is baked at build time to animated WebP + ambient PNG via
 `:watchfaces:watchface-core` + `:genart-engine`.
 
-Each face has its own doc, with theme / palette previews when the editor PNGs exist. This file is the catalog, shared notes, and commands.
-
-| Face | Doc |
-|------|-----|
-| Genart Aurora | [aurora.md](aurora.md) |
-| Genart Nebula | [nebula.md](nebula.md) |
-| Genart Fireflies | [fireflies.md](fireflies.md) |
-| Genart Silk | [silk.md](silk.md) |
-| Genart Seasons | [seasons.md](seasons.md) |
-| Genart Futurist | [futurist.md](futurist.md) |
+Each face has its own doc in `face-<slug>/readme.md`, with theme / palette previews when the editor PNGs exist. This file is the catalog, shared notes, and commands.
 
 | Doc | Role |
 |-----|------|
@@ -40,14 +37,14 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 
 ## Catalog
 
-| Title | Kind | Palettes / backgrounds | Play | Doc |
-|-------|------|------------------------|------|-----|
-| **Genart Aurora** | Shared template | Ocean · Ice · Teal Mist · Aurora Glow · Deep Sea | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) | [aurora.md](aurora.md) |
-| **Genart Nebula** | Shared template | Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [nebula.md](nebula.md) |
-| **Genart Fireflies** | Shared template | Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [fireflies.md](fireflies.md) |
-| **Genart Silk** | Shared template | Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [silk.md](silk.md) |
-| **Genart Seasons** | Seasons template | Spring · Summer · Autumn · Winter | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | [seasons.md](seasons.md) |
-| **Genart Futurist** | Hand-authored | Lit Lattice · Plasma Nova · Superdrive | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/app-dashboard) (init) | [futurist.md](futurist.md) |
+| Preview | Title | Kind | Palettes / backgrounds | Play | Doc |
+|:-------:|-------|------|------------------------|------|-----|
+| [![Aurora](../screenshots/watchfaces/aurora/interactive.png)](face-aurora/readme.md) | **Genart Aurora** | Shared template | Ocean · Ice · Teal Mist · Aurora Glow · Deep Sea | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) | [readme](face-aurora/readme.md) |
+| [![Nebula](../screenshots/watchfaces/nebula/interactive.png)](face-nebula/readme.md) | **Genart Nebula** | Shared template | Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [readme](face-nebula/readme.md) |
+| [![Fireflies](../screenshots/watchfaces/fireflies/interactive.png)](face-fireflies/readme.md) | **Genart Fireflies** | Shared template | Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [readme](face-fireflies/readme.md) |
+| [![Silk](../screenshots/watchfaces/silk/interactive.png)](face-silk/readme.md) | **Genart Silk** | Shared template | Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [readme](face-silk/readme.md) |
+| [![Seasons](../screenshots/watchfaces/seasons/interactive.png)](face-seasons/readme.md) | **Genart Seasons** | Seasons template | Spring · Summer · Autumn · Winter | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | [readme](face-seasons/readme.md) |
+| [![Futurist](../screenshots/watchfaces/futurist/interactive.png)](face-futurist/readme.md) | **Genart Futurist** | Hand-authored | Lit Lattice · Plasma Nova · Superdrive | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/app-dashboard) (init) | [readme](face-futurist/readme.md) |
 
 Package / module follow `fr.geoking.face.<slug>` and `:watchfaces:face-<slug>`.
 
@@ -69,7 +66,7 @@ Futurist keeps three backgrounds and a HUD / Digital format. Palette defaults to
 | Feature graphic | `playstore/watchfaces/<slug>/feature-graphic.png` |
 | Listing pack | `doc/playstore/watchfaces/<slug>/listings/1.0.0/` |
 | Module | `watchfaces/face-<slug>/` |
-| Face doc | `watchfaces/<slug>.md` |
+| Face doc | `watchfaces/face-<slug>/readme.md` |
 | Theme / palette editor previews | `watchfaces/face-<slug>/src/main/res/drawable-nodpi/prev_palette_<id>.png` (Futurist backgrounds: `prev_background_<id>.png`) |
 
 Regenerate stills / wear shots: `./gradlew generateWatchFaceScreenshots`  
@@ -231,7 +228,7 @@ The script prints the exact Console URLs stored in the manifest so these steps a
 ### Full procedure for a new watchface
 
 1. Create the new module and register the slug as described in `docs/add-a-face.md`.
-2. Write `watchfaces/<slug>.md` and add a catalog row in this README.
+2. Write `watchfaces/face-<slug>/readme.md` and add a catalog row (with preview) in this README.
 3. Create the paid Play draft manually once with package `fr.geoking.face.<slug>`.
 4. Save the Play Console ids / URLs in `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`.
 5. Enable Wear OS form factor: `playConsole.advancedDistribution` → **Ajouter un facteur de forme** → **Wear OS**.

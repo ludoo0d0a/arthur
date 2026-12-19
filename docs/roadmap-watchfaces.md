@@ -6,7 +6,7 @@ animated WebP via `:watchfaces:watchface-core` + `:genart-engine` at build time.
 
 **Goal:** keep each face a calm, battery-first genart dial that looks intentional on the wrist — then layer **optional** complications, branding, and settings without turning the face into a dashboard.
 
-Catalog recap: [`../watchfaces/README.md`](../watchfaces/README.md). Per-face docs: `watchfaces/<slug>.md`.  
+Catalog recap: [`../watchfaces/README.md`](../watchfaces/README.md). Per-face docs: `watchfaces/face-<slug>/readme.md`.  
 How to ship a new listing: [`add-a-face.md`](add-a-face.md). Play drafts are **paid**.
 
 Status: `idea` until shipped (then move to **Shipped** or strike through with a note).

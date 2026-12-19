@@ -95,7 +95,7 @@ encode_one() {
   pcount="$(meta_get "$meta" paletteCount "$PALETTE_COUNT")"
   [[ -f "$FACE_ROOT/face-$slug/.hand-authored" ]] && hand_authored=1
 
-  local p
+  local p dark_work=""
   for p in $(seq 0 $((pcount - 1))); do
     local pdir="$face_dir/p$p"
     local frames="$pdir/frames"
@@ -103,24 +103,19 @@ encode_one() {
       echo "skip $slug p$p (missing frames/ambient/thumb)" >&2
       return 1
     }
-    local webp_out="$drawable/genart_interactive_${p}.webp"
-    echo "Encoding $slug p$p → $webp_out (fps=$fps, ${frame_ms}ms/frame)"
-    encode_webp_dir "$frames" "$webp_out" "$fps" "$frame_ms"
-    cp -f "$pdir/genart_ambient.png" "$drawable/genart_ambient_${p}.png"
-    cp -f "$pdir/genart_thumb.png" "$drawable/genart_thumb_${p}.png"
-  done
-
-  if [[ "$hand_authored" == 1 ]]; then
-    # Futurist Superdrive is much brighter than the other backgrounds; darken it
-    # so the HUD rectangles stay readable. Keep this in the encode step so a rebake
-    # does not restore the original glare.
-    if [[ "$slug" == "futurist" && -f "$drawable/genart_thumb_2.png" ]]; then
-      python3 - "$drawable" <<'PY'
+    # Futurist Superdrive is much brighter than the other backgrounds; darken the
+    # bake PNGs before encode so the HUD rectangles stay readable. Ubuntu ffmpeg
+    # cannot decode animated WebP, so this must not round-trip through the muxed
+    # file. Darken copies so a second encode of the same bake stays idempotent.
+    if [[ "$slug" == "futurist" && "$p" == 2 && "$hand_authored" == 1 ]]; then
+      dark_work="$(mktemp -d "${TMPDIR:-/tmp}/futurist-sd.XXXXXX")"
+      python3 - "$pdir" "$dark_work" <<'PY'
 from pathlib import Path
 from PIL import Image, ImageEnhance
-import subprocess, sys, tempfile, shutil
+import sys
 
-drawable = Path(sys.argv[1])
+src = Path(sys.argv[1])
+dst = Path(sys.argv[2])
 factor = 0.38
 
 def darken(im):
@@ -131,31 +126,32 @@ def darken(im):
         return out
     return ImageEnhance.Brightness(im.convert("RGB")).enhance(factor)
 
-for name in ("genart_thumb_2.png", "genart_ambient_2.png"):
-    path = drawable / name
-    darken(Image.open(path)).save(path, optimize=True)
-
-webp = drawable / "genart_interactive_2.webp"
-work = Path(tempfile.mkdtemp(prefix="futurist-sd-"))
-frames = work / "frames"
-frames.mkdir()
-subprocess.check_call(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-                       "-i", str(webp), str(frames / "%03d.png")])
-pngs = sorted(frames.glob("*.png"))
+frames_src = src / "frames"
+frames_dst = dst / "frames"
+frames_dst.mkdir(parents=True, exist_ok=True)
+pngs = sorted(frames_src.glob("*.png"))
+if not pngs:
+    raise SystemExit(f"missing Superdrive frames in {frames_src}")
 for fp in pngs:
-    darken(Image.open(fp)).save(fp)
-encoded = work / "out.webp"
-args = ["webpmux"]
-for i, fp in enumerate(pngs):
-    wf = work / f"{i:03d}.webp"
-    subprocess.check_call(["cwebp", "-quiet", "-q", "72", str(fp), "-o", str(wf)])
-    args += ["-frame", str(wf), "+125+0+0+0-b"]
-args += ["-loop", "0", "-bgcolor", "0,0,0,255", "-o", str(encoded)]
-subprocess.check_call(args)
-shutil.copy2(encoded, webp)
-shutil.rmtree(work)
+    darken(Image.open(fp)).save(frames_dst / fp.name)
+for name in ("genart_ambient.png", "genart_thumb.png"):
+    darken(Image.open(src / name)).save(dst / name, optimize=True)
 PY
+      pdir="$dark_work"
+      frames="$pdir/frames"
     fi
+    local webp_out="$drawable/genart_interactive_${p}.webp"
+    echo "Encoding $slug p$p → $webp_out (fps=$fps, ${frame_ms}ms/frame)"
+    encode_webp_dir "$frames" "$webp_out" "$fps" "$frame_ms"
+    cp -f "$pdir/genart_ambient.png" "$drawable/genart_ambient_${p}.png"
+    cp -f "$pdir/genart_thumb.png" "$drawable/genart_thumb_${p}.png"
+    if [[ -n "$dark_work" ]]; then
+      rm -rf "$dark_work"
+      dark_work=""
+    fi
+  done
+
+  if [[ "$hand_authored" == 1 ]]; then
     cp -f "$drawable/genart_thumb_0.png" "$drawable/watch_preview.png"
     python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
     echo "OK $slug (hand-authored: genart_*_{0..N}, watch_preview and option previews)"

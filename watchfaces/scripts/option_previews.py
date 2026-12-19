@@ -269,7 +269,8 @@ def render_face(face_dir):
         img = base(thumb)
         draw_digital(img, y, classic[0], classic[1], False)
         finish(img, res / f"prev_pos_{i}.png")
-    for option_id, (label, sublabel) in {0: ("10:08", None), 1: ("10:08", "AM"), 2: ("22:08", None)}.items():
+    # Same instant in both notations so 12h vs 24h is obvious in the editor.
+    for option_id, (label, sublabel) in {0: ("15:38", None), 1: ("3:38pm", None), 2: ("15:38", None)}.items():
         img = base(thumb)
         draw_digital(img, POSITIONS[1], classic[0], classic[1], False, text=label, subtext=sublabel)
         finish(img, res / f"prev_time_format_{option_id}.png")

@@ -216,7 +216,7 @@ entries = {
     "cfg_pos_center": "Center",
     "cfg_pos_lower": "Lower",
     "cfg_pos_bottom": "Bottom",
-    "cfg_time_format": "Time format",
+    "cfg_time_format": "format heure 12/24",
     "cfg_time_format_device": "Device setting",
     "cfg_time_format_12": "12-hour (AM/PM)",
     "cfg_time_format_24": "24-hour",

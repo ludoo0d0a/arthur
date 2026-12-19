@@ -183,13 +183,18 @@ def rgba(wff_color):
     return (r, g, b, a)
 
 
-def futurist_hud(xml, background):
+def futurist_hud(xml, background, palette="0"):
     configs = xml.findall("./Scene/ListConfiguration[@id='background']")
     option = configs[1].find(f"./ListOption[@id='{background}']")
-    group = option.find("Group")
+    theme = option.find("Group")
+    veil = theme.find("./Group/PartDraw/Rectangle/Fill").get("color")
+    if palette == "0":
+        group = theme.findall("Group")[1]
+    else:
+        palettes = xml.find("./Scene/ListConfiguration[@id='palette']")
+        group = palettes.find(f"./ListOption[@id='{palette}']/Group")
     fills = [el.get("color") for el in group.findall("./PartDraw/RoundRectangle/Fill")]
     strokes = [el.get("color") for el in group.findall("./PartDraw/RoundRectangle/Stroke")]
-    veil = group.find("./PartDraw/Rectangle/Fill").get("color")
     return {
         "veil": rgba(veil),
         "idle_fill": rgba(fills[0]),
@@ -201,9 +206,9 @@ def futurist_hud(xml, background):
     }
 
 
-def futurist_snapshot(res, xml, background, digital=False):
-    # Compact HUD: 36px hour tiles, minutes above seconds, colors tied to the background.
-    hud = futurist_hud(xml, background)
+def futurist_snapshot(res, xml, background, digital=False, palette="0"):
+    # Compact HUD: 36px hour tiles, minutes above seconds. Theme palette follows the background.
+    hud = futurist_hud(xml, background, palette)
     veil_alpha = hud["veil"][3] / 255
     img = base(res / f"genart_thumb_{background}.png", dim=veil_alpha).convert("RGBA")
     k = img.width / DIAL
@@ -257,13 +262,19 @@ def render_futurist(face_dir, xml):
     for option in user.findall("./ListConfiguration[@id='background']/ListOption"):
         option_id = option.get("id")
         finish(futurist_snapshot(res, xml, option_id), res / f"prev_background_{option_id}.png")
+    for option in user.findall("./ListConfiguration[@id='palette']/ListOption"):
+        option_id = option.get("id")
+        finish(
+            futurist_snapshot(res, xml, "0", palette=option_id),
+            res / f"prev_palette_{option_id}.png",
+        )
     for option in user.findall("./ListConfiguration[@id='format']/ListOption"):
         option_id = option.get("id")
         finish(
             futurist_snapshot(res, xml, "0", digital=(option_id == "1")),
             res / f"prev_format_{option_id}.png",
         )
-    print(f"OK {face_dir.name}: background and format previews")
+    print(f"OK {face_dir.name}: background, palette and format previews")
 
 
 def render_face(face_dir):

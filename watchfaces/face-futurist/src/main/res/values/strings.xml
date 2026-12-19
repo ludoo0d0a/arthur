@@ -6,6 +6,12 @@
     <string name="cfg_background_0">Lit Lattice</string>
     <string name="cfg_background_1">Plasma Nova</string>
     <string name="cfg_background_2">Superdrive</string>
+    <string name="cfg_palette">Palette</string>
+    <string name="cfg_palette_0">Theme</string>
+    <string name="cfg_palette_1">Ice</string>
+    <string name="cfg_palette_2">Violet</string>
+    <string name="cfg_palette_3">Gold</string>
+    <string name="cfg_palette_4">Silver</string>
     <string name="cfg_format">Format</string>
     <string name="cfg_format_0">HUD</string>
     <string name="cfg_format_1">Digital</string>

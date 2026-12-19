@@ -37,7 +37,7 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
 | **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | — |
 
-Shared editor (shared-template faces): 5 art palettes · 5 time positions · **Device / 12-hour / 24-hour** time format · **Digital / Analog** · type size · **theme time colors** (20 color circles, varied luminosity) · **time fonts** (Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue) · Flavors. Futurist keeps three backgrounds (Lit Lattice, Plasma Nova, Superdrive); HUD colors follow the selected background. A Format option can show digital time at the bottom.
+Shared editor (shared-template faces): 5 art palettes · 5 time positions · **Device / 12-hour / 24-hour** time format · **Digital / Analog** · type size · **theme time colors** (20 color circles, varied luminosity) · **time fonts** (Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue) · Flavors. Futurist keeps three backgrounds (Lit Lattice, Plasma Nova, Superdrive). Palette defaults to Theme, which matches HUD colors to the background, and also offers Ice, Violet, Gold and Silver. A Format option can show digital time at the bottom.
 Seasons uses **4 season palettes** (Spring / Summer / Autumn / Winter), weather strip, season name under the complication, and one complication slot.
 
 ### Asset paths (per slug)
@@ -233,8 +233,8 @@ Step 1 needs `ffmpeg` (or `cwebp` + `webpmux`) and Pillow for step 2–3 (`pip i
 > `strings.xml`, bitmap fonts or hands. Editor option previews are generated separately;
 > keep `res/` to what `watchface.xml`, `AndroidManifest.xml` and `watch_face_info.xml` reference.
 
-Editor previews use `prev_palette_<id>` for the five shared faces, `prev_background_<id>`
-and `prev_format_<id>` for Futurist, `prev_clock_color_<id>` color-circle swatches for shared clock colors, and
+Editor previews use `prev_palette_<id>` for the five shared faces, `prev_background_<id>`,
+`prev_palette_<id>` and `prev_format_<id>` for Futurist, `prev_clock_color_<id>` color-circle swatches for shared clock colors, and
 `prev_flavor_<suffix>` for flavor IDs (`flavor_<suffix>`). They live in each module's
 `drawable-nodpi` as PNGs no larger than 400×400. Check references, dimensions, XML and
 shared-template consistency after generating them:

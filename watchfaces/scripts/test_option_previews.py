@@ -107,6 +107,11 @@ class OptionPreviewsTest(unittest.TestCase):
                     3,
                 )
                 self.assertIsNone(configs.find("ListConfiguration[@id='colors']"))
+                self.assertEqual(configs.find("ListConfiguration[@id='palette']").get("defaultValue"), "0")
+                self.assertEqual(
+                    len(configs.findall("ListConfiguration[@id='palette']/ListOption")),
+                    5,
+                )
                 self.assertEqual(configs.find("ListConfiguration[@id='format']").get("defaultValue"), "0")
                 self.assertEqual(
                     len(configs.findall("ListConfiguration[@id='format']/ListOption")),

@@ -140,14 +140,6 @@ encode_one() {
   def_disp="$(meta_get "$meta" defaultDisplay 0)"
   def_type="$(meta_get "$meta" defaultType 1)"
 
-  # Theme clock ColorConfiguration swatches (interactive ambient hand).
-  local cc0 cc1 cc2 cc3 cc4
-  cc0="$(meta_get "$meta" clockColor0 "#ffffffff #ffcccccc #ffffffff")"
-  cc1="$(meta_get "$meta" clockColor1 "$cc0")"
-  cc2="$(meta_get "$meta" clockColor2 "$cc0")"
-  cc3="$(meta_get "$meta" clockColor3 "$cc0")"
-  cc4="$(meta_get "$meta" clockColor4 "$cc0")"
-
   local template="$TEMPLATE_SHARED"
   if [[ "$slug" == "seasons" ]]; then
     template="$TEMPLATE_SEASONS"
@@ -157,12 +149,16 @@ encode_one() {
     fi
   fi
 
+  local sed_args=()
+  local i cc fallback
+  fallback="#ffffffff #ffcccccc #ffffffff"
+  # Replace high indices first so __CC_1__ cannot collide with __CC_10__.
+  for i in $(seq 19 -1 0); do
+    cc="$(meta_get "$meta" "clockColor$i" "$fallback")"
+    sed_args+=(-e "s|__CC_${i}__|${cc}|g")
+  done
   sed \
-    -e "s|__CC_0__|${cc0}|g" \
-    -e "s|__CC_1__|${cc1}|g" \
-    -e "s|__CC_2__|${cc2}|g" \
-    -e "s|__CC_3__|${cc3}|g" \
-    -e "s|__CC_4__|${cc4}|g" \
+    "${sed_args[@]}" \
     -e "s|__DEFAULT_PALETTE__|${def_pal}|g" \
     -e "s|__DEFAULT_POSITION__|${def_pos}|g" \
     -e "s|__DEFAULT_DISPLAY__|${def_disp}|g" \
@@ -180,13 +176,6 @@ encode_one() {
   label2="$(meta_get "$meta" paletteLabel2 "Palette 3")"
   label3="$(meta_get "$meta" paletteLabel3 "Palette 4")"
   label4="$(meta_get "$meta" paletteLabel4 "Palette 5")"
-  local cl0 cl1 cl2 cl3 cl4
-  cl0="$(meta_get "$meta" clockColorLabel0 "Soft White")"
-  cl1="$(meta_get "$meta" clockColorLabel1 "Accent 1")"
-  cl2="$(meta_get "$meta" clockColorLabel2 "Accent 2")"
-  cl3="$(meta_get "$meta" clockColorLabel3 "Accent 3")"
-  cl4="$(meta_get "$meta" clockColorLabel4 "Accent 4")"
-
   # Merge labels into strings without wiping face identity strings.
   local strings="$values/strings.xml"
   if [[ ! -f "$strings" ]]; then
@@ -200,13 +189,17 @@ EOF
   fi
 
   # Ensure customization string resources exist (idempotent via rewrite of known keys).
-  python3 - "$strings" "$pcount" "$label0" "$label1" "$label2" "$label3" "$label4" "$cl0" "$cl1" "$cl2" "$cl3" "$cl4" <<'PY'
+  python3 - "$strings" "$pcount" "$meta" "$label0" "$label1" "$label2" "$label3" "$label4" <<'PY'
 import re, sys
 from pathlib import Path
 path = Path(sys.argv[1])
 pcount = int(sys.argv[2])
-labels = sys.argv[3:8]
-clock_labels = sys.argv[8:13]
+meta = Path(sys.argv[3]).read_text()
+labels = sys.argv[4:9]
+clock_labels = []
+for i in range(20):
+    match = re.search(rf"^clockColorLabel{i}=(.*)$", meta, re.M)
+    clock_labels.append(match.group(1).strip() if match else f"Color {i}")
 text = path.read_text()
 entries = {
     "cfg_palette": "Palette",
@@ -229,11 +222,6 @@ entries = {
     "cfg_type_classic": "Classic",
     "cfg_type_bold": "Bold",
     "cfg_clock_color": "Time color",
-    "cfg_clock_color_0": clock_labels[0],
-    "cfg_clock_color_1": clock_labels[1],
-    "cfg_clock_color_2": clock_labels[2],
-    "cfg_clock_color_3": clock_labels[3],
-    "cfg_clock_color_4": clock_labels[4],
     "cfg_clock_font": "Time font",
     "cfg_clock_font_inter": "Inter",
     "cfg_clock_font_space": "Space Grotesk",
@@ -248,6 +236,8 @@ entries = {
     "flavor_winter_analog": "Winter Analog",
     "complication_one_label": "Info",
 }
+for i, label in enumerate(clock_labels):
+    entries[f"cfg_clock_color_{i}"] = label
 for i in range(min(pcount, 5)):
     entries[f"cfg_palette_{i}"] = labels[i]
 # Drop leftover palette strings beyond this face's count (e.g. Seasons: 4).

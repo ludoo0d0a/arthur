@@ -68,6 +68,14 @@ class OptionPreviewsTest(unittest.TestCase):
                 self.assertEqual(packaged.find("ListConfiguration[@id='displayStyle']").get("defaultValue"), "0")
                 self.assertEqual(packaged.find("ColorConfiguration[@id='clockColor']").get("defaultValue"), "0")
                 self.assertEqual(template.find("ColorConfiguration[@id='clockColor']").get("defaultValue"), "0")
+                self.assertEqual(
+                    len(packaged.findall("ColorConfiguration[@id='clockColor']/ColorOption")),
+                    20,
+                )
+                self.assertEqual(
+                    len(template.findall("ColorConfiguration[@id='clockColor']/ColorOption")),
+                    20,
+                )
                 expected_flavor = "flavor_spring_digital" if slug == "seasons" else "flavor_digital"
                 self.assertEqual(template.find("Flavors").get("defaultValue"), expected_flavor)
                 self.assertEqual(packaged.find("Flavors").get("defaultValue"), expected_flavor)

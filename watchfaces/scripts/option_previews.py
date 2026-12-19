@@ -121,6 +121,19 @@ def finish(img, path):
     img.save(path, optimize=True)
 
 
+def render_color_circle(color, path):
+    """Round swatch used by the clock-color picker (legacy ColorOption icons)."""
+    n = OUT_PX * SS
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse((0, 0, n - 1, n - 1), fill=(16, 16, 20, 255))
+    pad = int(n * 0.10)
+    draw.ellipse((pad, pad, n - pad - 1, n - pad - 1), fill=color + (255,))
+    ring = (255, 255, 255, 160) if sum(color) < 620 else (255, 255, 255, 90)
+    draw.ellipse((pad, pad, n - pad - 1, n - pad - 1), outline=ring, width=max(4, n // 48))
+    finish(img, path)
+
+
 def rgb(wff_color):
     """WFF uses #AARRGGBB rather than Pillow's #RRGGBBAA."""
     value = wff_color.lstrip("#")[-6:]
@@ -154,9 +167,8 @@ def render_common_options(res, xml):
         option_id = option.get("id")
         finish(common_snapshot(res, {"palette": option_id}, colors),
                res / f"prev_palette_{option_id}.png")
-    for option_id in colors:
-        finish(common_snapshot(res, {"clockColor": option_id}, colors),
-               res / f"prev_clock_color_{option_id}.png")
+    for option_id, palette in colors.items():
+        render_color_circle(palette[0], res / f"prev_clock_color_{option_id}.png")
     for flavor in user.findall("./Flavors/Flavor"):
         config = {c.get("id"): c.get("optionId") for c in flavor.findall("Configuration")}
         finish(common_snapshot(res, config, colors), res / f"prev_{flavor.get('id')}.png")

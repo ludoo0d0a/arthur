@@ -14,7 +14,7 @@ object WatchFaceCustomization {
     const val PALETTE_COUNT: Int = 5
 
     /** Suggested time-color swatches per face (ColorConfiguration options). */
-    const val CLOCK_COLOR_COUNT: Int = 5
+    const val CLOCK_COLOR_COUNT: Int = 20
 
     /** WFF [ListConfiguration] id — swaps baked genart art (five options on shared faces). */
     const val CFG_PALETTE: String = "palette"
@@ -82,6 +82,68 @@ object WatchFaceCustomization {
         /** WFF ColorOption `colors` attribute (space-separated). */
         fun colorsAttribute(): String = "$interactive $ambient $hand"
     }
+
+    /**
+     * Build a ColorConfiguration swatch from the interactive clock color.
+     * Ambient is a dimmer sibling so AOD stays readable; hands match interactive.
+     */
+    fun clockSwatch(label: String, interactive: String): ClockColorOption {
+        val hex = normalizeClockHex(interactive)
+        return ClockColorOption(
+            label = label,
+            interactive = hex,
+            ambient = dimClockHex(hex),
+            hand = hex,
+        )
+    }
+
+    internal fun normalizeClockHex(color: String): String {
+        val raw = color.trim().removePrefix("#").lowercase()
+        val rgb = when (raw.length) {
+            6 -> raw
+            8 -> raw.substring(2)
+            else -> error("clock color must be #RRGGBB / #AARRGGBB, got $color")
+        }
+        return "#ff$rgb"
+    }
+
+    /** Dim [interactive] for ambient while keeping hue; clamp so it stays visible. */
+    internal fun dimClockHex(interactive: String): String {
+        val rgb = normalizeClockHex(interactive).removePrefix("#").substring(2)
+        val r = rgb.substring(0, 2).toInt(16) / 255f
+        val g = rgb.substring(2, 4).toInt(16) / 255f
+        val b = rgb.substring(4, 6).toInt(16) / 255f
+        val max = maxOf(r, g, b)
+        val min = minOf(r, g, b)
+        val l = (max + min) / 2f
+        val d = max - min
+        val s = if (d == 0f) 0f else d / (1f - kotlin.math.abs(2f * l - 1f))
+        val h = when {
+            d == 0f -> 0f
+            max == r -> 60f * (((g - b) / d) % 6f)
+            max == g -> 60f * (((b - r) / d) + 2f)
+            else -> 60f * (((r - g) / d) + 4f)
+        }.let { if (it < 0f) it + 360f else it }
+        val dimL = (l * 0.82f).coerceIn(0.55f, 0.88f)
+        return hslToHex(h, s, dimL)
+    }
+
+    private fun hslToHex(h: Float, s: Float, l: Float): String {
+        val c = (1f - kotlin.math.abs(2f * l - 1f)) * s
+        val x = c * (1f - kotlin.math.abs((h / 60f) % 2f - 1f))
+        val m = l - c / 2f
+        val (rp, gp, bp) = when {
+            h < 60f -> Triple(c, x, 0f)
+            h < 120f -> Triple(x, c, 0f)
+            h < 180f -> Triple(0f, c, x)
+            h < 240f -> Triple(0f, x, c)
+            h < 300f -> Triple(x, 0f, c)
+            else -> Triple(c, 0f, x)
+        }
+        fun ch(v: Float) = ((v + m) * 255f).toInt().coerceIn(0, 255)
+        return "#ff%02x%02x%02x".format(ch(rp), ch(gp), ch(bp))
+    }
+
 
     enum class TimePosition(val optionId: String, val timeTextY: Int) {
         Upper("0", 55),

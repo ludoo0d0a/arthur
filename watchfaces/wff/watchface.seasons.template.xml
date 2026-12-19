@@ -41,6 +41,21 @@
       <ColorOption id="2" displayName="cfg_clock_color_2" icon="prev_clock_color_2" colors="__CC_2__" />
       <ColorOption id="3" displayName="cfg_clock_color_3" icon="prev_clock_color_3" colors="__CC_3__" />
       <ColorOption id="4" displayName="cfg_clock_color_4" icon="prev_clock_color_4" colors="__CC_4__" />
+      <ColorOption id="5" displayName="cfg_clock_color_5" icon="prev_clock_color_5" colors="__CC_5__" />
+      <ColorOption id="6" displayName="cfg_clock_color_6" icon="prev_clock_color_6" colors="__CC_6__" />
+      <ColorOption id="7" displayName="cfg_clock_color_7" icon="prev_clock_color_7" colors="__CC_7__" />
+      <ColorOption id="8" displayName="cfg_clock_color_8" icon="prev_clock_color_8" colors="__CC_8__" />
+      <ColorOption id="9" displayName="cfg_clock_color_9" icon="prev_clock_color_9" colors="__CC_9__" />
+      <ColorOption id="10" displayName="cfg_clock_color_10" icon="prev_clock_color_10" colors="__CC_10__" />
+      <ColorOption id="11" displayName="cfg_clock_color_11" icon="prev_clock_color_11" colors="__CC_11__" />
+      <ColorOption id="12" displayName="cfg_clock_color_12" icon="prev_clock_color_12" colors="__CC_12__" />
+      <ColorOption id="13" displayName="cfg_clock_color_13" icon="prev_clock_color_13" colors="__CC_13__" />
+      <ColorOption id="14" displayName="cfg_clock_color_14" icon="prev_clock_color_14" colors="__CC_14__" />
+      <ColorOption id="15" displayName="cfg_clock_color_15" icon="prev_clock_color_15" colors="__CC_15__" />
+      <ColorOption id="16" displayName="cfg_clock_color_16" icon="prev_clock_color_16" colors="__CC_16__" />
+      <ColorOption id="17" displayName="cfg_clock_color_17" icon="prev_clock_color_17" colors="__CC_17__" />
+      <ColorOption id="18" displayName="cfg_clock_color_18" icon="prev_clock_color_18" colors="__CC_18__" />
+      <ColorOption id="19" displayName="cfg_clock_color_19" icon="prev_clock_color_19" colors="__CC_19__" />
     </ColorConfiguration>
     <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">
       <ListOption id="0" displayName="cfg_clock_font_inter" icon="prev_font_0" />

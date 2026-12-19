@@ -58,7 +58,26 @@ class WatchFaceCustomizationTest {
                 assertTrue(opt.label.isNotBlank())
                 assertTrue(opt.colorsAttribute().split(" ").size == 3)
             }
+            val lights = entry.clockColors.map { hslLightness(it.interactive) }
+            assertTrue(
+                "${entry.slug} clock colors should span light and dimmer tones",
+                lights.max() - lights.min() >= 0.25f,
+            )
         }
+        assertEquals("#ffffffff", WatchFaceScreenshotCatalog.entries.first().clockColors[0].interactive)
+        assertEquals("#ffcccccc", WatchFaceScreenshotCatalog.entries.first().clockColors[0].ambient)
+        assertEquals(
+            WatchFaceCustomization.clockSwatch("Pearl", "#fff8fafc").ambient,
+            WatchFaceCustomization.dimClockHex("#fff8fafc"),
+        )
+    }
+
+    private fun hslLightness(hex: String): Float {
+        val rgb = hex.removePrefix("#").takeLast(6)
+        val r = rgb.substring(0, 2).toInt(16) / 255f
+        val g = rgb.substring(2, 4).toInt(16) / 255f
+        val b = rgb.substring(4, 6).toInt(16) / 255f
+        return (maxOf(r, g, b) + minOf(r, g, b)) / 2f
     }
 
     @Test

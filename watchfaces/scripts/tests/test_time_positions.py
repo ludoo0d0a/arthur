@@ -33,7 +33,7 @@ class TimePositionTest(unittest.TestCase):
                 is_template = path.name.endswith(".template.xml")
                 root = ET.parse(path).getroot()
                 groups = [g for g in root.iter("Group") if g.get("name", "").startswith(("dig_t", "bf_"))]
-                self.assertEqual(len(groups), 19)
+                self.assertEqual(len(groups), 15)
                 for group in groups:
                     clocks = group.findall("DigitalClock") if is_template else group.findall(".//DigitalClock")
                     self.assertEqual(len(clocks), 1 if is_template else 3, group.get("name"))

@@ -22,69 +22,26 @@ OUT_PX = 256
 SS = 3  # supersampling
 DIAL = 450.0  # WFF dial coordinate space
 
-# Font candidates, first existing file wins. macOS (local dev) first, then the
-# Linux packages used on CI (fonts-dejavu-core). If none exist, Pillow's built-in
-# font is used so the script never fails on a missing system font.
-SANS_CANDIDATES = [
-    "/System/Library/Fonts/SFNS.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-    "/usr/share/fonts/TTF/DejaVuSans.ttf",
-]
-CONDENSED_CANDIDATES = [
-    "/System/Library/Fonts/Supplemental/Avenir Next Condensed.ttc",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed.ttf",
-    "/usr/share/fonts/TTF/DejaVuSansCondensed.ttf",
-    "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf",
-]
-
 POSITIONS = {0: 55, 1: 175, 2: 275, 3: 35, 4: 295}  # TimeText y (box height 100); preserve IDs 0..2
-TYPES = {0: (72, 400), 1: (96, 700), 2: (112, 700)}  # size, weight
-FONTS = {  # weight, condensed
-    0: (400, False),
-    1: (300, False),
-    2: (500, False),
-    3: (700, False),
-    4: (600, True),
-}
+TYPES = {0: 72, 1: 96, 2: 112}  # BitmapFont size per typeScale
+BOLD_POSITIONS = {0: 45, 1: 165, 2: 265, 3: 25, 4: 285}
 TIME = (10, 8)
 
+# Bundled OFL fonts (shared, next to the engine). clockFont option 0..4.
+FONT_DIR = ROOT / "genart-engine" / "fonts"
+BUNDLED = {
+    0: ("Inter.ttf", 600),
+    1: ("SpaceGrotesk.ttf", 500),
+    2: ("PlayfairDisplay.ttf", 600),
+    3: ("JetBrainsMono.ttf", 500),
+    4: ("BebasNeue.ttf", 400),
+}
+DEFAULT_FONT = 0
 
-def _first_existing(paths):
-    for p in paths:
-        if Path(p).exists():
-            return p
-    return None
 
-
-def font(size_px, weight, condensed):
-    # Inter's bundled variable font gives light/medium/bold distinct weights on
-    # machines without the Android device fonts used by the actual watch.
-    inter = ROOT / "genart-engine" / "fonts" / "Inter.ttf"
-    if not condensed and inter.exists():
-        f = ImageFont.truetype(str(inter), size_px)
-        axes = f.get_variation_axes()
-        values = []
-        for axis in axes:
-            name = axis["name"].decode() if isinstance(axis["name"], bytes) else axis["name"]
-            value = weight if name.lower() == "weight" else axis["default"]
-            values.append(max(axis["minimum"], min(axis["maximum"], value)))
-        f.set_variation_by_axes(values)
-        return f
-    bold = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"]
-    path = (_first_existing(CONDENSED_CANDIDATES if condensed else [])
-            or _first_existing(bold if weight >= 700 else [])
-            or _first_existing(SANS_CANDIDATES))
-    if path is None:
-        # Pillow >= 10.1 bundles a scalable default font.
-        return ImageFont.load_default(size=size_px)
-    f = ImageFont.truetype(path, size_px)
-    try:
-        # Variable fonts (SFNS) take weight; static fonts (DejaVu) raise and keep their default.
-        f.set_variation_by_axes([100, 28, 400, weight])
-    except Exception:
-        pass
-    return f
+def font(size_px, weight, condensed=False):
+    """Fallback Inter for AM/PM subtitles on previews."""
+    return bundled_font(DEFAULT_FONT, size_px)
 
 
 def base(thumb_path, dim=0.45):
@@ -94,20 +51,13 @@ def base(thumb_path, dim=0.45):
     return Image.blend(art, Image.new("RGB", (n, n), (0, 0, 0)), dim)
 
 
-# Bundled OFL fonts (shared, next to the engine). Option 5..8 previews.
-FONT_DIR = ROOT / "genart-engine" / "fonts"
-BUNDLED = {
-    5: ("Inter.ttf", 600),
-    6: ("SpaceGrotesk.ttf", 500),
-    7: ("PlayfairDisplay.ttf", 600),
-    8: ("JetBrainsMono.ttf", 500),
-}
-
-
 def bundled_font(option_id, size_px):
     ttf, weight = BUNDLED[option_id]
     f = ImageFont.truetype(str(FONT_DIR / ttf), size_px)
-    axes = f.get_variation_axes()
+    try:
+        axes = f.get_variation_axes()
+    except OSError:
+        axes = None
     if axes:
         values = []
         for a in axes:
@@ -122,16 +72,16 @@ def bundled_font(option_id, size_px):
     return f
 
 
-def draw_digital(img, y450, size450, weight, condensed, factory=None, color=(255, 255, 255),
+def draw_digital(img, y450, size450, factory=None, color=(255, 255, 255),
                  text=None, subtext=None):
     k = img.width / DIAL
     d = ImageDraw.Draw(img)
-    f = factory(int(size450 * k)) if factory else font(int(size450 * k), weight, condensed)
-    box_h = 100 * k
+    f = factory(int(size450 * k)) if factory else bundled_font(DEFAULT_FONT, int(size450 * k))
+    box_h = (120 if size450 >= 112 else 100) * k
     cy = (y450 * k) + box_h / 2
     d.text((img.width / 2, cy), text or ("%02d:%02d" % TIME), font=f, fill=color, anchor="mm")
     if subtext:
-        sf = font(int(30 * k), 600, False)
+        sf = font(int(30 * k), 600)
         d.text((img.width / 2, cy + 54 * k), subtext, font=sf, fill=color, anchor="mm")
 
 
@@ -187,17 +137,13 @@ def common_snapshot(res, config, colors):
     else:
         font_id = int(config.get("clockFont", "0"))
         type_id = int(config.get("typeScale", "1"))
-        size, _ = TYPES[type_id]
-        if font_id in BUNDLED:
-            # Bitmap fonts have a fixed 96-unit size in the WFF scene.
-            draw_digital(img, POSITIONS[int(config.get("timePosition", "1"))],
-                         96, 400, False, factory=lambda px: bundled_font(font_id, px),
-                         color=clock_color[0])
-        else:
-            weight, condensed = FONTS[font_id]
-            draw_digital(img, POSITIONS[int(config.get("timePosition", "1"))],
-                         size, weight, condensed, color=clock_color[0])
+        size = TYPES[type_id]
+        pos = int(config.get("timePosition", "1"))
+        y = BOLD_POSITIONS[pos] if type_id == 2 else POSITIONS[pos]
+        draw_digital(img, y, size, factory=lambda px, i=font_id: bundled_font(i, px),
+                     color=clock_color[0])
     return img
+
 
 
 def render_common_options(res, xml):
@@ -267,30 +213,27 @@ def render_face(face_dir):
     classic = TYPES[1]
     for i, y in POSITIONS.items():
         img = base(thumb)
-        draw_digital(img, y, classic[0], classic[1], False)
+        draw_digital(img, y, classic)
         finish(img, res / f"prev_pos_{i}.png")
     # Same instant in both notations so 12h vs 24h is obvious in the editor.
-    for option_id, (label, sublabel) in {0: ("15:38", None), 1: ("3:38pm", None), 2: ("15:38", None)}.items():
+    for option_id, label in {0: "15:38", 1: "3:38pm", 2: "15:38"}.items():
         img = base(thumb)
-        draw_digital(img, POSITIONS[1], classic[0], classic[1], False, text=label, subtext=sublabel)
+        draw_digital(img, POSITIONS[1], classic, text=label)
         finish(img, res / f"prev_time_format_{option_id}.png")
     img = base(thumb)
-    draw_digital(img, POSITIONS[1], classic[0], classic[1], False)
+    draw_digital(img, POSITIONS[1], classic)
     finish(img, res / "prev_display_0.png")
     img = base(thumb)
     draw_analog(img)
     finish(img, res / "prev_display_1.png")
-    for i, (size, weight) in TYPES.items():
+    for i, size in TYPES.items():
         img = base(thumb)
-        draw_digital(img, POSITIONS[1], size, weight, False)
+        y = BOLD_POSITIONS[1] if i == 2 else POSITIONS[1]
+        draw_digital(img, y, size)
         finish(img, res / f"prev_type_{i}.png")
-    for i, (weight, cond) in FONTS.items():
-        img = base(thumb)
-        draw_digital(img, POSITIONS[1], classic[0], weight, cond)
-        finish(img, res / f"prev_font_{i}.png")
     for i in BUNDLED:
         img = base(thumb)
-        draw_digital(img, POSITIONS[1], classic[0], 0, False,
+        draw_digital(img, POSITIONS[1], classic,
                      factory=lambda px, i=i: bundled_font(i, px))
         finish(img, res / f"prev_font_{i}.png")
     xml = ET.parse(face_dir / "src/main/res/raw/watchface.xml").getroot()

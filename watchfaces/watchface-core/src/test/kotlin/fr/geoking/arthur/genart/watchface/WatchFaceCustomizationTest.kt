@@ -14,7 +14,7 @@ class WatchFaceCustomizationTest {
         for (entry in WatchFaceScreenshotCatalog.entries) {
             val expected = when (entry.slug) {
                 "seasons" -> 4
-                "futurist" -> 6
+                "futurist" -> 3
                 else -> WatchFaceCustomization.PALETTE_COUNT
             }
             assertEquals(expected, entry.config.paletteCount)
@@ -69,14 +69,14 @@ class WatchFaceCustomizationTest {
         assertEquals("24", WatchFaceCustomization.TimeFormat.Hour24.hourFormat)
         assertEquals(2, WatchFaceCustomization.DisplayStyle.entries.size)
         assertEquals(3, WatchFaceCustomization.TypeScale.entries.size)
-        assertEquals(9, WatchFaceCustomization.ClockFont.entries.size)
+        assertEquals(5, WatchFaceCustomization.ClockFont.entries.size)
         assertEquals(
-            listOf("inter", "space", "playfair", "jetbrains"),
-            WatchFaceCustomization.ClockFont.entries.mapNotNull { it.bitmapSlug },
+            listOf("inter", "space", "playfair", "jetbrains", "bebas"),
+            WatchFaceCustomization.ClockFont.entries.map { it.bitmapSlug },
         )
         assertEquals(
-            WatchFaceCustomization.ClockFont.Inter,
-            WatchFaceCustomization.ClockFont.fromOptionId("5"),
+            WatchFaceCustomization.ClockFont.PlayfairDisplay,
+            WatchFaceCustomization.ClockFont.fromOptionId("2"),
         )
         assertEquals("1", WatchFaceCustomization.TimePosition.Center.optionId)
         assertEquals(55, WatchFaceCustomization.TimePosition.fromOptionId("0").timeTextY)
@@ -85,7 +85,7 @@ class WatchFaceCustomizationTest {
         assertEquals(295, WatchFaceCustomization.TimePosition.fromOptionId("4").timeTextY)
         assertEquals("0", WatchFaceCustomization.DisplayStyle.Digital.optionId)
         assertEquals(96, WatchFaceCustomization.TypeScale.Classic.fontSize)
-        assertEquals("CONDENSED", WatchFaceCustomization.ClockFont.Condensed.width)
+        assertEquals("bebas", WatchFaceCustomization.ClockFont.BebasNeue.bitmapSlug)
     }
 
     @Test

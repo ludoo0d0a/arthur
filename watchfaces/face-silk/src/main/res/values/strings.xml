@@ -32,11 +32,6 @@
     <string name="cfg_clock_color_3">Slate</string>
     <string name="cfg_clock_color_4">Champagne</string>
     <string name="cfg_clock_font">Time font</string>
-    <string name="cfg_clock_font_device">Device</string>
-    <string name="cfg_clock_font_light">Light</string>
-    <string name="cfg_clock_font_medium">Medium</string>
-    <string name="cfg_clock_font_bold">Bold</string>
-    <string name="cfg_clock_font_condensed">Condensed</string>
     <string name="cfg_clock_font_inter">Inter</string>
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>
@@ -49,4 +44,5 @@
     <string name="cfg_time_format_device">Device setting</string>
     <string name="cfg_time_format_12">12-hour (AM/PM)</string>
     <string name="cfg_time_format_24">24-hour</string>
+    <string name="cfg_clock_font_bebas">Bebas Neue</string>
 </resources>

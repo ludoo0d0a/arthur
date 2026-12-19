@@ -139,35 +139,25 @@ object WatchFaceCustomization {
     }
 
     /**
-     * Digital font style presets. Device options use WFF Font weight / width / slant
-     * on SYNC_TO_DEVICE. Bundled OFL fonts ([bitmapSlug] set) are baked into WFF
-     * BitmapFont glyphs by `watchfaces/scripts/bitmap_fonts.py`; their
-     * weight/width fields are nominal only. Size still comes from [TypeScale] for
-     * device fonts; bitmap fonts render at the classic size.
+     * Five distinct bundled OFL families. WFF cannot load a TTF at runtime, so
+     * `watchfaces/scripts/bitmap_fonts.py` bakes each family into BitmapFont glyphs.
+     * [TypeScale] still sets the rendered size.
      */
     enum class ClockFont(
         val optionId: String,
-        val weightInteractive: String,
-        val weightAmbient: String,
-        val width: String,
-        val slant: String,
-        /** `<BitmapFont name="bf_<slug>">` in WFF; null for device fonts. */
-        val bitmapSlug: String? = null,
+        /** `<BitmapFont name="bf_<slug>">` in WFF. */
+        val bitmapSlug: String,
     ) {
-        Device("0", "NORMAL", "THIN", "NORMAL", "NORMAL"),
-        Light("1", "LIGHT", "THIN", "NORMAL", "NORMAL"),
-        Medium("2", "MEDIUM", "LIGHT", "NORMAL", "NORMAL"),
-        Bold("3", "BOLD", "NORMAL", "NORMAL", "NORMAL"),
-        Condensed("4", "SEMI_BOLD", "NORMAL", "CONDENSED", "NORMAL"),
-        Inter("5", "SEMI_BOLD", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "inter"),
-        SpaceGrotesk("6", "MEDIUM", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "space"),
-        PlayfairDisplay("7", "SEMI_BOLD", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "playfair"),
-        JetBrainsMono("8", "MEDIUM", "NORMAL", "NORMAL", "NORMAL", bitmapSlug = "jetbrains"),
+        Inter("0", "inter"),
+        SpaceGrotesk("1", "space"),
+        PlayfairDisplay("2", "playfair"),
+        JetBrainsMono("3", "jetbrains"),
+        BebasNeue("4", "bebas"),
         ;
 
         companion object {
             fun fromOptionId(id: String): ClockFont =
-                entries.firstOrNull { it.optionId == id } ?: Device
+                entries.firstOrNull { it.optionId == id } ?: Inter
         }
     }
 

@@ -67,7 +67,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 - [x] **Display** — digital (numeric) / analog hands (XOR via `ListConfiguration`)
 - [x] **Type size** — compact / classic / bold
 - [x] **Time color** — theme `ColorConfiguration` swatches (5 suggestions per face)
-- [x] **Time font** — Device / Light / Medium / Bold / Condensed
+- [x] **Time font** — Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue
 - [x] **Flavors** — Digital / Digital Bold / Analog presets (official Flavors sample shape)
 - Show / hide **seconds**; explicit 12h vs 24h (device sync already)
 - Animation on/off (hide `PartAnimatedImage`)

@@ -235,11 +235,11 @@ entries = {
     "cfg_clock_color_3": clock_labels[3],
     "cfg_clock_color_4": clock_labels[4],
     "cfg_clock_font": "Time font",
-    "cfg_clock_font_device": "Device",
-    "cfg_clock_font_light": "Light",
-    "cfg_clock_font_medium": "Medium",
-    "cfg_clock_font_bold": "Bold",
-    "cfg_clock_font_condensed": "Condensed",
+    "cfg_clock_font_inter": "Inter",
+    "cfg_clock_font_space": "Space Grotesk",
+    "cfg_clock_font_playfair": "Playfair Display",
+    "cfg_clock_font_jetbrains": "JetBrains Mono",
+    "cfg_clock_font_bebas": "Bebas Neue",
     "flavor_digital": "Digital",
     "flavor_digital_bold": "Digital Bold",
     "flavor_analog": "Analog",
@@ -253,6 +253,14 @@ for i in range(min(pcount, 5)):
 # Drop leftover palette strings beyond this face's count (e.g. Seasons: 4).
 for i in range(pcount, 5):
     text = re.sub(rf'\s*<string name="cfg_palette_{i}">.*?</string>\n?', "\n", text)
+for obsolete in (
+    "cfg_clock_font_device",
+    "cfg_clock_font_light",
+    "cfg_clock_font_medium",
+    "cfg_clock_font_bold",
+    "cfg_clock_font_condensed",
+):
+    text = re.sub(rf'\s*<string name="{obsolete}">.*?</string>', "", text)
 for name, value in entries.items():
     pattern = rf'(<string name="{name}">)(.*?)(</string>)'
     repl = rf'\g<1>{value}\g<3>'

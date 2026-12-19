@@ -6,8 +6,12 @@ one PNG per glyph the digital clock needs (0-9 and ':') and referenced from a
 `<BitmapFont name="bf_<slug>">` block. Each face embeds its own glyph PNGs in
 `drawable-nodpi/`, the same way it already embeds its hand images.
 
+The five clock fonts are deliberately different families: Inter (sans),
+Space Grotesk (geometric), Playfair Display (serif), JetBrains Mono (mono),
+Bebas Neue (condensed display).
+
 Shared fonts live in genart-engine/fonts/ (next to the engine). Per face this writes:
-  watchfaces/face-<slug>/src/main/res/drawable-nodpi/bf_<font>_<glyph>.png
+    watchfaces/face-<slug>/src/main/res/drawable-nodpi/bf_<font>_<glyph>.png
 
 And patches, idempotently between marker comments:
   watchfaces/wff/watchface.template.xml
@@ -17,14 +21,19 @@ And patches, idempotently between marker comments:
 
 Glyphs are baked white; WFF tints them with TimeText `color`. Digits share one cell
 width (tabular) and one baseline so the time does not jitter as it changes.
+Type size (compact / classic / bold) scales the same glyph set via BitmapFont size.
 
 Usage: python3 watchfaces/scripts/bitmap_fonts.py
 """
 import math
 import re
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from configure_wff_template import expand_time_formats
 
 ROOT = Path(__file__).resolve().parents[2]
 FONT_DIR = ROOT / "genart-engine" / "fonts"
@@ -34,17 +43,33 @@ TEMPLATES = [
     FACES / "wff" / "watchface.seasons.template.xml",
 ]
 
-# Dial px. Matches the WFF `size` of the classic type scale (96).
+# Dial px. Matches the WFF classic type scale.
 EM = 96
-DIGIT_SIZE_ATTR = EM
 
 # slug, clockFont optionId, TTF file, weight, strings key, label
 BITMAP_FONTS = [
-    ("inter", 5, "Inter.ttf", 600, "cfg_clock_font_inter", "Inter"),
-    ("space", 6, "SpaceGrotesk.ttf", 500, "cfg_clock_font_space", "Space Grotesk"),
-    ("playfair", 7, "PlayfairDisplay.ttf", 600, "cfg_clock_font_playfair", "Playfair Display"),
-    ("jetbrains", 8, "JetBrainsMono.ttf", 500, "cfg_clock_font_jetbrains", "JetBrains Mono"),
+    ("inter", 0, "Inter.ttf", 600, "cfg_clock_font_inter", "Inter"),
+    ("space", 1, "SpaceGrotesk.ttf", 500, "cfg_clock_font_space", "Space Grotesk"),
+    ("playfair", 2, "PlayfairDisplay.ttf", 600, "cfg_clock_font_playfair", "Playfair Display"),
+    ("jetbrains", 3, "JetBrainsMono.ttf", 500, "cfg_clock_font_jetbrains", "JetBrains Mono"),
+    ("bebas", 4, "BebasNeue.ttf", 400, "cfg_clock_font_bebas", "Bebas Neue"),
 ]
+
+OBSOLETE_STRINGS = (
+    "cfg_clock_font_device",
+    "cfg_clock_font_light",
+    "cfg_clock_font_medium",
+    "cfg_clock_font_bold",
+    "cfg_clock_font_condensed",
+)
+
+# typeScale id, BitmapFont size, DigitalClock box height, y for positions 0..4
+# Positions: 0 upper, 1 center, 2 lower, 3 top, 4 bottom.
+TYPE_SCALES = (
+    (0, 72, 100, (55, 175, 275, 35, 295)),
+    (1, 96, 100, (55, 175, 275, 35, 295)),
+    (2, 112, 120, (45, 165, 265, 25, 285)),
+)
 
 # (character in the time string, resource-name suffix)
 GLYPHS = [(str(d), str(d)) for d in range(10)] + [(":", "colon")]
@@ -52,7 +77,10 @@ GLYPHS = [(str(d), str(d)) for d in range(10)] + [(":", "colon")]
 
 def load_font(ttf: str, weight: int, size: int) -> ImageFont.FreeTypeFont:
     font = ImageFont.truetype(str(FONT_DIR / ttf), size)
-    axes = font.get_variation_axes()
+    try:
+        axes = font.get_variation_axes()
+    except OSError:
+        axes = None
     if axes:
         values = []
         for axis in axes:
@@ -112,55 +140,66 @@ def bitmap_fonts_block(all_glyphs: dict) -> str:
     return "\n".join(parts)
 
 
-def option_lines() -> str:
-    lines = ["          <!-- bf-options:begin -->"]
-    for slug, opt_id, _ttf, _w, key, _label in BITMAP_FONTS:
+def clock_font_block() -> str:
+    lines = [
+        '    <ListConfiguration id="clockFont" displayName="cfg_clock_font" defaultValue="0">',
+    ]
+    for _slug, opt_id, _ttf, _w, key, _label in BITMAP_FONTS:
         lines.append(
-            f'          <ListOption id="{opt_id}" displayName="{key}" icon="prev_font_{opt_id}" />'
+            f'      <ListOption id="{opt_id}" displayName="{key}" icon="prev_font_{opt_id}" />'
         )
-    lines.append("          <!-- bf-options:end -->")
+    lines.append("    </ListConfiguration>")
     return "\n".join(lines)
 
 
+def y_transform(ys: tuple) -> str:
+    upper, center, lower, top, bottom = ys
+    return (
+        f"([CONFIGURATION.timePosition] == 0 ? {upper} : "
+        f"([CONFIGURATION.timePosition] == 1 ? {center} : "
+        f"([CONFIGURATION.timePosition] == 2 ? {lower} : "
+        f"([CONFIGURATION.timePosition] == 3 ? {top} : {bottom}))))"
+    )
+
+
 def group_lines() -> str:
-    """Digital groups for each bitmap font.
+    """Digital groups for each type scale × font.
 
     Gate visibility with Transform alpha — WFF ignores expression strings in the
     Group alpha= attribute. The template post-processor adds the time-format
-    variants to these and the device-font clocks in one shared pass.
+    variants to these clocks in one shared pass.
     """
-    parts = ["        <!-- bf-groups:begin -->"]
-    for slug, opt_id, _ttf, _w, _key, _label in BITMAP_FONTS:
-        y_transform = (
-            "([CONFIGURATION.timePosition] == 0 ? 55 : "
-            "([CONFIGURATION.timePosition] == 1 ? 175 : "
-            "([CONFIGURATION.timePosition] == 2 ? 275 : "
-            "([CONFIGURATION.timePosition] == 3 ? 35 : 295))))"
-        )
-        alpha_expr = f"([CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
-        # TimeText forbids Transform children (only Variant + Font/BitmapFont).
-        # Drive timePosition via Group y Transform; keep TimeText at y=0.
-        parts.append(
-            f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}">\n'
-            f'            <Transform target="alpha" value="{alpha_expr}" />\n'
-            f'            <Transform target="y" value="{y_transform}" />\n'
-            f'            <DigitalClock x="0" y="0" width="450" height="100">\n'
-            f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
-            f'                        x="0" y="0" width="450" height="100" alpha="255">\n'
-            f'                <Variant mode="AMBIENT" target="alpha" value="0" />\n'
-            f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
-            f'                            color="[CONFIGURATION.clockColor.0]" />\n'
-            f"              </TimeText>\n"
-            f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
-            f'                        x="0" y="0" width="450" height="100" alpha="0">\n'
-            f'                <Variant mode="AMBIENT" target="alpha" value="255" />\n'
-            f'                <BitmapFont family="bf_{slug}" size="{DIGIT_SIZE_ATTR}"\n'
-            f'                            color="[CONFIGURATION.clockColor.1]" />\n'
-            f"              </TimeText>\n"
-            f"            </DigitalClock>\n"
-            f"          </Group>"
-        )
-    parts.append("        <!-- bf-groups:end -->")
+    parts = ["          <!-- clock-groups:begin -->"]
+    for type_id, size, box_h, ys in TYPE_SCALES:
+        y_expr = y_transform(ys)
+        for slug, opt_id, _ttf, _w, _key, _label in BITMAP_FONTS:
+            alpha_expr = (
+                f"([CONFIGURATION.typeScale] == {type_id} &amp;&amp; "
+                f"[CONFIGURATION.clockFont] == {opt_id} ? 255 : 0)"
+            )
+            # TimeText forbids Transform children (only Variant + Font/BitmapFont).
+            # Drive timePosition via Group y Transform; keep TimeText at y=0.
+            parts.append(
+                f'          <Group x="0" y="0" width="450" height="450" name="bf_{slug}_t{type_id}">\n'
+                f'            <Transform target="alpha" value="{alpha_expr}" />\n'
+                f'            <Transform target="y" value="{y_expr}" />\n'
+                f'            <DigitalClock x="0" y="0" width="450" height="{box_h}">\n'
+                f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
+                f'                        x="0" y="0" width="450" height="{box_h}" alpha="255">\n'
+                f'                <Variant mode="AMBIENT" target="alpha" value="0" />\n'
+                f'                <BitmapFont family="bf_{slug}" size="{size}"\n'
+                f'                            color="[CONFIGURATION.clockColor.0]" />\n'
+                f"              </TimeText>\n"
+                f'              <TimeText format="hh:mm" hourFormat="SYNC_TO_DEVICE" align="CENTER"\n'
+                f'                        x="0" y="0" width="450" height="{box_h}" alpha="0">\n'
+                f'                <Variant mode="AMBIENT" target="alpha" value="255" />\n'
+                f'                <BitmapFont family="bf_{slug}" size="{size}"\n'
+                f'                            color="[CONFIGURATION.clockColor.1]" />\n'
+                f"              </TimeText>\n"
+                f"            </DigitalClock>\n"
+                f"          </Group>"
+            )
+    parts.append("          <!-- clock-groups:end -->")
     return "\n".join(parts)
 
 
@@ -171,6 +210,39 @@ def replace_or_insert(text: str, begin: str, end: str, block: str, anchor_fn) ->
         return pattern.sub(lambda _m: block, text, count=1)
     pos = anchor_fn(text)
     return text[:pos] + block + "\n" + text[pos:]
+
+
+def replace_clock_font_config(text: str) -> str:
+    pattern = re.compile(
+        r'    <ListConfiguration id="clockFont".*?</ListConfiguration>',
+        re.S,
+    )
+    if not pattern.search(text):
+        raise SystemExit("clockFont ListConfiguration not found")
+    return pattern.sub(clock_font_block(), text, count=1)
+
+
+def replace_clock_groups(text: str) -> str:
+    """Replace the digital clock subtree with type×font bitmap groups."""
+    marked = re.compile(
+        r"          <!-- clock-groups:begin -->.*?<!-- clock-groups:end -->",
+        re.S,
+    )
+    if marked.search(text):
+        return marked.sub(lambda _m: group_lines(), text, count=1)
+
+    # First migration: drop device-weight groups and the old bitmap-only groups.
+    legacy = re.compile(
+        r'(name="digital_root">\n'
+        r'(?:          <!-- User configurations cannot be nested:.*?-->\n)?)'
+        r'.*?'
+        r'(?=\n        </Group>\n      </ListOption>\n      <ListOption id="1">)',
+        re.S,
+    )
+    match = legacy.search(text)
+    if match is None:
+        raise SystemExit("digital_root clock groups not found")
+    return text[: match.end(1)] + group_lines() + text[match.end() :]
 
 
 def patch_xml(path: Path, all_glyphs: dict) -> None:
@@ -185,35 +257,11 @@ def patch_xml(path: Path, all_glyphs: dict) -> None:
         lambda t: t.index("  <Scene"),
     )
 
-    # 2. Font options. Insert after the last existing clockFont option (or replace the region).
-    if "<!-- bf-options:begin -->" in text:
-        text = re.sub(
-            r"          <!-- bf-options:begin -->.*?<!-- bf-options:end -->",
-            lambda _m: option_lines(),
-            text,
-            count=1,
-            flags=re.S,
-        )
-    else:
-        m = re.search(r'\n\s*<ListOption id="4" displayName="cfg_clock_font_condensed"[^>]*/>', text)
-        if m is None:
-            raise SystemExit(f"{path}: clockFont condensed option not found")
-        text = text[: m.end()] + "\n" + option_lines() + text[m.end():]
+    # 2. Five distinct font options.
+    text = replace_clock_font_config(text)
 
-    # 3. Digital groups, inside the displayStyle digital_root group (before its closing </Group>).
-    if "<!-- bf-groups:begin -->" in text:
-        text = re.sub(
-            r"        <!-- bf-groups:begin -->.*?<!-- bf-groups:end -->",
-            lambda _m: group_lines(),
-            text,
-            count=1,
-            flags=re.S,
-        )
-    else:
-        root = text.index('name="digital_root"')
-        option_end = text.index("</ListOption>", root)
-        close_root = text.rindex("</Group>", root, option_end)
-        text = text[:close_root] + group_lines() + "\n        " + text[close_root:]
+    # 3. Digital groups for every type scale × font.
+    text = replace_clock_groups(text)
 
     path.write_text(text)
 
@@ -226,6 +274,20 @@ def ensure_string(path: Path, name: str, value: str) -> None:
     else:
         text = text.replace("</resources>", f'    <string name="{name}">{value}</string>\n</resources>')
     path.write_text(text)
+
+
+def drop_obsolete_strings(path: Path) -> None:
+    text = path.read_text()
+    for name in OBSOLETE_STRINGS:
+        text = re.sub(rf'\s*<string name="{re.escape(name)}">.*?</string>', "", text)
+    path.write_text(text)
+
+
+def drop_obsolete_previews(drawable: Path) -> None:
+    for i in range(5, 9):
+        preview = drawable / f"prev_font_{i}.png"
+        if preview.exists():
+            preview.unlink()
 
 
 def main() -> None:
@@ -244,13 +306,20 @@ def main() -> None:
         for slug, glyphs in all_glyphs.items():
             for suffix, img in glyphs.items():
                 img.save(drawable / f"bf_{slug}_{suffix}.png", optimize=True)
+        drop_obsolete_previews(drawable)
         raw = face / "src/main/res/raw/watchface.xml"
         if raw.exists():
             patch_xml(raw, all_glyphs)
+            # Packaged faces already have 12/24h clones; restore them if this
+            # rewrite replaced the digital clocks with the unexpanded template form.
+            packaged = raw.read_text()
+            if 'hourFormat="12"' not in packaged:
+                raw.write_text(expand_time_formats(packaged))
         strings = face / "src/main/res/values/strings.xml"
         if strings.exists():
             for _slug, _id, _ttf, _w, key, label in BITMAP_FONTS:
                 ensure_string(strings, key, label)
+            drop_obsolete_strings(strings)
         print(f"OK {face.name}")
 
     for tpl in TEMPLATES:

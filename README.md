@@ -15,12 +15,14 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 | `:genart-engine` | Procedural Compose Canvas engines (particles, tunnel, tonal geometry, …) — shared by App Shell and Wear faces |
 | `:androidApp` | Phone UI, Media service, Dream + ambient launcher |
 | `:watchfaces:watchface-core` | WFF bake + screenshots (genart stills → WebP/PNG) |
-| `:watchfaces:face-aurora` | Aurora WFF face (`fr.geoking.face.aurora`) |
-| `:watchfaces:face-nebula` | Nebula WFF face (`fr.geoking.face.nebula`) |
-| `:watchfaces:face-fireflies` | Fireflies WFF face (`fr.geoking.face.fireflies`) |
-| `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) |
+| `:watchfaces:face-aurora` | Aurora WFF face (`fr.geoking.face.aurora`) — [`watchfaces/aurora.md`](watchfaces/aurora.md) |
+| `:watchfaces:face-nebula` | Nebula WFF face (`fr.geoking.face.nebula`) — [`watchfaces/nebula.md`](watchfaces/nebula.md) |
+| `:watchfaces:face-fireflies` | Fireflies WFF face (`fr.geoking.face.fireflies`) — [`watchfaces/fireflies.md`](watchfaces/fireflies.md) |
+| `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) — [`watchfaces/silk.md`](watchfaces/silk.md) |
+| `:watchfaces:face-seasons` | Seasons WFF face (`fr.geoking.face.seasons`) — [`watchfaces/seasons.md`](watchfaces/seasons.md) |
+| `:watchfaces:face-futurist` | Futurist WFF face (`fr.geoking.face.futurist`) — [`watchfaces/futurist.md`](watchfaces/futurist.md) |
 
-Watch-face catalog (Play links, stills, loop videos): [`watchfaces/README.md`](watchfaces/README.md).  
+Watch-face catalog: [`watchfaces/README.md`](watchfaces/README.md). Per-face docs: `watchfaces/<slug>.md`.  
 Bake: `./gradlew bakeWffAssets` · screenshots: `./gradlew generateWatchFaceScreenshots` · new face: [`docs/add-a-face.md`](docs/add-a-face.md).
 
 Play deploy (per face listing): GitHub Actions **Release watch faces to Play Store** (`.github/workflows/release-watchfaces.yml`).

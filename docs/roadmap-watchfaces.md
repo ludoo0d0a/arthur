@@ -6,7 +6,7 @@ animated WebP via `:watchfaces:watchface-core` + `:genart-engine` at build time.
 
 **Goal:** keep each face a calm, battery-first genart dial that looks intentional on the wrist — then layer **optional** complications, branding, and settings without turning the face into a dashboard.
 
-Catalog (titles, Play links, previews): [`../watchfaces/README.md`](../watchfaces/README.md).  
+Catalog recap: [`../watchfaces/README.md`](../watchfaces/README.md). Per-face docs: `watchfaces/<slug>.md`.  
 How to ship a new listing: [`add-a-face.md`](add-a-face.md). Play drafts are **paid**.
 
 Status: `idea` until shipped (then move to **Shipped** or strike through with a note).
@@ -24,7 +24,7 @@ Status: `idea` until shipped (then move to **Shipped** or strike through with a 
 
 | Piece | Notes |
 |-------|--------|
-| Separate paid Play AABs | Aurora, Nebula, Fireflies, Silk, Seasons (`face-*`, `hasCode=false`) |
+| Separate paid Play AABs | Aurora, Nebula, Fireflies, Silk, Seasons, Futurist (`face-*`, `hasCode=false`) |
 | WFF dial | `res/raw/watchface.xml` + `PartAnimatedImage` (WebP) + ambient `PartImage` |
 | Interactive genart | Pre-baked WebP from `GenartStillRenderer` (`bakeWffAssets`) |
 | Ambient still | Muted PNG + ambient `DigitalClock` |
@@ -106,6 +106,7 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 - Grow catalog from `GenartRegistry.watchSafeEngines()` only
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
 - [x] **Genart Seasons** — Spring / Summer / Autumn / Winter wash engines + weather strip + season label
+- [x] **Genart Futurist** — hand-authored HUD; Lit Lattice / Plasma Nova / Superdrive backgrounds
 - Styles a prevoir:
   - minimalist
   - digital
@@ -119,7 +120,6 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
   - hybrid
   - colored
   - neon
-  - futurist
   - military
 - Avoid shipping `watchSafe = false` engines on wrist
 

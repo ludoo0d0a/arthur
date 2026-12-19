@@ -4,6 +4,17 @@ Sellable **Wear OS** faces as Watch Face Format AABs (`hasCode=false`).
 Genart is baked at build time to animated WebP + ambient PNG via
 `:watchfaces:watchface-core` + `:genart-engine`.
 
+Each face has its own doc, with theme / palette previews when the editor PNGs exist. This file is the catalog, shared notes, and commands.
+
+| Face | Doc |
+|------|-----|
+| Genart Aurora | [aurora.md](aurora.md) |
+| Genart Nebula | [nebula.md](nebula.md) |
+| Genart Fireflies | [fireflies.md](fireflies.md) |
+| Genart Silk | [silk.md](silk.md) |
+| Genart Seasons | [seasons.md](seasons.md) |
+| Genart Futurist | [futurist.md](futurist.md) |
+
 | Doc | Role |
 |-----|------|
 | [Add a face](../docs/add-a-face.md) | Checklist to ship a new listing |
@@ -29,16 +40,22 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 
 ## Catalog
 
-| Title | Slug | Package | Module | Play Store | Internal testers |
-|-------|------|---------|--------|------------|------------------|
-| **Genart Aurora** | `aurora` | `fr.geoking.face.aurora` | `:watchfaces:face-aurora` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) | [Join](https://play.google.com/apps/internaltest/4697702097515784283/join?hl=en-US) |
-| **Genart Nebula** | `nebula` | `fr.geoking.face.nebula` | `:watchfaces:face-nebula` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [Join](https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US) |
-| **Genart Fireflies** | `fireflies` | `fr.geoking.face.fireflies` | `:watchfaces:face-fireflies` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [Join](https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US) |
-| **Genart Silk** | `silk` | `fr.geoking.face.silk` | `:watchfaces:face-silk` | [Open](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [Join](https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US) |
-| **Genart Seasons** | `seasons` | `fr.geoking.face.seasons` | `:watchfaces:face-seasons` | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | — |
+| Title | Kind | Palettes / backgrounds | Play | Doc |
+|-------|------|------------------------|------|-----|
+| **Genart Aurora** | Shared template | Ocean · Ice · Teal Mist · Aurora Glow · Deep Sea | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.aurora) | [aurora.md](aurora.md) |
+| **Genart Nebula** | Shared template | Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.nebula) | [nebula.md](nebula.md) |
+| **Genart Fireflies** | Shared template | Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies) | [fireflies.md](fireflies.md) |
+| **Genart Silk** | Shared template | Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [silk.md](silk.md) |
+| **Genart Seasons** | Seasons template | Spring · Summer · Autumn · Winter | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | [seasons.md](seasons.md) |
+| **Genart Futurist** | Hand-authored | Lit Lattice · Plasma Nova · Superdrive | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/app-dashboard) (init) | [futurist.md](futurist.md) |
 
-Shared editor (shared-template faces): 5 art palettes · 5 time positions · **Device / 12-hour / 24-hour** time format · **Digital / Analog** · type size · **theme time colors** (20 color circles, varied luminosity) · **time fonts** (Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue) · Flavors. Futurist keeps three backgrounds (Lit Lattice, Plasma Nova, Superdrive). Palette defaults to Theme, which matches HUD colors to the background, and also offers Ice, Violet, Gold and Silver. A Format option can show digital time at the bottom.
-Seasons uses **4 season palettes** (Spring / Summer / Autumn / Winter), weather strip, season name under the complication, and one complication slot.
+Package / module follow `fr.geoking.face.<slug>` and `:watchfaces:face-<slug>`.
+
+Shared editor (Aurora, Nebula, Fireflies, Silk): 5 art palettes · 5 time positions · Device / 12-hour / 24-hour · Digital / Analog · type size · 20 theme time colors · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · Flavors.
+
+Seasons uses 4 season palettes, a weather strip, a season name, and one complication slot.
+
+Futurist keeps three backgrounds and a HUD / Digital format. Palette defaults to Theme, which matches HUD colors to the background, and also offers Ice, Violet, Gold and Silver.
 
 ### Asset paths (per slug)
 
@@ -52,104 +69,15 @@ Seasons uses **4 season palettes** (Spring / Summer / Autumn / Winter), weather 
 | Feature graphic | `playstore/watchfaces/<slug>/feature-graphic.png` |
 | Listing pack | `doc/playstore/watchfaces/<slug>/listings/1.0.0/` |
 | Module | `watchfaces/face-<slug>/` |
+| Face doc | `watchfaces/<slug>.md` |
+| Theme / palette editor previews | `watchfaces/face-<slug>/src/main/res/drawable-nodpi/prev_palette_<id>.png` (Futurist backgrounds: `prev_background_<id>.png`) |
 
 Regenerate stills / wear shots: `./gradlew generateWatchFaceScreenshots`  
 Regenerate loop MP4s: `watchfaces/scripts/encode_loop_videos.sh`  
 Regenerate Play listing texts + feature graphics: `python3 watchfaces/scripts/gen_listing_assets.py`  
-Publish listings: `python3 watchfaces/scripts/publish_listings.py --dry-run`
+Publish listings: `python3 watchfaces/scripts/publish_listings.py --dry-run`  
 Orchestrate publish + release + status: `python3 watchfaces/scripts/play_pipeline.py --help`  
 First-time Play Console create + declarations (Playwright record/replay): [`watchfaces/scripts/console_init/`](scripts/console_init/) — start with `npm run init-config -- --slug <slug>`
-
----
-
-## Genart Aurora
-
-Calm aurora bands on a dark dial.
-
-- **Palettes:** Ocean · Ice · Teal Mist · Aurora Glow · Deep Sea
-- **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.aurora
-- **Join testers:** https://play.google.com/apps/internaltest/4697702097515784283/join?hl=en-US
-- **Package / module:** `fr.geoking.face.aurora` · `:watchfaces:face-aurora`
-- **Loop video:** [loop.mp4](../screenshots/watchfaces/aurora/loop.mp4)
-
-| Interactive | Ambient | Icon | Feature graphic |
-|:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/aurora/interactive.png) | ![ambient](../screenshots/watchfaces/aurora/ambient.png) | ![icon](../playstore/watchfaces/aurora/icon-512.png) | ![feature](../playstore/watchfaces/aurora/feature-graphic.png) |
-
-<video src="../screenshots/watchfaces/aurora/loop.mp4" controls width="320"></video>
-
----
-
-## Genart Nebula
-
-Indigo clouds through a night-sky dial.
-
-- **Palettes:** Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze
-- **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.nebula
-- **Join testers:** https://play.google.com/apps/internaltest/4699087655472846873/join?hl=en-US
-- **Package / module:** `fr.geoking.face.nebula` · `:watchfaces:face-nebula`
-- **Loop video:** [loop.mp4](../screenshots/watchfaces/nebula/loop.mp4)
-
-| Interactive | Ambient | Icon | Feature graphic |
-|:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/nebula/interactive.png) | ![ambient](../screenshots/watchfaces/nebula/ambient.png) | ![icon](../playstore/watchfaces/nebula/icon-512.png) | ![feature](../playstore/watchfaces/nebula/feature-graphic.png) |
-
-<video src="../screenshots/watchfaces/nebula/loop.mp4" controls width="320"></video>
-
----
-
-## Genart Fireflies
-
-Warm sparks over a dusk dial.
-
-- **Palettes:** Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight
-- **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.fireflies
-- **Join testers:** https://play.google.com/apps/internaltest/4698117053338920904/join?hl=en-US
-- **Package / module:** `fr.geoking.face.fireflies` · `:watchfaces:face-fireflies`
-- **Loop video:** [loop.mp4](../screenshots/watchfaces/fireflies/loop.mp4)
-
-| Interactive | Ambient | Icon | Feature graphic |
-|:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/fireflies/interactive.png) | ![ambient](../screenshots/watchfaces/fireflies/ambient.png) | ![icon](../playstore/watchfaces/fireflies/icon-512.png) | ![feature](../playstore/watchfaces/fireflies/feature-graphic.png) |
-
-<video src="../screenshots/watchfaces/fireflies/loop.mp4" controls width="320"></video>
-
----
-
-## Genart Seasons
-
-Spring, autumn, and winter washes with weather + Flavors.
-
-- **Palettes:** Spring · Summer · Autumn · Winter
-- **Flavors:** Spring Digital · Autumn Digital · Winter Analog
-- **Extras:** `[WEATHER.*]` strip · one SHORT_TEXT complication
-- **Package / module:** `fr.geoking.face.seasons` · `:watchfaces:face-seasons`
-- **Play Console:** [dashboard](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (`appId` 4974012808802023576)
-- **Init recorder:** [`watchfaces/scripts/console_init/`](scripts/console_init/) — `npm run init-config -- --slug seasons` then `./replay.sh --slug seasons` (stable `flows/_create.flow.json`)
-- **Still manual:** App content declarations (trader, IARC, data safety, …) then `play_pipeline.py checklist --slug seasons`
-- **Loop video:** bake with `watchfaces/scripts/encode_loop_videos.sh` after a full `bakeWffAssets`
-
-| Interactive | Ambient | Icon | Feature graphic |
-|:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/seasons/interactive.png) | ![ambient](../screenshots/watchfaces/seasons/ambient.png) | ![icon](../playstore/watchfaces/seasons/icon-512.png) | ![feature](../playstore/watchfaces/seasons/feature-graphic.png) |
-
----
-
-## Genart Silk
-
-Soft silk folds on a calm dial.
-
-- **Palettes:** Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne
-- **Play:** https://play.google.com/store/apps/details?id=fr.geoking.face.silk
-- **Join testers:** https://play.google.com/apps/internaltest/4699712513186698060/join?hl=en-US
-- **Package / module:** `fr.geoking.face.silk` · `:watchfaces:face-silk`
-- **Loop video:** [loop.mp4](../screenshots/watchfaces/silk/loop.mp4)
-
-| Interactive | Ambient | Icon | Feature graphic |
-|:-----------:|:-------:|:----:|:---------------:|
-| ![interactive](../screenshots/watchfaces/silk/interactive.png) | ![ambient](../screenshots/watchfaces/silk/ambient.png) | ![icon](../playstore/watchfaces/silk/icon-512.png) | ![feature](../playstore/watchfaces/silk/feature-graphic.png) |
-
-<video src="../screenshots/watchfaces/silk/loop.mp4" controls width="320"></video>
 
 ---
 
@@ -303,20 +231,21 @@ The script prints the exact Console URLs stored in the manifest so these steps a
 ### Full procedure for a new watchface
 
 1. Create the new module and register the slug as described in `docs/add-a-face.md`.
-2. Create the paid Play draft manually once with package `fr.geoking.face.<slug>`.
-3. Save the Play Console ids / URLs in `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`.
-4. Enable Wear OS form factor: `playConsole.advancedDistribution` → **Ajouter un facteur de forme** → **Wear OS**.
-5. Generate assets and publish the initial draft:
+2. Write `watchfaces/<slug>.md` and add a catalog row in this README.
+3. Create the paid Play draft manually once with package `fr.geoking.face.<slug>`.
+4. Save the Play Console ids / URLs in `doc/playstore/watchfaces/<slug>/listings/1.0.0/manifest.json`.
+5. Enable Wear OS form factor: `playConsole.advancedDistribution` → **Ajouter un facteur de forme** → **Wear OS**.
+6. Generate assets and publish the initial draft:
 
 ```bash
 python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug <slug>
 ```
 
-6. Open the remaining manual Play Console pages:
+7. Open the remaining manual Play Console pages:
 
 ```bash
 python3 watchfaces/scripts/play_pipeline.py checklist --slug <slug>
 ```
 
-7. Complete the required Play Console forms once for that app.
-8. For future updates, reuse the same `publish --generate --draft` command or the CI workflow `release-watchfaces.yml`.
+8. Complete the required Play Console forms once for that app.
+9. For future updates, reuse the same `publish --generate --draft` command or the CI workflow `release-watchfaces.yml`.

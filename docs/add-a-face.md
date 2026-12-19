@@ -4,7 +4,8 @@ Each face is a **separate Wear / Watch Face Format APK** under `watchfaces/face-
 Genart is **baked at build time** into animated WebP + ambient PNG via
 `:watchfaces:watchface-core` — face AABs are resource-only (`hasCode=false`).
 
-Catalog (Play links, stills, videos): [`../watchfaces/README.md`](../watchfaces/README.md).  
+Catalog recap: [`../watchfaces/README.md`](../watchfaces/README.md).  
+Per-face docs: `watchfaces/<slug>.md` ([aurora](../watchfaces/aurora.md), [futurist](../watchfaces/futurist.md), …).  
 Missing / next features (logo, complications, settings, …): [`roadmap-watchfaces.md`](roadmap-watchfaces.md).
 
 ## Checklist
@@ -109,7 +110,9 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
    data safety, trader status, etc.).
 
 13. **CI** — [`.github/workflows/release-watchfaces.yml`](../.github/workflows/release-watchfaces.yml):
-    add the slug to the `ALL` JSON matrix. Workflow runs `bakeWffAssets` + `validateWffXml` + `validateWffMemory` before bundle.
+    add the slug to `FACES` in the `prepare` job. Workflow runs `bakeWffAssets` + `validateWffXml` + `validateWffMemory` before bundle.
+
+14. **Docs** — add `watchfaces/<slug>.md` (identity, editor, Play, previews) and a catalog row in [`watchfaces/README.md`](../watchfaces/README.md).
 
 ## Debug on Wear OS 5/6
 

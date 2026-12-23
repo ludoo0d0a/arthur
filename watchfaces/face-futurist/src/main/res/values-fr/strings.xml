@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Genart futurist</string>
+    <string name="watch_face_name">futurist</string>
+    <string name="cfg_background">Arrière-plan</string>
+    <string name="cfg_background_0">Treillis lumineux</string>
+    <string name="cfg_background_1">Nova plasma</string>
+    <string name="cfg_background_2">Superdrive</string>
+    <string name="cfg_palette">Palette</string>
+    <string name="cfg_palette_0">Thème</string>
+    <string name="cfg_palette_1">Glace</string>
+    <string name="cfg_palette_2">Violet</string>
+    <string name="cfg_palette_3">Or</string>
+    <string name="cfg_palette_4">Argent</string>
+    <string name="cfg_format">Format</string>
+    <string name="cfg_format_0">HUD</string>
+    <string name="cfg_format_1">Numérique</string>
+</resources>

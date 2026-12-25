@@ -34,6 +34,15 @@ See also: [How to add a shader engine](how-to-add.md).
 | Retro / CRT / glitch | 2 |
 | Water / caustics | 2 |
 
+## Android TV live (honest)
+
+Live genart on TV uses AGSL (`RuntimeShader`, API 33+) with Canvas fallback, adaptive
+quality (`GenartQualityGovernor`), smooth upscale, and soft crossfades between shaders.
+
+Measured Canvas still-bake table: [`tv-perf.md`](tv-perf.md) · raw [`tv-perf.tsv`](tv-perf.tsv).
+Method: `./scripts/gen-shaders/measure-tv-perf.sh` or `./gradlew :androidApp:measureShaderTvPerf`.
+Real Chromecast / Google TV box FPS: **not measured** (see tv-perf.md + `measure-tv-device-fps.sh`).
+
 ## Wear / WFF (honest)
 
 Watch Face Format **cannot** run custom AGSL / `RuntimeShader` (declarative XML,
@@ -185,6 +194,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 17.8/25.7/46.6 ms; 4K Low/Med/High: 45.5/76.6/130.1 ms. Cost tier **Moderate** → TV ceiling **Medium**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 10.6 ms @ 360px; still PNG 152.9 KB; ambient OLED PNG 60.4 KB; ambient lit-pixel 1.0%; seq mean frame 9.3 ms × 10; seq WebP 31.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/DomainWarpFbmEngine.kt`, `stills/DomainWarpFbmStill.kt`
 
@@ -210,6 +220,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.9/12.7/22.1 ms; 4K Low/Med/High: 21.5/35.3/58.8 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 16.2 ms @ 360px; still PNG 129.5 KB; ambient OLED PNG 42.0 KB; ambient lit-pixel 0.0%; seq mean frame 5.1 ms × 10; seq WebP 99.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CurlNoiseWashEngine.kt`, `stills/CurlNoiseWashStill.kt`
 
@@ -235,6 +246,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.4/11.9/21.3 ms; 4K Low/Med/High: 21.1/34.9/58.6 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 9.8 ms @ 360px; still PNG 120.2 KB; ambient OLED PNG 37.6 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 89.1 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/HexTruchetFlowEngine.kt`, `stills/HexTruchetFlowStill.kt`
 
@@ -259,6 +271,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.4/12.3/22.0 ms; 4K Low/Med/High: 21.5/35.8/60.2 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.9 ms @ 360px; still PNG 91.7 KB; ambient OLED PNG 26.6 KB; ambient lit-pixel 0.0%; seq mean frame 4.7 ms × 10; seq WebP 74.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/FbmRidgeBandsEngine.kt`, `stills/FbmRidgeBandsStill.kt`
 
@@ -283,6 +296,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 125.2/186.2/350.0 ms; 4K Low/Med/High: 351.5/594.2/1065.2 ms. Cost tier **Heavy** → TV ceiling **Low**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 94.1 ms @ 360px; still PNG 146.3 KB; ambient OLED PNG 44.1 KB; ambient lit-pixel 0.6%; seq mean frame 32.4 ms × 10; seq WebP 19.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CosinePalettePlasmaEngine.kt`, `stills/CosinePalettePlasmaStill.kt`
 
@@ -307,6 +321,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.7/11.7/21.5 ms; 4K Low/Med/High: 20.9/35.6/61.3 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.6 ms @ 360px; still PNG 113.5 KB; ambient OLED PNG 36.2 KB; ambient lit-pixel 1.2%; seq mean frame 4.3 ms × 10; seq WebP 27.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftMetaballsEngine.kt`, `stills/SoftMetaballsStill.kt`
 
@@ -331,6 +346,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.7/10.8/19.1 ms; 4K Low/Med/High: 18.7/30.7/59.9 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.9 ms @ 360px; still PNG 151.2 KB; ambient OLED PNG 48.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 130.9 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PolarWavePlasmaEngine.kt`, `stills/PolarWavePlasmaStill.kt`
 
@@ -355,6 +371,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.8/10.0/18.1 ms; 4K Low/Med/High: 17.7/29.4/58.8 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.0 ms @ 360px; still PNG 129.9 KB; ambient OLED PNG 41.4 KB; ambient lit-pixel 0.0%; seq mean frame 4.3 ms × 10; seq WebP 118.2 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/HexRayTunnelEngine.kt`, `stills/HexRayTunnelStill.kt`
 
@@ -379,6 +396,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.6/10.0/20.5 ms; 4K Low/Med/High: 20.9/35.7/60.3 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.0 ms @ 360px; still PNG 104.0 KB; ambient OLED PNG 30.7 KB; ambient lit-pixel 1.9%; seq mean frame 4.0 ms × 10; seq WebP 27.2 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftSdfOrbsEngine.kt`, `stills/SoftSdfOrbsStill.kt`
 
@@ -402,6 +420,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 11.8/16.5/28.4 ms; 4K Low/Med/High: 27.7/44.7/72.1 ms. Cost tier **Moderate** → TV ceiling **Medium**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 8.0 ms @ 360px; still PNG 223.1 KB; ambient OLED PNG 79.9 KB; ambient lit-pixel 0.4%; seq mean frame 7.3 ms × 10; seq WebP 242.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SpiralCorridorEngine.kt`, `stills/SpiralCorridorStill.kt`
 
@@ -426,6 +445,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.8/11.6/21.2 ms; 4K Low/Med/High: 20.8/34.5/58.4 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.8 ms @ 360px; still PNG 124.6 KB; ambient OLED PNG 38.1 KB; ambient lit-pixel 0.0%; seq mean frame 4.4 ms × 10; seq WebP 90.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PolarStarTesseraEngine.kt`, `stills/PolarStarTesseraStill.kt`
 
@@ -449,6 +469,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.2/12.1/22.1 ms; 4K Low/Med/High: 21.5/36.2/60.7 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.0 ms @ 360px; still PNG 138.5 KB; ambient OLED PNG 41.5 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 157.6 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/DiamondPulseLatticeEngine.kt`, `stills/DiamondPulseLatticeStill.kt`
 
@@ -472,6 +493,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.2/12.1/21.6 ms; 4K Low/Med/High: 21.2/35.1/58.8 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.3 ms @ 360px; still PNG 122.9 KB; ambient OLED PNG 39.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.5 ms × 10; seq WebP 103.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CirclePackRippleEngine.kt`, `stills/CirclePackRippleStill.kt`
 
@@ -496,6 +518,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 100.5/203.8/296.1 ms; 4K Low/Med/High: 279.0/487.1/854.4 ms. Cost tier **Heavy** → TV ceiling **Low**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 57.3 ms @ 360px; still PNG 140.8 KB; ambient OLED PNG 25.6 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/JuliaAmbientWashEngine.kt`, `stills/JuliaAmbientWashStill.kt`
 
@@ -519,6 +542,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.7/11.1/19.5 ms; 4K Low/Med/High: 18.6/30.6/51.9 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.9 ms @ 360px; still PNG 140.6 KB; ambient OLED PNG 50.2 KB; ambient lit-pixel 2.5%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/ApollonianGlowEngine.kt`, `stills/ApollonianGlowStill.kt`
 
@@ -542,6 +566,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.5/10.3/18.0 ms; 4K Low/Med/High: 17.5/30.2/50.0 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.1 ms @ 360px; still PNG 109.4 KB; ambient OLED PNG 29.5 KB; ambient lit-pixel 0.0%; seq mean frame 3.9 ms × 10; seq WebP 28.3 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftOrbitDustEngine.kt`, `stills/SoftOrbitDustStill.kt`
 
@@ -565,6 +590,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.2/10.4/19.3 ms; 4K Low/Med/High: 18.5/31.3/52.4 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 118.9 KB; ambient OLED PNG 29.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.1 ms × 10; seq WebP 28.7 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/GlowParticleSwarmEngine.kt`, `stills/GlowParticleSwarmStill.kt`
 
@@ -588,6 +614,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.7/10.0/18.2 ms; 4K Low/Med/High: 17.8/30.5/50.6 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 84.8 KB; ambient OLED PNG 23.4 KB; ambient lit-pixel 0.0%; seq mean frame 4.0 ms × 10; seq WebP 37.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/RibbonAuroraBandsEngine.kt`, `stills/RibbonAuroraBandsStill.kt`
 
@@ -611,6 +638,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.6/10.0/18.1 ms; 4K Low/Med/High: 17.7/29.8/50.4 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 117.4 KB; ambient OLED PNG 34.8 KB; ambient lit-pixel 0.0%; seq mean frame 3.9 ms × 10; seq WebP 54.6 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftGodRaysEngine.kt`, `stills/SoftGodRaysStill.kt`
 
@@ -633,6 +661,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 17.5/26.5/48.8 ms; 4K Low/Med/High: 47.6/80.6/137.3 ms. Cost tier **Moderate** → TV ceiling **Medium**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 10.2 ms @ 360px; still PNG 159.1 KB; ambient OLED PNG 73.6 KB; ambient lit-pixel 0.0%; seq mean frame 9.0 ms × 10; seq WebP 17.8 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/NebulaDustVeilEngine.kt`, `stills/NebulaDustVeilStill.kt`
 
@@ -655,6 +684,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.8/10.3/18.8 ms; 4K Low/Med/High: 18.4/31.0/52.9 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.3 ms @ 360px; still PNG 120.9 KB; ambient OLED PNG 35.3 KB; ambient lit-pixel 0.0%; seq mean frame 4.0 ms × 10; seq WebP 33.4 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CellularBloomEngine.kt`, `stills/CellularBloomStill.kt`
 
@@ -677,6 +707,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 6.2/9.5/17.1 ms; 4K Low/Med/High: 16.6/28.1/54.4 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.6 ms @ 360px; still PNG 95.9 KB; ambient OLED PNG 24.8 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/BranchingVeinWashEngine.kt`, `stills/BranchingVeinWashStill.kt`
 
@@ -699,6 +730,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 16.9/27.4/50.9 ms; 4K Low/Med/High: 49.7/84.5/144.4 ms. Cost tier **Moderate** → TV ceiling **Medium**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 16.2 ms @ 360px; still PNG 158.0 KB; ambient OLED PNG 55.6 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftVhsWashEngine.kt`, `stills/SoftVhsWashStill.kt`
 
@@ -721,6 +753,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 7.1/10.7/19.8 ms; 4K Low/Med/High: 19.3/32.7/55.6 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.1 ms @ 360px; still PNG 87.1 KB; ambient OLED PNG 22.3 KB; ambient lit-pixel 0.0%; seq mean frame 4.1 ms × 10; seq WebP 29.7 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PhosphorTrailEngine.kt`, `stills/PhosphorTrailStill.kt`
 
@@ -743,6 +776,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.6/12.6/22.7 ms; 4K Low/Med/High: 22.3/36.8/61.7 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.6 ms @ 360px; still PNG 119.6 KB; ambient OLED PNG 34.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.7 ms × 10; seq WebP 67.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CausticLatticeEngine.kt`, `stills/CausticLatticeStill.kt`
 
@@ -765,6 +799,7 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
   - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
+- **TV performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderTvPerf`). Canvas still bake @ internal sizes — 1080p Low/Med/High: 8.2/12.2/22.2 ms; 4K Low/Med/High: 21.7/36.3/60.6 ms. Cost tier **Light** → TV ceiling **High**. Live AGSL FPS on TV box: **not measured**. See [tv-perf.md](tv-perf.md).
 - **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.4 ms @ 360px; still PNG 154.8 KB; ambient OLED PNG 45.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.5 ms × 10; seq WebP 137.1 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/WaveInterferencePoolEngine.kt`, `stills/WaveInterferencePoolStill.kt`
 

@@ -149,6 +149,46 @@ What is measured (JVM / Robolectric NATIVE, SDK 34 — **not** a Wear device):
 
 What is **not measured** (write `not measured`): live AGSL FPS on Wear (unsupported on WFF), device battery, Play memory-footprint evaluator (use `validateWffMemory` on a face APK separately).
 
+## Measure real TV bake perf (required for TV-facing engines)
+
+Do **not** invent TV FPS numbers. Measure Canvas still-bake cost at the live
+internal sizes, then mark device AGSL FPS as **not measured** until a real box run:
+
+```bash
+./scripts/gen-shaders/measure-tv-perf.sh
+# or:
+./gradlew :androidApp:measureShaderTvPerf -PshaderWaveTvPerfFrames=3
+```
+
+Writes `docs/shaders/tv-perf.{tsv,md}` via Robolectric (`ShaderWaveTvPerfTest`).
+Update [`catalog.md`](catalog.md) **TV performance** lines and refresh
+`ShaderWaveTvPresets.costTier` when tiers shift.
+
+What is measured (JVM / Robolectric NATIVE, SDK 34):
+
+- Canvas `GenartStillRenderer.draw` mean ms at `GenartPerf.internalSizePx` for
+  display min-side **1080** and **2160**, each × Low / Medium / High
+- Suggested cost tier / TV quality ceiling from 1080p Medium bake
+
+What is **not measured**: live AGSL/`RuntimeShader` FPS on a TV SoC, thermal
+throttling, dual-engine crossfade GPU cost. To fill those on a Chromecast with
+Google TV (or similar):
+
+```bash
+./gradlew :androidApp:installFullDebug
+./scripts/gen-shaders/measure-tv-device-fps.sh   # adb dumpsys gfxinfo
+```
+
+Paste p50/p95 into `tv-perf.md` and the catalog; leave gaps as `not measured`.
+
+### TV adaptive quality / FPS (shipping path)
+
+- `GenartQualityGovernor` — EMA frame time, hysteresis, scale-then-quality degrade
+- `ShaderWaveTvPresets` — per-engine Low/Med/High ceiling from measurements
+- `RotationSettings.tvTargetFps` — Control Plane 30/60 (default 30); drives governor budget
+- `ArtworkTransitionHost` — ~1400 ms soft crossfade between generative artworks on TV
+- Upscale: `CompositingStrategy.Offscreen` + bilinear (never nearest-neighbour / blocky)
+
 ## Optional generator
 
 `tools/gen-shaders/wave.json` + `tools/gen-shaders/generate_wave.py` scaffold Engine/Still/docs for a batch; still wire Registry / Source / PackTopics / tests afterward.

@@ -300,6 +300,14 @@ val genartPreviewFramesOutputDir =
         .dir("screenshots/genart-frames")
         .asFile.absolutePath
 
+val shaderWaveTvPerfOutputDir =
+    layout.buildDirectory.dir("shaderwave-tv-perf").get().asFile.absolutePath
+
+val shaderWaveTvPerfDocsDir =
+    rootProject.layout.projectDirectory
+        .dir("docs/shaders")
+        .asFile.absolutePath
+
 fun resolveScreenshotLocales(): String {
     val raw = (findProperty("screenshotLocales") as String?)?.trim().orEmpty()
     return when {
@@ -320,6 +328,7 @@ afterEvaluate {
         !shaderCatalogOnly && screenshotTasks.any { it.contains("generateGenartScreenshots") }
     val fractalOnly = screenshotTasks.any { it.contains("generateFractalScreenshots") }
     val genartFramesOnly = screenshotTasks.any { it.contains("generateGenartPreviewFrames") }
+    val measureTvPerf = screenshotTasks.any { it.contains("measureShaderTvPerf") }
 
     if (framedOnly) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
@@ -424,7 +433,22 @@ afterEvaluate {
             )
         }
     }
-    if (!framedOnly && !screenOnly && !genartOnly && !shaderCatalogOnly && !fractalOnly && !genartFramesOnly) {
+    if (measureTvPerf) {
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.genart.ShaderWaveTvPerfTest")
+            }
+            systemProperty("shaderwave.tvperf.outputDir", shaderWaveTvPerfOutputDir)
+            systemProperty("shaderwave.tvperf.docsDir", shaderWaveTvPerfDocsDir)
+            (findProperty("shaderWaveTvPerfFrames") as String?)?.let {
+                systemProperty("shaderwave.tvperf.frames", it)
+            }
+            maxHeapSize = "4g"
+        }
+    }
+    if (!framedOnly && !screenOnly && !genartOnly && !shaderCatalogOnly && !fractalOnly &&
+        !genartFramesOnly && !measureTvPerf
+    ) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
                 excludeTestsMatching("fr.geoking.arthur.preview.*")
@@ -510,6 +534,14 @@ tasks.register("generateGenartPreviewFrames") {
         "Bakes genart PNG frame sequences to screenshots/genart-frames/frames/<id>/ " +
             "(-PgenartVideoSize=720 -PgenartVideoFps=12 -PgenartVideoSeconds=4 " +
             "-PgenartVideoEngines=aurora,clouds)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("measureShaderTvPerf") {
+    group = "verification"
+    description =
+        "Measure Canvas still-bake ms for shader-wave engines at 1080p/4K × Low/Med/High; " +
+            "writes docs/shaders/tv-perf.{tsv,md} (-PshaderWaveTvPerfFrames=3)"
     dependsOn("testFullDebugUnitTest")
 }
 

@@ -104,9 +104,11 @@ Shared engine in `WatchFaceCustomization` + `watchfaces/wff/watchface.template.x
 ### More faces
 
 - Grow catalog from `GenartRegistry.watchSafeEngines()` only
+  (`WatchFaceCapability` ≠ `NotSuitable`; WFF cannot run AGSL live — bake still/WebP)
 - Screenshot catalog + CI matrix entry per slug (see [`add-a-face.md`](add-a-face.md))
 - [x] **Genart Seasons** — Spring / Summer / Autumn / Winter wash engines + weather strip + season label
 - [x] **Genart Futurist** — hand-authored HUD; Lit Lattice / Plasma Nova / Superdrive backgrounds
+- [x] **Genart Plasma** (demo) — shader-wave `CosinePalettePlasma` short WebP bake + honest capability metadata
 - Styles a prevoir:
   - minimalist
   - digital

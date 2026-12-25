@@ -602,9 +602,17 @@ class GenartEngineDescriptor(
     val autoSafe: Boolean = true,
     /** When false, excluded from TV Dream / Ambient rotation. */
     val tvDreamSafe: Boolean = true,
-    /** When false, excluded from Wear watch-face product line. */
-    val watchSafe: Boolean = true,
-)
+    /**
+     * Wear Watch Face Format bake path. WFF cannot run AGSL live — see
+     * [WatchFaceCapability]. Defaults to light animation for unspecified engines;
+     * shader-wave (#258–#283) and strobe/physarum packs set this explicitly.
+     */
+    val watchFaceCapability: WatchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
+) {
+    /** Product-line eligibility (any bake-usable [watchFaceCapability]). */
+    val watchSafe: Boolean
+        get() = watchFaceCapability.isWatchProductEligible
+}
 
 /** Single registration point for every genart engine — see [GenartEngineDescriptor]. */
 object GenartRegistry {
@@ -3236,7 +3244,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeSheet,
@@ -3250,7 +3258,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobePulse,
@@ -3264,7 +3272,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeFork,
@@ -3278,7 +3286,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeHorizon,
@@ -3292,7 +3300,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.StormStrobeCloud,
@@ -3306,7 +3314,7 @@ object GenartRegistry {
             },
             autoSafe = false,
             tvDreamSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumVeins,
@@ -3319,7 +3327,7 @@ object GenartRegistry {
                 PhysarumVeinsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumLattice,
@@ -3332,7 +3340,7 @@ object GenartRegistry {
                 PhysarumLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumBloom,
@@ -3345,7 +3353,7 @@ object GenartRegistry {
                 PhysarumBloomStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumDrift,
@@ -3358,7 +3366,7 @@ object GenartRegistry {
                 PhysarumDriftStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumNode,
@@ -3371,7 +3379,7 @@ object GenartRegistry {
                 PhysarumNodeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhysarumFilament,
@@ -3384,7 +3392,7 @@ object GenartRegistry {
                 PhysarumFilamentStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionSpots,
@@ -3397,7 +3405,7 @@ object GenartRegistry {
                 ReactionSpotsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionCorals,
@@ -3410,7 +3418,7 @@ object GenartRegistry {
                 ReactionCoralsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionWaves,
@@ -3423,7 +3431,7 @@ object GenartRegistry {
                 ReactionWavesStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionMitosis,
@@ -3436,7 +3444,7 @@ object GenartRegistry {
                 ReactionMitosisStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionMaze,
@@ -3449,7 +3457,7 @@ object GenartRegistry {
                 ReactionMazeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ReactionBlobs,
@@ -3462,7 +3470,7 @@ object GenartRegistry {
                 ReactionBlobsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
             autoSafe = false,
-            watchSafe = false,
+            watchFaceCapability = WatchFaceCapability.NotSuitable,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftTideRipples,
@@ -3507,6 +3515,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 DomainWarpFbmStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.CurlNoiseWash,
@@ -3518,6 +3527,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 CurlNoiseWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.HexTruchetFlow,
@@ -3529,6 +3539,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 HexTruchetFlowStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.FbmRidgeBands,
@@ -3540,6 +3551,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 FbmRidgeBandsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.CosinePalettePlasma,
@@ -3551,6 +3563,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 CosinePalettePlasmaStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.FrameSequence,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftMetaballs,
@@ -3562,6 +3575,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SoftMetaballsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PolarWavePlasma,
@@ -3573,6 +3587,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 PolarWavePlasmaStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.HexRayTunnel,
@@ -3584,6 +3599,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 HexRayTunnelStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.FrameSequence,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftSdfOrbs,
@@ -3595,6 +3611,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SoftSdfOrbsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SpiralCorridor,
@@ -3606,6 +3623,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SpiralCorridorStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.FrameSequence,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PolarStarTessera,
@@ -3617,6 +3635,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 PolarStarTesseraStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.DiamondPulseLattice,
@@ -3628,6 +3647,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 DiamondPulseLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.CirclePackRipple,
@@ -3639,6 +3659,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 CirclePackRippleStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.JuliaAmbientWash,
@@ -3650,6 +3671,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 JuliaAmbientWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillOnly,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.ApollonianGlow,
@@ -3661,6 +3683,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 ApollonianGlowStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillOnly,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftOrbitDust,
@@ -3672,6 +3695,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SoftOrbitDustStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.GlowParticleSwarm,
@@ -3683,6 +3707,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 GlowParticleSwarmStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.RibbonAuroraBands,
@@ -3694,6 +3719,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 RibbonAuroraBandsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.FrameSequence,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftGodRays,
@@ -3705,6 +3731,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SoftGodRaysStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.NebulaDustVeil,
@@ -3716,6 +3743,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 NebulaDustVeilStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.CellularBloom,
@@ -3727,6 +3755,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 CellularBloomStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.BranchingVeinWash,
@@ -3738,6 +3767,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 BranchingVeinWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillOnly,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.SoftVhsWash,
@@ -3749,6 +3779,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 SoftVhsWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillOnly,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.PhosphorTrail,
@@ -3760,6 +3791,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 PhosphorTrailStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.CausticLattice,
@@ -3771,6 +3803,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 CausticLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
         GenartEngineDescriptor(
             id = GenartEngineId.WaveInterferencePool,
@@ -3782,6 +3815,7 @@ object GenartRegistry {
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 WaveInterferencePoolStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
+            watchFaceCapability = WatchFaceCapability.StillPlusLightAnimation,
         ),
     )
 
@@ -3799,8 +3833,16 @@ object GenartRegistry {
 
     fun tvDreamSafe(stableId: String): Boolean = byStableId[stableId]?.tvDreamSafe != false
 
-    fun watchSafe(stableId: String): Boolean = byStableId[stableId]?.watchSafe != false
+    fun watchSafe(stableId: String): Boolean =
+        byStableId[stableId]?.watchSafe != false
+
+    fun watchFaceCapability(stableId: String): WatchFaceCapability =
+        byStableId[stableId]?.watchFaceCapability
+            ?: WatchFaceCapability.NotSuitable
 
     fun watchSafeEngines(): List<GenartEngineId> =
         all.filter { it.watchSafe }.map { it.id }
+
+    fun watchCapableEngines(capability: WatchFaceCapability): List<GenartEngineId> =
+        all.filter { it.watchFaceCapability == capability }.map { it.id }
 }

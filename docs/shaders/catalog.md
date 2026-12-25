@@ -34,6 +34,23 @@ See also: [How to add a shader engine](how-to-add.md).
 | Retro / CRT / glitch | 2 |
 | Water / caustics | 2 |
 
+## Wear / WFF (honest)
+
+Watch Face Format **cannot** run custom AGSL / `RuntimeShader` (declarative XML,
+`hasCode=false`). Wrist motion is always a **build-time bake** (still PNG and/or
+animated WebP via `PartAnimatedImage`). Classification lives in
+`WatchFaceCapability` / `ShaderWaveWatchFaces`.
+
+| Capability | Count |
+|------------|------:|
+| still only | 4 |
+| still + light WFF animation | 18 |
+| frame sequence | 4 |
+| not suitable | 0 |
+
+Measured bake table: [`watch-perf.md`](watch-perf.md) · raw [`watch-perf.tsv`](watch-perf.tsv).
+Method: `./scripts/gen-shaders/measure-watch-perf.sh` or `./gradlew measureShaderWatchPerf`.
+
 ## Visual gallery by theme
 
 ### Noise / flow fields
@@ -165,9 +182,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **palette / brightness:** Maps fbm value through three palette stops; brightness scales energy when Ambient dims.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 10.6 ms @ 360px; still PNG 152.9 KB; ambient OLED PNG 60.4 KB; ambient lit-pixel 1.0%; seq mean frame 9.3 ms × 10; seq WebP 31.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/DomainWarpFbmEngine.kt`, `stills/DomainWarpFbmStill.kt`
 
 ### `curlnoisewash` — #259 Lavis bruit curl
@@ -189,9 +207,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **palette / brightness:** Colors the integrated field; energy dims when inactive.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 16.2 ms @ 360px; still PNG 129.5 KB; ambient OLED PNG 42.0 KB; ambient lit-pixel 0.0%; seq mean frame 5.1 ms × 10; seq WebP 99.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CurlNoiseWashEngine.kt`, `stills/CurlNoiseWashStill.kt`
 
 ### `hextruchetflow` — #260 Truchet hexagonal animé
@@ -213,9 +232,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **palette:** Arc tint per cell.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 9.8 ms @ 360px; still PNG 120.2 KB; ambient OLED PNG 37.6 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 89.1 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/HexTruchetFlowEngine.kt`, `stills/HexTruchetFlowStill.kt`
 
 ### `fbmridgebands` — #261 Bandes de crêtes fbm
@@ -236,9 +256,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed / palette:** Slow vertical drift of the noise phase and color mapping.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.9 ms @ 360px; still PNG 91.7 KB; ambient OLED PNG 26.6 KB; ambient lit-pixel 0.0%; seq mean frame 4.7 ms × 10; seq WebP 74.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/FbmRidgeBandsEngine.kt`, `stills/FbmRidgeBandsStill.kt`
 
 ### `cosineplasma` — #262 Plasma palette cosinus
@@ -259,9 +280,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Phase of the plasma.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 94.1 ms @ 360px; still PNG 146.3 KB; ambient OLED PNG 44.1 KB; ambient lit-pixel 0.6%; seq mean frame 32.4 ms × 10; seq WebP 19.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CosinePalettePlasmaEngine.kt`, `stills/CosinePalettePlasmaStill.kt`
 
 ### `softmetaballs` — #263 Métaballes douces
@@ -282,9 +304,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Orbital drift of ball centers.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.6 ms @ 360px; still PNG 113.5 KB; ambient OLED PNG 36.2 KB; ambient lit-pixel 1.2%; seq mean frame 4.3 ms × 10; seq WebP 27.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftMetaballsEngine.kt`, `stills/SoftMetaballsStill.kt`
 
 ### `polarwaveplasma` — #264 Plasma ondes polaires
@@ -305,9 +328,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Rotation / breath rate.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.9 ms @ 360px; still PNG 151.2 KB; ambient OLED PNG 48.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 130.9 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PolarWavePlasmaEngine.kt`, `stills/PolarWavePlasmaStill.kt`
 
 ### `hexraytunnel` — #265 Tunnel hexagonal
@@ -328,9 +352,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Forward travel through the tunnel.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.0 ms @ 360px; still PNG 129.9 KB; ambient OLED PNG 41.4 KB; ambient lit-pixel 0.0%; seq mean frame 4.3 ms × 10; seq WebP 118.2 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/HexRayTunnelEngine.kt`, `stills/HexRayTunnelStill.kt`
 
 ### `softsdforbs` — #266 Orbes SDF fusionnés
@@ -351,9 +376,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Orbital motion of centers.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.0 ms @ 360px; still PNG 104.0 KB; ambient OLED PNG 30.7 KB; ambient lit-pixel 1.9%; seq mean frame 4.0 ms × 10; seq WebP 27.2 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftSdfOrbsEngine.kt`, `stills/SoftSdfOrbsStill.kt`
 
 ### `spiralcorridor` — #267 Corridor spiralé
@@ -373,9 +399,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Travel along the corridor.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 8.0 ms @ 360px; still PNG 223.1 KB; ambient OLED PNG 79.9 KB; ambient lit-pixel 0.4%; seq mean frame 7.3 ms × 10; seq WebP 242.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SpiralCorridorEngine.kt`, `stills/SpiralCorridorStill.kt`
 
 ### `polarstartessera` — #268 Tesselle étoile polaire
@@ -396,9 +423,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Slow rotation / breath.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.8 ms @ 360px; still PNG 124.6 KB; ambient OLED PNG 38.1 KB; ambient lit-pixel 0.0%; seq mean frame 4.4 ms × 10; seq WebP 90.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PolarStarTesseraEngine.kt`, `stills/PolarStarTesseraStill.kt`
 
 ### `diamondpulselattice` — #269 Treillis diamant pulsé
@@ -418,9 +446,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **pulseSpeed (iPulse):** How fast the brightness wave travels.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 6.0 ms @ 360px; still PNG 138.5 KB; ambient OLED PNG 41.5 KB; ambient lit-pixel 0.0%; seq mean frame 4.9 ms × 10; seq WebP 157.6 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/DiamondPulseLatticeEngine.kt`, `stills/DiamondPulseLatticeStill.kt`
 
 ### `circlepackripple` — #270 Cercles empilés ondulants
@@ -440,9 +469,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **ripple:** Amplitude of radius oscillation.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.3 ms @ 360px; still PNG 122.9 KB; ambient OLED PNG 39.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.5 ms × 10; seq WebP 103.0 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CirclePackRippleEngine.kt`, `stills/CirclePackRippleStill.kt`
 
 ### `juliaambientwash` — #271 Lavis Julia ambient
@@ -463,9 +493,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed / palette:** Animation rate and escape color map.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 57.3 ms @ 360px; still PNG 140.8 KB; ambient OLED PNG 25.6 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/JuliaAmbientWashEngine.kt`, `stills/JuliaAmbientWashStill.kt`
 
 ### `apollonianglow` — #272 Lueur apollonienne
@@ -485,9 +516,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **glow:** Edge glow falloff.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.9 ms @ 360px; still PNG 140.6 KB; ambient OLED PNG 50.2 KB; ambient lit-pixel 2.5%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/ApollonianGlowEngine.kt`, `stills/ApollonianGlowStill.kt`
 
 ### `softorbitdust` — #273 Poussière en orbite
@@ -507,9 +539,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **orbitEccentricity (iEcc):** Ellipse flattening.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.1 ms @ 360px; still PNG 109.4 KB; ambient OLED PNG 29.5 KB; ambient lit-pixel 0.0%; seq mean frame 3.9 ms × 10; seq WebP 28.3 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftOrbitDustEngine.kt`, `stills/SoftOrbitDustStill.kt`
 
 ### `glowparticleswarm` — #274 Essaim de particules lumineuses
@@ -529,9 +562,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Drift + wind evolution.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 118.9 KB; ambient OLED PNG 29.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.1 ms × 10; seq WebP 28.7 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/GlowParticleSwarmEngine.kt`, `stills/GlowParticleSwarmStill.kt`
 
 ### `ribbonaurorabands` — #275 Rubans d'aurore shader
@@ -551,9 +585,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Horizontal undulation rate.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — short sample 10 frames; product faces may use longer WffBakeConfig loops (`WatchFaceCapability.FrameSequence`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 84.8 KB; ambient OLED PNG 23.4 KB; ambient lit-pixel 0.0%; seq mean frame 4.0 ms × 10; seq WebP 37.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/RibbonAuroraBandsEngine.kt`, `stills/RibbonAuroraBandsStill.kt`
 
 ### `softgodrays` — #276 Rayons volumétriques doux
@@ -573,9 +608,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **speed:** Slow sway of the light angle.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.7 ms @ 360px; still PNG 117.4 KB; ambient OLED PNG 34.8 KB; ambient lit-pixel 0.0%; seq mean frame 3.9 ms × 10; seq WebP 54.6 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftGodRaysEngine.kt`, `stills/SoftGodRaysStill.kt`
 
 ### `nebuladustveil` — #277 Voile de poussière nébuleuse
@@ -594,9 +630,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **layers / parallax:** Depth layers and relative scroll.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 10.2 ms @ 360px; still PNG 159.1 KB; ambient OLED PNG 73.6 KB; ambient lit-pixel 0.0%; seq mean frame 9.0 ms × 10; seq WebP 17.8 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/NebulaDustVeilEngine.kt`, `stills/NebulaDustVeilStill.kt`
 
 ### `cellularbloom` — #278 Floraison cellulaire
@@ -615,9 +652,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **cellScale / bloom:** Cell density and glow exponent.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.3 ms @ 360px; still PNG 120.9 KB; ambient OLED PNG 35.3 KB; ambient lit-pixel 0.0%; seq mean frame 4.0 ms × 10; seq WebP 33.4 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CellularBloomEngine.kt`, `stills/CellularBloomStill.kt`
 
 ### `branchingveinwash` — #279 Lavis de veines branchues
@@ -636,9 +674,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **branchDensity / thickness:** Vein frequency and stroke width.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.6 ms @ 360px; still PNG 95.9 KB; ambient OLED PNG 24.8 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/BranchingVeinWashEngine.kt`, `stills/BranchingVeinWashStill.kt`
 
 ### `softvhswash` — #280 Lavis VHS doux
@@ -657,9 +696,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **chromaDrift / scanOpacity:** RGB offset strength and scan intensity.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still bake only (no short WebP loop) (`WatchFaceCapability.StillOnly`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 16.2 ms @ 360px; still PNG 158.0 KB; ambient OLED PNG 55.6 KB; ambient lit-pixel 0.0%; sequence: n/a (still only). Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/SoftVhsWashEngine.kt`, `stills/SoftVhsWashStill.kt`
 
 ### `phosphortrail` — #281 Traînées phosphore CRT
@@ -678,9 +718,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **trailLength / glow:** How many fade segments and glow radius.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 4.1 ms @ 360px; still PNG 87.1 KB; ambient OLED PNG 22.3 KB; ambient lit-pixel 0.0%; seq mean frame 4.1 ms × 10; seq WebP 29.7 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/PhosphorTrailEngine.kt`, `stills/PhosphorTrailStill.kt`
 
 ### `causticlattice` — #282 Treillis de caustiques
@@ -699,9 +740,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **waveCount / scale:** Number of wave directions and spatial scale.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.6 ms @ 360px; still PNG 119.6 KB; ambient OLED PNG 34.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.7 ms × 10; seq WebP 67.5 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/CausticLatticeEngine.kt`, `stills/CausticLatticeStill.kt`
 
 ### `waveinterferencepool` — #283 Bassin d'interférences
@@ -720,9 +762,10 @@ Catalog previews pick a generation per engine via `AnimationPalettes.catalogGene
   - **sources / wavelength:** Emitter count and ring spacing.
 - **Targets:**
   - Android TV live: yes (AGSL + fallback)
-  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Wear WFF: yes — still + short WebP (10 frames @ 2 fps) (`WatchFaceCapability.StillPlusLightAnimation`)
+  - Wear live AGSL/`RuntimeShader`: **no** (WFF is declarative; bake only)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance (measured):** Robolectric NATIVE / SDK 34 / JVM (`./gradlew measureShaderWatchPerf`). Still bake 5.4 ms @ 360px; still PNG 154.8 KB; ambient OLED PNG 45.8 KB; ambient lit-pixel 0.0%; seq mean frame 4.5 ms × 10; seq WebP 137.1 KB; est. decoded 4.9 MB. Live Wear AGSL FPS: **not measured** (unsupported on WFF). TV live AGSL: API 33+ (not timed here). See [watch-perf.md](watch-perf.md).
 - **Code:** `engines/WaveInterferencePoolEngine.kt`, `stills/WaveInterferencePoolStill.kt`
 
 ## Candidates / skipped (future work)

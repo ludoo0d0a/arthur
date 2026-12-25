@@ -22,5 +22,13 @@ Gentle glowing particle swarm with shared wind scalar.
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: still + light WFF animation (`WatchFaceCapability.StillPlusLightAnimation`); live AGSL on Wear: no
 - Still bake: yes
+
+## Wear bake (measured)
+
+See [`docs/shaders/watch-perf.md`](../shaders/watch-perf.md) row `glowparticleswarm`.
+- Still bake: 4.7 ms @ 360px
+- Still PNG: 118.9 KB · ambient OLED: 29.8 KB
+- Ambient lit-pixel: 0.0%
+- Frames / WebP: 10 / 28.7 KB

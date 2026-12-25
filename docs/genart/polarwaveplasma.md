@@ -22,5 +22,13 @@ Polar-coordinate plasma rings with slow breathing.
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: still + light WFF animation (`WatchFaceCapability.StillPlusLightAnimation`); live AGSL on Wear: no
 - Still bake: yes
+
+## Wear bake (measured)
+
+See [`docs/shaders/watch-perf.md`](../shaders/watch-perf.md) row `polarwaveplasma`.
+- Still bake: 6.9 ms @ 360px
+- Still PNG: 151.2 KB · ambient OLED: 48.8 KB
+- Ambient lit-pixel: 0.0%
+- Frames / WebP: 10 / 130.9 KB

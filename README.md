@@ -21,6 +21,7 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 | `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) — [`watchfaces/face-silk/readme.md`](watchfaces/face-silk/readme.md) |
 | `:watchfaces:face-seasons` | Seasons WFF face (`fr.geoking.face.seasons`) — [`watchfaces/face-seasons/readme.md`](watchfaces/face-seasons/readme.md) |
 | `:watchfaces:face-futurist` | Futurist WFF face (`fr.geoking.face.futurist`) — [`watchfaces/face-futurist/readme.md`](watchfaces/face-futurist/readme.md) |
+| `:watchfaces:face-plasma` | Plasma WFF demo face (`fr.geoking.face.plasma`, shader-wave #262) — [`watchfaces/face-plasma/readme.md`](watchfaces/face-plasma/readme.md) |
 
 Watch-face catalog: [`watchfaces/README.md`](watchfaces/README.md). Per-face docs: `watchfaces/face-<slug>/readme.md`.  
 Bake: `./gradlew bakeWffAssets` · screenshots: `./gradlew generateWatchFaceScreenshots` · new face: [`docs/add-a-face.md`](docs/add-a-face.md).

@@ -1246,7 +1246,7 @@ def main() -> None:
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: set WatchFaceCapability (still only / still + light animation / frame sequence); live AGSL on Wear: no
 - Still bake: yes
 """
         (GENART_DOCS / f"{e['id']}.md").write_text(doc)

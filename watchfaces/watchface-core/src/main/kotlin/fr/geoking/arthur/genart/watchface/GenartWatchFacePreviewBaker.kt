@@ -110,6 +110,59 @@ object GenartWatchFacePreviewBaker {
             drawClock = false,
         )
 
+    /**
+     * Near-black OLED AOD still: forces [ShaderWaveWatchBakeConfig.NIGHT_AMBIENT_GENERATION]
+     * and a heavier dim overlay so lit-pixel % stays low for burn-in / battery.
+     */
+    fun bakeWffAmbientOled(
+        config: GenartWatchFaceConfig,
+        sizePx: Int = WffBakeConfig.SIZE_PX,
+        nightGeneration: Long = ShaderWaveWatchBakeConfig.NIGHT_AMBIENT_GENERATION,
+        dimAlpha: Int = ShaderWaveWatchBakeConfig.AMBIENT_DIM_ALPHA,
+    ): Bitmap {
+        val ambientConfig = config.withGeneration(nightGeneration)
+        val size = sizePx.coerceAtLeast(64)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        canvas.drawColor(Color.BLACK)
+        val palette = AnimationPalettes.fromGeneration(nightGeneration)
+        drawAmbient(
+            canvas = canvas,
+            config = ambientConfig,
+            size = size,
+            zonedDateTime = DEFAULT_TIME,
+            palette = palette,
+            drawClock = false,
+            dimAlpha = dimAlpha,
+        )
+        return out
+    }
+
+    /**
+     * Fraction of pixels with relative luminance above [lumaThreshold] (0–255).
+     * Used for Wear AOD lit-pixel notes — not a device measurement.
+     */
+    fun litPixelRatio(
+        bitmap: Bitmap,
+        lumaThreshold: Int = ShaderWaveWatchBakeConfig.LIT_LUMA_THRESHOLD,
+    ): Float {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w <= 0 || h <= 0) return 0f
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        var lit = 0
+        for (p in pixels) {
+            val r = Color.red(p)
+            val g = Color.green(p)
+            val b = Color.blue(p)
+            // Rec. 601 luma
+            val luma = (77 * r + 150 * g + 29 * b) shr 8
+            if (luma > lumaThreshold) lit++
+        }
+        return lit.toFloat() / pixels.size.toFloat()
+    }
+
     private fun drawInteractive(
         canvas: Canvas,
         config: GenartWatchFaceConfig,
@@ -158,6 +211,7 @@ object GenartWatchFacePreviewBaker {
         zonedDateTime: ZonedDateTime,
         palette: AnimationPalette,
         drawClock: Boolean,
+        dimAlpha: Int = 160,
     ) {
         val bake = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         try {
@@ -170,7 +224,7 @@ object GenartWatchFacePreviewBaker {
                 generation = config.generation,
                 palette = palette,
             )
-            c.drawColor(Color.argb(160, 0, 0, 0))
+            c.drawColor(Color.argb(dimAlpha.coerceIn(0, 255), 0, 0, 0))
             canvas.drawBitmap(bake, null, Rect(0, 0, size, size), null)
         } finally {
             bake.recycle()

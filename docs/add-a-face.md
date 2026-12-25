@@ -10,8 +10,11 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
 
 ## Checklist
 
-1. **Pick a watch-safe engine**  
-   Prefer engines where `GenartRegistry.watchSafe(stableId)` is true. Example: `GenartEngineId.Aurora`.
+1. **Pick a watch-capable engine**  
+   Prefer engines where `GenartRegistry.watchSafe(stableId)` is true (i.e.
+   `watchFaceCapability != NotSuitable`). WFF cannot run AGSL live — motion is a
+   baked still and/or WebP (`StillOnly` / `StillPlusLightAnimation` / `FrameSequence`).
+   Example: `GenartEngineId.Aurora` or shader-wave `CosinePalettePlasma` (demo: `face-plasma`).
 
 2. **Copy the Aurora module**
    ```bash

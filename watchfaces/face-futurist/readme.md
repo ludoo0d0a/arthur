@@ -1,6 +1,6 @@
 # Genart Futurist
 
-Sci-fi lattices and plasma glows, read as a HUD of hour blocks plus minute and second bars.
+Sci-fi lattices and plasma glows, read as hour blocks plus minute and second bars.
 
 [Catalog](../README.md) · Hand-authored WFF
 
@@ -24,8 +24,8 @@ This face does **not** use the shared palette / analog / font / Flavor editor.
 | Option | Values | Default |
 |--------|--------|---------|
 | Background | Lit Lattice · Plasma Nova · Superdrive | Lit Lattice |
-| Palette | Theme · Ice · Violet · Gold · Silver | Theme (HUD colors match the background) |
-| Format | HUD · Digital | HUD |
+| Palette | Theme · Ice · Violet · Gold · Silver | Theme (block colors match the background) |
+| Format | Blocks · Digital | Blocks |
 
 **Digital** shows numeric time at the bottom (`hh:mm`, device 12/24). Ambient freezes a muted still with a readable clock.
 
@@ -56,9 +56,9 @@ Store listing is still in init (no public tester join URL in the listing manifes
 
 ### Format
 
-| HUD | Digital |
-|:---:|:-------:|
-| ![HUD](src/main/res/drawable-nodpi/prev_format_0.png) | ![Digital](src/main/res/drawable-nodpi/prev_format_1.png) |
+| Blocks | Digital |
+|:------:|:-------:|
+| ![Blocks](src/main/res/drawable-nodpi/prev_format_0.png) | ![Digital](src/main/res/drawable-nodpi/prev_format_1.png) |
 
 Wear shots: `screenshots/watchfaces/futurist/wear/screen/{en,fr}/`. Encode a loop with `watchfaces/scripts/encode_loop_videos.sh` after bake if `loop.mp4` is missing.
 

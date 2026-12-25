@@ -35,7 +35,7 @@ FACES: dict[str, dict[str, object]] = {
         "short_fr": "Cadran genart aurore, calme, pour Wear OS",
         "full_en": """Genart Aurora is a battery-first Wear OS watch face built from generative art.
 
-Soft aurora bands drift across a dark dial. Three palettes (Ocean, Ice, Teal Mist), classic or analog time, and discrete type size — all in the system editor.
+Soft aurora bands drift across a dark dial. Five palettes (Ocean, Ice, Teal Mist, Aurora Glow, Deep Sea), digital or analog time, and discrete text size — all in the system editor.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -43,7 +43,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Aurora est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des bandes d’aurore glissent sur un fond sombre. Trois palettes (Ocean, Ice, Teal Mist), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+Des bandes d’aurore glissent sur un fond sombre. Cinq palettes (Océan, Glace, Brume turquoise, Lueur d’aurore, Mer profonde), heure numérique ou analogique, et taille de texte discrète — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 
@@ -60,7 +60,7 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "short_fr": "Cadran genart nébuleuse pour Wear OS",
         "full_en": """Genart Nebula is a battery-first Wear OS watch face built from generative art.
 
-Indigo clouds drift through a night sky dial. Three palettes (Indigo Night, Soft Violet, Deep Blue), classic or analog time, and discrete type size — all in the system editor.
+Indigo clouds drift through a night sky dial. Five palettes (Indigo Night, Soft Violet, Deep Blue, Cosmic Dust, Blue Haze), digital or analog time, and discrete text size — all in the system editor.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -68,7 +68,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Nebula est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des nuages indigo traversent un ciel nocturne. Trois palettes (Indigo Night, Soft Violet, Deep Blue), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+Des nuages indigo traversent un ciel nocturne. Cinq palettes (Nuit indigo, Violet doux, Bleu profond, Poussière cosmique, Brume bleue), heure numérique ou analogique, et taille de texte discrète — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 
@@ -85,7 +85,7 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "short_fr": "Cadran genart lucioles, chaleureux, Wear OS",
         "full_en": """Genart Fireflies is a battery-first Wear OS watch face built from generative art.
 
-Warm sparks drift over a dusk dial. Three palettes (Amber Ember, Golden Dusk, Copper Glow), classic or analog time, and discrete type size — all in the system editor.
+Warm sparks drift over a dusk dial. Five palettes (Amber Ember, Golden Dusk, Copper Glow, Solar Flare, Candlelight), digital or analog time, and discrete text size — all in the system editor.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -93,7 +93,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Fireflies est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des étincelles chaudes dérivent sur un cadran crépuscule. Trois palettes (Amber Ember, Golden Dusk, Copper Glow), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+Des étincelles chaudes dérivent sur un cadran crépuscule. Cinq palettes (Ambre, Crépuscule doré, Lueur cuivrée, Éclat solaire, Bougie), heure numérique ou analogique, et taille de texte discrète — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 
@@ -110,7 +110,7 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "short_fr": "Cadran genart soie, doux, pour Wear OS",
         "full_en": """Genart Silk is a battery-first Wear OS watch face built from generative art.
 
-Soft silk folds drift across a calm dial. Three palettes (Soft Violet, Rose Dusk, Slate), classic or analog time, and discrete type size — all in the system editor.
+Soft silk folds drift across a calm dial. Five palettes (Soft Violet, Rose Dusk, Slate, Midnight Silk, Champagne), digital or analog time, and discrete text size — all in the system editor.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -118,7 +118,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Silk est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des plis de soie glissent sur un cadran calme. Trois palettes (Soft Violet, Rose Dusk, Slate), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+Des plis de soie glissent sur un cadran calme. Cinq palettes (Violet doux, Crépuscule rose, Ardoise, Soie de minuit, Champagne), heure numérique ou analogique, et taille de texte discrète — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 
@@ -135,7 +135,7 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "short_fr": "Cadran genart saisons pour Wear OS",
         "full_en": """Genart Seasons is a battery-first Wear OS watch face built from generative art.
 
-Rotate Spring, Autumn, and Winter washes on the dial. Choose digital or analog via Flavors, read a compact weather strip, and pin an info complication — all in the system editor.
+Rotate Spring, Summer, Autumn, and Winter washes on the dial. Choose digital or analog via presets, read a compact weather strip, and pin an info complication — all in the system editor.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -143,7 +143,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Seasons est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Alternez printemps, automne et hiver sur le cadran. Choisissez digital ou analogique via les Flavors, lisez la météo, et épinglez une complication info — tout dans l’éditeur système.
+Alternez printemps, été, automne et hiver sur le cadran. Choisissez numérique ou analogique via les préréglages, lisez la météo, et épinglez une complication Infos — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 
@@ -160,7 +160,7 @@ Par GeoKing · Confidentialité : https://arthur.geoking.fr/privacy.html
         "short_fr": "Cadran genart futuriste pour Wear OS",
         "full_en": """Genart Futurist is a battery-first Wear OS watch face built from generative art.
 
-Sci-fi lattices and plasma glows drift across the dial. Three backgrounds (Lit Lattice, Plasma Nova, Superdrive) with HUD colors matched to the art, readable as hour blocks plus minute and second bars. Palette defaults to the background theme and also offers Ice, Violet, Gold and Silver. A Format option can show digital time at the bottom.
+Sci-fi lattices and plasma glows drift across the dial. Three backgrounds (Lit Lattice, Plasma Nova, Superdrive) with colors matched to the art, readable as hour blocks plus minute and second bars. Palette defaults to Theme (match the background) and also offers Ice, Violet, Gold and Silver. A Format option switches Blocks or Digital time.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 
@@ -168,7 +168,7 @@ Made by GeoKing · Privacy: https://arthur.geoking.fr/privacy.html
 """,
         "full_fr": """Genart Futurist est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des grilles sci-fi et des plasma dérivent sur le cadran. Trois fonds (Lit Lattice, Plasma Nova, Superdrive), avec des couleurs de HUD accordées à l’art, lisibles en blocs d’heures et barres de minutes et secondes. La palette suit le thème du fond par défaut, avec aussi Ice, Violet, Gold et Silver. Une option Format peut afficher l’heure numérique en bas.
+Des grilles sci-fi et des plasmas dérivent sur le cadran. Trois fonds (Grille lumineuse, Plasma nova, Superdrive), avec des couleurs accordées à l’art, lisibles en blocs d’heures et barres de minutes et secondes. La palette suit le Thème du fond par défaut, avec aussi Glace, Violet, Or et Argent. L’option Format bascule entre Blocs et Numérique.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 

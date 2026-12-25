@@ -13,7 +13,7 @@
     <string name="cfg_display_style">Display</string>
     <string name="cfg_display_classic">Digital</string>
     <string name="cfg_display_analog">Analog</string>
-    <string name="cfg_type_scale">Type size</string>
+    <string name="cfg_type_scale">Text size</string>
     <string name="cfg_type_compact">Compact</string>
     <string name="cfg_type_classic">Classic</string>
     <string name="cfg_type_bold">Bold</string>
@@ -55,8 +55,8 @@
     <string name="cfg_palette_4">Blue Haze</string>
     <string name="cfg_pos_top">Top</string>
     <string name="cfg_pos_bottom">Bottom</string>
-    <string name="cfg_time_format">format heure 12/24</string>
-    <string name="cfg_time_format_device">Device setting</string>
+    <string name="cfg_time_format">Time format</string>
+    <string name="cfg_time_format_device">System</string>
     <string name="cfg_time_format_12">12-hour (AM/PM)</string>
     <string name="cfg_time_format_24">24-hour</string>
     <string name="cfg_clock_font_bebas">Bebas Neue</string>

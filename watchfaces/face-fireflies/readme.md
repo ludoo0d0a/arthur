@@ -18,7 +18,7 @@ Warm sparks over a dusk dial.
 
 Palettes: **Amber Ember · Golden Dusk · Copper Glow · Solar Flare · Candlelight**.
 
-Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analog · type size · 20 theme time colors (Soft White, Amber, Golden, Copper, Warm Ember, …) · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · Flavors **Digital / Digital Bold / Analog**.
+Shared editor: 5 time positions · System / 12-hour / 24-hour · Digital / Analog · text size · 20 theme time colors (Soft White, Amber, Golden, Copper, Warm Ember, …) · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · presets **Digital / Digital Bold / Analog**.
 
 ## Play
 

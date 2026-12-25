@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Genart Seasons WFF dial: seasons palettes, Flavors, weather, complication,
+  Genart Seasons WFF dial: seasons palettes, Flavors (presets), weather, complication,
   theme clock colors + font styles. XSD-valid nested ListConfiguration.
 -->
 <WatchFace width="450" height="450">

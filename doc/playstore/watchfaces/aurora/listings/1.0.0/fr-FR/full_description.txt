@@ -1,6 +1,6 @@
 Genart Aurora est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des bandes d’aurore glissent sur un fond sombre. Trois palettes (Ocean, Ice, Teal Mist), heure classique ou analogique, et taille de typo discrète — tout dans l’éditeur système.
+Des bandes d’aurore glissent sur un fond sombre. Cinq palettes (Océan, Glace, Brume turquoise, Lueur d’aurore, Mer profonde), heure numérique ou analogique, et taille de texte discrète — tout dans l’éditeur système.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 

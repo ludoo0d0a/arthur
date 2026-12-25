@@ -117,6 +117,13 @@ Missing / next features (logo, complications, settings, …): [`roadmap-watchfac
 
 14. **Docs** — add `watchfaces/face-<slug>/readme.md` (identity, editor, Play, previews) and a catalog row with preview in [`watchfaces/README.md`](../watchfaces/README.md).
 
+15. **Editor wording (EN + FR)** — user-facing `cfg_*` / flavor / complication labels must follow the glossary in [`watchfaces/README.md`](../watchfaces/README.md#editor-wording-en--fr) and [`watchfaces/scripts/wff_editor_strings.py`](../watchfaces/scripts/wff_editor_strings.py). After bake (or when editing labels by hand):
+    ```bash
+    python3 watchfaces/scripts/wff_editor_strings.py sync --slug <slug>
+    python3 watchfaces/scripts/wff_editor_strings.py check --slug <slug>
+    ```
+    Ship both `values/strings.xml` and `values-fr/strings.xml`. Do not leave French in the default EN file (or English option words in FR). Prefer plain marketing names over internal palette moods (`Night Ambient` → Soft Night, etc.).
+
 ## Debug on Wear OS 5/6
 
 - Face modules are WFF → `DEBUG_SURFACE set-watchface` works when the package is installed.

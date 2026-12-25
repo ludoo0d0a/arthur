@@ -212,14 +212,13 @@ PY
   # Preview generation reads the freshly generated configuration and color values.
   python3 "$ROOT/watchfaces/scripts/option_previews.py" "$slug"
 
-  # Palette + clock-color labels from bake meta (shared cfg_* strings live in face strings.xml)
+  # Palette + clock-color labels from bake meta → values/ + values-fr/ (see wff_editor_strings.py).
   local label0 label1 label2 label3 label4
   label0="$(meta_get "$meta" paletteLabel0 "Palette 1")"
   label1="$(meta_get "$meta" paletteLabel1 "Palette 2")"
   label2="$(meta_get "$meta" paletteLabel2 "Palette 3")"
   label3="$(meta_get "$meta" paletteLabel3 "Palette 4")"
   label4="$(meta_get "$meta" paletteLabel4 "Palette 5")"
-  # Merge labels into strings without wiping face identity strings.
   local strings="$values/strings.xml"
   if [[ ! -f "$strings" ]]; then
     cat >"$strings" <<EOF
@@ -231,77 +230,33 @@ PY
 EOF
   fi
 
-  # Ensure customization string resources exist (idempotent via rewrite of known keys).
-  python3 - "$strings" "$pcount" "$meta" "$label0" "$label1" "$label2" "$label3" "$label4" <<'PY'
-import re, sys
+  python3 - "$ROOT/watchfaces/scripts/wff_editor_strings.py" "$out_dir" "$pcount" "$meta" \
+    "$label0" "$label1" "$label2" "$label3" "$label4" <<'PY'
+import importlib.util
+import re
+import sys
 from pathlib import Path
-path = Path(sys.argv[1])
-pcount = int(sys.argv[2])
-meta = Path(sys.argv[3]).read_text()
-labels = sys.argv[4:9]
+
+mod_path = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("wff_editor_strings", mod_path)
+mod = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+spec.loader.exec_module(mod)
+
+face_res = Path(sys.argv[2])
+pcount = int(sys.argv[3])
+meta = Path(sys.argv[4]).read_text(encoding="utf-8")
+raw_labels = sys.argv[5:10]
+labels = raw_labels[:pcount]
 clock_labels = []
 for i in range(20):
     match = re.search(rf"^clockColorLabel{i}=(.*)$", meta, re.M)
     clock_labels.append(match.group(1).strip() if match else f"Color {i}")
-text = path.read_text()
-entries = {
-    "cfg_palette": "Palette",
-    "cfg_time_position": "Time position",
-    "cfg_pos_top": "Top",
-    "cfg_pos_upper": "Upper",
-    "cfg_pos_center": "Center",
-    "cfg_pos_lower": "Lower",
-    "cfg_pos_bottom": "Bottom",
-    "cfg_time_format": "format heure 12/24",
-    "cfg_time_format_device": "Device setting",
-    "cfg_time_format_12": "12-hour (AM/PM)",
-    "cfg_time_format_24": "24-hour",
-    "cfg_display_style": "Display",
-    "cfg_display_digital": "Digital",
-    "cfg_display_classic": "Digital",
-    "cfg_display_analog": "Analog",
-    "cfg_type_scale": "Type size",
-    "cfg_type_compact": "Compact",
-    "cfg_type_classic": "Classic",
-    "cfg_type_bold": "Bold",
-    "cfg_clock_color": "Time color",
-    "cfg_clock_font": "Time font",
-    "cfg_clock_font_inter": "Inter",
-    "cfg_clock_font_space": "Space Grotesk",
-    "cfg_clock_font_playfair": "Playfair Display",
-    "cfg_clock_font_jetbrains": "JetBrains Mono",
-    "cfg_clock_font_bebas": "Bebas Neue",
-    "flavor_digital": "Digital",
-    "flavor_digital_bold": "Digital Bold",
-    "flavor_analog": "Analog",
-    "flavor_spring_digital": "Spring Digital",
-    "flavor_autumn_digital": "Autumn Digital",
-    "flavor_winter_analog": "Winter Analog",
-    "complication_one_label": "Info",
-}
-for i, label in enumerate(clock_labels):
-    entries[f"cfg_clock_color_{i}"] = label
-for i in range(min(pcount, 5)):
-    entries[f"cfg_palette_{i}"] = labels[i]
-# Drop leftover palette strings beyond this face's count (e.g. Seasons: 4).
-for i in range(pcount, 5):
-    text = re.sub(rf'\s*<string name="cfg_palette_{i}">.*?</string>\n?', "\n", text)
-for obsolete in (
-    "cfg_clock_font_device",
-    "cfg_clock_font_light",
-    "cfg_clock_font_medium",
-    "cfg_clock_font_bold",
-    "cfg_clock_font_condensed",
-):
-    text = re.sub(rf'\s*<string name="{obsolete}">.*?</string>', "", text)
-for name, value in entries.items():
-    pattern = rf'(<string name="{name}">)(.*?)(</string>)'
-    repl = rf'\g<1>{value}\g<3>'
-    if re.search(pattern, text):
-        text = re.sub(pattern, repl, text, count=1)
-    else:
-        text = text.replace("</resources>", f'    <string name="{name}">{value}</string>\n</resources>')
-path.write_text(text)
+mod.write_shared_face_strings(
+    face_res,
+    palette_labels_en=labels,
+    clock_labels_en=clock_labels,
+)
 PY
 
   local sz

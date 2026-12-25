@@ -1,6 +1,6 @@
 Genart Futurist is a battery-first Wear OS watch face built from generative art.
 
-Sci-fi lattices and plasma glows drift across the dial. Three backgrounds (Lit Lattice, Plasma Nova, Superdrive) with HUD colors matched to the art, readable as hour blocks plus minute and second bars. Palette defaults to the background theme and also offers Ice, Violet, Gold and Silver. A Format option can show digital time at the bottom.
+Sci-fi lattices and plasma glows drift across the dial. Three backgrounds (Lit Lattice, Plasma Nova, Superdrive) with colors matched to the art, readable as hour blocks plus minute and second bars. Palette defaults to Theme (match the background) and also offers Ice, Violet, Gold and Silver. A Format option switches Blocks or Digital time.
 
 Ambient mode freezes a muted still with a readable clock. No account, no ads, no companion required.
 

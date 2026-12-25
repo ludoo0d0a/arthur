@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Shared genart WFF dial: palette · position · digital/analog · type size ·
-  clock color (theme ColorConfiguration) · clock font · Flavors.
+  Shared genart WFF dial: palette · position · digital/analog · text size ·
+  clock color (theme ColorConfiguration) · clock font · Flavors (presets).
   Nested ListConfiguration inside Groups for XSD-valid exclusivity.
 -->
 <WatchFace width="450" height="450">

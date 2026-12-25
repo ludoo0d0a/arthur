@@ -48,6 +48,30 @@ class WatchFaceCustomizationTest {
     }
 
     @Test
+    fun faceFacingPaletteLabelsAvoidInternalMoodNames() {
+        for (entry in WatchFaceScreenshotCatalog.entries) {
+            for (label in entry.paletteLabels) {
+                assertTrue(
+                    "${entry.slug}: avoid internal mood label '$label'",
+                    label !in listOf("Night Ambient", "Pastel Bright", "AmbientDark"),
+                )
+            }
+        }
+        assertEquals(
+            listOf("Ocean", "Ice", "Teal Mist", "Aurora Glow", "Deep Sea"),
+            WatchFaceScreenshotCatalog.entries.first { it.slug == "aurora" }.paletteLabels,
+        )
+        assertEquals(
+            listOf("Soft Violet", "Rose Dusk", "Slate", "Midnight Silk", "Champagne"),
+            WatchFaceScreenshotCatalog.entries.first { it.slug == "silk" }.paletteLabels,
+        )
+        assertEquals(
+            listOf("Neon Spectrum", "Ocean", "Aurora Neon", "Prism", "Soft Night"),
+            WatchFaceScreenshotCatalog.entries.first { it.slug == "plasma" }.paletteLabels,
+        )
+    }
+
+    @Test
     fun catalogExposesThemeClockColors() {
         for (entry in WatchFaceScreenshotCatalog.entries) {
             assertEquals(

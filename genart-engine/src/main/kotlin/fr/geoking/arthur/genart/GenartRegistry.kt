@@ -262,6 +262,32 @@ import fr.geoking.arthur.genart.engines.WarpStreakEngine
 import fr.geoking.arthur.genart.engines.WaterfallMistEngine
 import fr.geoking.arthur.genart.engines.WavesEngine
 import fr.geoking.arthur.genart.engines.WindChimeEngine
+import fr.geoking.arthur.genart.engines.DomainWarpFbmEngine
+import fr.geoking.arthur.genart.engines.CurlNoiseWashEngine
+import fr.geoking.arthur.genart.engines.HexTruchetFlowEngine
+import fr.geoking.arthur.genart.engines.FbmRidgeBandsEngine
+import fr.geoking.arthur.genart.engines.CosinePalettePlasmaEngine
+import fr.geoking.arthur.genart.engines.SoftMetaballsEngine
+import fr.geoking.arthur.genart.engines.PolarWavePlasmaEngine
+import fr.geoking.arthur.genart.engines.HexRayTunnelEngine
+import fr.geoking.arthur.genart.engines.SoftSdfOrbsEngine
+import fr.geoking.arthur.genart.engines.SpiralCorridorEngine
+import fr.geoking.arthur.genart.engines.PolarStarTesseraEngine
+import fr.geoking.arthur.genart.engines.DiamondPulseLatticeEngine
+import fr.geoking.arthur.genart.engines.CirclePackRippleEngine
+import fr.geoking.arthur.genart.engines.JuliaAmbientWashEngine
+import fr.geoking.arthur.genart.engines.ApollonianGlowEngine
+import fr.geoking.arthur.genart.engines.SoftOrbitDustEngine
+import fr.geoking.arthur.genart.engines.GlowParticleSwarmEngine
+import fr.geoking.arthur.genart.engines.RibbonAuroraBandsEngine
+import fr.geoking.arthur.genart.engines.SoftGodRaysEngine
+import fr.geoking.arthur.genart.engines.NebulaDustVeilEngine
+import fr.geoking.arthur.genart.engines.CellularBloomEngine
+import fr.geoking.arthur.genart.engines.BranchingVeinWashEngine
+import fr.geoking.arthur.genart.engines.SoftVhsWashEngine
+import fr.geoking.arthur.genart.engines.PhosphorTrailEngine
+import fr.geoking.arthur.genart.engines.CausticLatticeEngine
+import fr.geoking.arthur.genart.engines.WaveInterferencePoolEngine
 import fr.geoking.arthur.genart.stills.SuperdriveStill
 import fr.geoking.arthur.genart.stills.FireworksStill
 import fr.geoking.arthur.genart.stills.AtmosphericAsteroidStill
@@ -517,6 +543,32 @@ import fr.geoking.arthur.genart.stills.WarpStreakStill
 import fr.geoking.arthur.genart.stills.WaterfallMistStill
 import fr.geoking.arthur.genart.stills.WavesStill
 import fr.geoking.arthur.genart.stills.WindChimeStill
+import fr.geoking.arthur.genart.stills.DomainWarpFbmStill
+import fr.geoking.arthur.genart.stills.CurlNoiseWashStill
+import fr.geoking.arthur.genart.stills.HexTruchetFlowStill
+import fr.geoking.arthur.genart.stills.FbmRidgeBandsStill
+import fr.geoking.arthur.genart.stills.CosinePalettePlasmaStill
+import fr.geoking.arthur.genart.stills.SoftMetaballsStill
+import fr.geoking.arthur.genart.stills.PolarWavePlasmaStill
+import fr.geoking.arthur.genart.stills.HexRayTunnelStill
+import fr.geoking.arthur.genart.stills.SoftSdfOrbsStill
+import fr.geoking.arthur.genart.stills.SpiralCorridorStill
+import fr.geoking.arthur.genart.stills.PolarStarTesseraStill
+import fr.geoking.arthur.genart.stills.DiamondPulseLatticeStill
+import fr.geoking.arthur.genart.stills.CirclePackRippleStill
+import fr.geoking.arthur.genart.stills.JuliaAmbientWashStill
+import fr.geoking.arthur.genart.stills.ApollonianGlowStill
+import fr.geoking.arthur.genart.stills.SoftOrbitDustStill
+import fr.geoking.arthur.genart.stills.GlowParticleSwarmStill
+import fr.geoking.arthur.genart.stills.RibbonAuroraBandsStill
+import fr.geoking.arthur.genart.stills.SoftGodRaysStill
+import fr.geoking.arthur.genart.stills.NebulaDustVeilStill
+import fr.geoking.arthur.genart.stills.CellularBloomStill
+import fr.geoking.arthur.genart.stills.BranchingVeinWashStill
+import fr.geoking.arthur.genart.stills.SoftVhsWashStill
+import fr.geoking.arthur.genart.stills.PhosphorTrailStill
+import fr.geoking.arthur.genart.stills.CausticLatticeStill
+import fr.geoking.arthur.genart.stills.WaveInterferencePoolStill
 
 /**
  * One live Composable + one baked-still renderer, registered under a stable id/title.
@@ -3443,6 +3495,292 @@ object GenartRegistry {
             },
             renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
                 TadpoleNebulaStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.DomainWarpFbm,
+            stableId = "genart.domainwarpfbm",
+            title = "#258 - Bruit fbm déformé",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                DomainWarpFbmEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                DomainWarpFbmStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.CurlNoiseWash,
+            stableId = "genart.curlnoisewash",
+            title = "#259 - Lavis bruit curl",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                CurlNoiseWashEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                CurlNoiseWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.HexTruchetFlow,
+            stableId = "genart.hextruchetflow",
+            title = "#260 - Truchet hexagonal animé",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                HexTruchetFlowEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                HexTruchetFlowStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.FbmRidgeBands,
+            stableId = "genart.fbmridgebands",
+            title = "#261 - Bandes de crêtes fbm",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                FbmRidgeBandsEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                FbmRidgeBandsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.CosinePalettePlasma,
+            stableId = "genart.cosineplasma",
+            title = "#262 - Plasma palette cosinus",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                CosinePalettePlasmaEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                CosinePalettePlasmaStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SoftMetaballs,
+            stableId = "genart.softmetaballs",
+            title = "#263 - Métaballes douces",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SoftMetaballsEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SoftMetaballsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.PolarWavePlasma,
+            stableId = "genart.polarwaveplasma",
+            title = "#264 - Plasma ondes polaires",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                PolarWavePlasmaEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                PolarWavePlasmaStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.HexRayTunnel,
+            stableId = "genart.hexraytunnel",
+            title = "#265 - Tunnel hexagonal",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                HexRayTunnelEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                HexRayTunnelStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SoftSdfOrbs,
+            stableId = "genart.softsdforbs",
+            title = "#266 - Orbes SDF fusionnés",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SoftSdfOrbsEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SoftSdfOrbsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SpiralCorridor,
+            stableId = "genart.spiralcorridor",
+            title = "#267 - Corridor spiralé",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SpiralCorridorEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SpiralCorridorStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.PolarStarTessera,
+            stableId = "genart.polarstartessera",
+            title = "#268 - Tesselle étoile polaire",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                PolarStarTesseraEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                PolarStarTesseraStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.DiamondPulseLattice,
+            stableId = "genart.diamondpulselattice",
+            title = "#269 - Treillis diamant pulsé",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                DiamondPulseLatticeEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                DiamondPulseLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.CirclePackRipple,
+            stableId = "genart.circlepackripple",
+            title = "#270 - Cercles empilés ondulants",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                CirclePackRippleEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                CirclePackRippleStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.JuliaAmbientWash,
+            stableId = "genart.juliaambientwash",
+            title = "#271 - Lavis Julia ambient",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                JuliaAmbientWashEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                JuliaAmbientWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.ApollonianGlow,
+            stableId = "genart.apollonianglow",
+            title = "#272 - Lueur apollonienne",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                ApollonianGlowEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                ApollonianGlowStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SoftOrbitDust,
+            stableId = "genart.softorbitdust",
+            title = "#273 - Poussière en orbite",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SoftOrbitDustEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SoftOrbitDustStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.GlowParticleSwarm,
+            stableId = "genart.glowparticleswarm",
+            title = "#274 - Essaim de particules lumineuses",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                GlowParticleSwarmEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                GlowParticleSwarmStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.RibbonAuroraBands,
+            stableId = "genart.ribbonaurorabands",
+            title = "#275 - Rubans d'aurore shader",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                RibbonAuroraBandsEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                RibbonAuroraBandsStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SoftGodRays,
+            stableId = "genart.softgodrays",
+            title = "#276 - Rayons volumétriques doux",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SoftGodRaysEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SoftGodRaysStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.NebulaDustVeil,
+            stableId = "genart.nebuladustveil",
+            title = "#277 - Voile de poussière nébuleuse",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                NebulaDustVeilEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                NebulaDustVeilStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.CellularBloom,
+            stableId = "genart.cellularbloom",
+            title = "#278 - Floraison cellulaire",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                CellularBloomEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                CellularBloomStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.BranchingVeinWash,
+            stableId = "genart.branchingveinwash",
+            title = "#279 - Lavis de veines branchues",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                BranchingVeinWashEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                BranchingVeinWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.SoftVhsWash,
+            stableId = "genart.softvhswash",
+            title = "#280 - Lavis VHS doux",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                SoftVhsWashEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                SoftVhsWashStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.PhosphorTrail,
+            stableId = "genart.phosphortrail",
+            title = "#281 - Traînées phosphore CRT",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                PhosphorTrailEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                PhosphorTrailStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.CausticLattice,
+            stableId = "genart.causticlattice",
+            title = "#282 - Treillis de caustiques",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                CausticLatticeEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                CausticLatticeStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
+            },
+        ),
+        GenartEngineDescriptor(
+            id = GenartEngineId.WaveInterferencePool,
+            stableId = "genart.waveinterferencepool",
+            title = "#283 - Bassin d'interférences",
+            render = { isActive, palette, quality, brightness, speed, modifier ->
+                WaveInterferencePoolEngine(isActive, palette, quality, brightness, speed, modifier)
+            },
+            renderStill = { canvas, size, generation, phase, rotationDeg, pulse, palette ->
+                WaveInterferencePoolStill.draw(canvas, size, generation, phase, rotationDeg, pulse, palette)
             },
         ),
     )

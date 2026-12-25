@@ -189,6 +189,7 @@ class GenartSource(
         const val DOG_STRETCH = "genart.dogstretch"
         const val PANDA_ROLL = "genart.pandaroll"
         const val SEASON_SPRING_WASH = "genart.seasonspringwash"
+        const val SEASON_SUMMER_WASH = "genart.seasonsummerwash"
         const val SEASON_AUTUMN_WASH = "genart.seasonautumnwash"
         const val SEASON_WINTER_WASH = "genart.seasonwinterwash"
         const val FROSTED_WINDOW_DAWN = "genart.frostedwindowdawn"
@@ -276,6 +277,32 @@ class GenartSource(
         const val SOFT_TIDE_RIPPLES = "genart.softtideripples"
         const val HARBOR_MIST = "genart.harbormist"
         const val TADPOLE_NEBULA = "genart.tadpolenebula"
+        const val DOMAIN_WARP_FBM = "genart.domainwarpfbm"
+        const val CURL_NOISE_WASH = "genart.curlnoisewash"
+        const val HEX_TRUCHET_FLOW = "genart.hextruchetflow"
+        const val FBM_RIDGE_BANDS = "genart.fbmridgebands"
+        const val COSINE_PALETTE_PLASMA = "genart.cosineplasma"
+        const val SOFT_METABALLS = "genart.softmetaballs"
+        const val POLAR_WAVE_PLASMA = "genart.polarwaveplasma"
+        const val HEX_RAY_TUNNEL = "genart.hexraytunnel"
+        const val SOFT_SDF_ORBS = "genart.softsdforbs"
+        const val SPIRAL_CORRIDOR = "genart.spiralcorridor"
+        const val POLAR_STAR_TESSERA = "genart.polarstartessera"
+        const val DIAMOND_PULSE_LATTICE = "genart.diamondpulselattice"
+        const val CIRCLE_PACK_RIPPLE = "genart.circlepackripple"
+        const val JULIA_AMBIENT_WASH = "genart.juliaambientwash"
+        const val APOLLONIAN_GLOW = "genart.apollonianglow"
+        const val SOFT_ORBIT_DUST = "genart.softorbitdust"
+        const val GLOW_PARTICLE_SWARM = "genart.glowparticleswarm"
+        const val RIBBON_AURORA_BANDS = "genart.ribbonaurorabands"
+        const val SOFT_GOD_RAYS = "genart.softgodrays"
+        const val NEBULA_DUST_VEIL = "genart.nebuladustveil"
+        const val CELLULAR_BLOOM = "genart.cellularbloom"
+        const val BRANCHING_VEIN_WASH = "genart.branchingveinwash"
+        const val SOFT_VHS_WASH = "genart.softvhswash"
+        const val PHOSPHOR_TRAIL = "genart.phosphortrail"
+        const val CAUSTIC_LATTICE = "genart.causticlattice"
+        const val WAVE_INTERFERENCE_POOL = "genart.waveinterferencepool"
 
         fun defaultCatalog(): List<Artwork> = listOf(
             entry(PARTICLES, "#1 - Particules dérivantes"),
@@ -448,6 +475,7 @@ class GenartSource(
             entry(DOG_STRETCH, "#167 - Étirement de chien"),
             entry(PANDA_ROLL, "#168 - Panda qui roule"),
             entry(SEASON_SPRING_WASH, "#169 - Lavis de printemps"),
+            entry(SEASON_SUMMER_WASH, "#257 - Lavis d'été"),
             entry(SEASON_AUTUMN_WASH, "#170 - Lavis d'automne"),
             entry(SEASON_WINTER_WASH, "#171 - Lavis d'hiver"),
             entry(FROSTED_WINDOW_DAWN, "#172 - Fenêtre givrée à l'aube"),
@@ -535,6 +563,32 @@ class GenartSource(
             entry(SOFT_TIDE_RIPPLES, "#254 - Rides de marée douce"),
             entry(HARBOR_MIST, "#255 - Brume de port"),
             entry(TADPOLE_NEBULA, "#256 - Nébuleuse têtard"),
+            entry(DOMAIN_WARP_FBM, "#258 - Bruit fbm déformé"),
+            entry(CURL_NOISE_WASH, "#259 - Lavis bruit curl"),
+            entry(HEX_TRUCHET_FLOW, "#260 - Truchet hexagonal animé"),
+            entry(FBM_RIDGE_BANDS, "#261 - Bandes de crêtes fbm"),
+            entry(COSINE_PALETTE_PLASMA, "#262 - Plasma palette cosinus"),
+            entry(SOFT_METABALLS, "#263 - Métaballes douces"),
+            entry(POLAR_WAVE_PLASMA, "#264 - Plasma ondes polaires"),
+            entry(HEX_RAY_TUNNEL, "#265 - Tunnel hexagonal"),
+            entry(SOFT_SDF_ORBS, "#266 - Orbes SDF fusionnés"),
+            entry(SPIRAL_CORRIDOR, "#267 - Corridor spiralé"),
+            entry(POLAR_STAR_TESSERA, "#268 - Tesselle étoile polaire"),
+            entry(DIAMOND_PULSE_LATTICE, "#269 - Treillis diamant pulsé"),
+            entry(CIRCLE_PACK_RIPPLE, "#270 - Cercles empilés ondulants"),
+            entry(JULIA_AMBIENT_WASH, "#271 - Lavis Julia ambient"),
+            entry(APOLLONIAN_GLOW, "#272 - Lueur apollonienne"),
+            entry(SOFT_ORBIT_DUST, "#273 - Poussière en orbite"),
+            entry(GLOW_PARTICLE_SWARM, "#274 - Essaim de particules lumineuses"),
+            entry(RIBBON_AURORA_BANDS, "#275 - Rubans d'aurore shader"),
+            entry(SOFT_GOD_RAYS, "#276 - Rayons volumétriques doux"),
+            entry(NEBULA_DUST_VEIL, "#277 - Voile de poussière nébuleuse"),
+            entry(CELLULAR_BLOOM, "#278 - Floraison cellulaire"),
+            entry(BRANCHING_VEIN_WASH, "#279 - Lavis de veines branchues"),
+            entry(SOFT_VHS_WASH, "#280 - Lavis VHS doux"),
+            entry(PHOSPHOR_TRAIL, "#281 - Traînées phosphore CRT"),
+            entry(CAUSTIC_LATTICE, "#282 - Treillis de caustiques"),
+            entry(WAVE_INTERFERENCE_POOL, "#283 - Bassin d'interférences"),
         )
 
         private fun entry(id: String, title: String) = Artwork(

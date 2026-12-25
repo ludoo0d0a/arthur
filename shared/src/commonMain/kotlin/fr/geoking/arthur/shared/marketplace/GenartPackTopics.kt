@@ -71,6 +71,7 @@ object GenartPackTopics {
         GenartSource.STORM_STROBE_FORK,
         GenartSource.STORM_STROBE_HORIZON,
         GenartSource.STORM_STROBE_CLOUD,
+        GenartSource.RIBBON_AURORA_BANDS
     )
 
     val NATURE_IDS: Set<String> = setOf(
@@ -85,6 +86,7 @@ object GenartPackTopics {
         GenartSource.FALLING_LEAVES,
         GenartSource.CHERRY_BLOSSOMS,
         GenartSource.SEASON_SPRING_WASH,
+        GenartSource.SEASON_SUMMER_WASH,
         GenartSource.SEASON_AUTUMN_WASH,
         GenartSource.SEASON_WINTER_WASH,
         // botanical
@@ -107,6 +109,8 @@ object GenartPackTopics {
         GenartSource.MICRO_DUST,
         GenartSource.MICRO_POLLEN_CLOSE,
         GenartSource.MICRO_BUBBLE_SKIN,
+        GenartSource.CELLULAR_BLOOM,
+        GenartSource.BRANCHING_VEIN_WASH
     )
 
     val WATER_IDS: Set<String> = setOf(
@@ -116,6 +120,8 @@ object GenartPackTopics {
         GenartSource.MARBLE_CAUSTICS,
         GenartSource.AIR_BUBBLES,
         GenartSource.SOFT_TIDE_RIPPLES,
+        GenartSource.CAUSTIC_LATTICE,
+        GenartSource.WAVE_INTERFERENCE_POOL
     )
 
     val EARTH_IDS: Set<String> = setOf(
@@ -156,6 +162,10 @@ object GenartPackTopics {
         GenartSource.SHADY_NOODLE_ZOOM,
         GenartSource.PLASMA_FLOW,
         GenartSource.ROBOTIC_EYE,
+        GenartSource.HEX_RAY_TUNNEL,
+        GenartSource.SPIRAL_CORRIDOR,
+        GenartSource.SOFT_ORBIT_DUST,
+        GenartSource.NEBULA_DUST_VEIL
     )
 
     val VINTAGE_IDS: Set<String> = setOf(
@@ -185,6 +195,8 @@ object GenartPackTopics {
         GenartSource.US_CRT_ARCADE,
         GenartSource.US_RETROWAVE,
         GenartSource.US_DRIVE_IN,
+        GenartSource.SOFT_VHS_WASH,
+        GenartSource.PHOSPHOR_TRAIL
     )
 
     val ABSTRACT_IDS: Set<String> = setOf(
@@ -198,6 +210,13 @@ object GenartPackTopics {
         GenartSource.LWP_VORONOI,
         GenartSource.PAPER_SIMPLEX_NOISE,
         GenartSource.PAPER_NEURO_NOISE,
+        GenartSource.DOMAIN_WARP_FBM,
+        GenartSource.CURL_NOISE_WASH,
+        GenartSource.FBM_RIDGE_BANDS,
+        GenartSource.COSINE_PALETTE_PLASMA,
+        GenartSource.SOFT_METABALLS,
+        GenartSource.POLAR_WAVE_PLASMA,
+        GenartSource.JULIA_AMBIENT_WASH
     )
 
     val GEOMETRY_IDS: Set<String> = setOf(
@@ -207,6 +226,11 @@ object GenartPackTopics {
         GenartSource.ARC_MOSAIC,
         GenartSource.PAPER_CUT_PACK,
         GenartSource.DIAMOND_WEAVE,
+        GenartSource.HEX_TRUCHET_FLOW,
+        GenartSource.POLAR_STAR_TESSERA,
+        GenartSource.DIAMOND_PULSE_LATTICE,
+        GenartSource.CIRCLE_PACK_RIPPLE,
+        GenartSource.APOLLONIAN_GLOW
     )
 
     val ILLUSIONS_IDS: Set<String> = setOf(
@@ -254,6 +278,8 @@ object GenartPackTopics {
         GenartSource.CITY_LIGHTS,
         GenartSource.MOON,
         GenartSource.LAMP_IN_DARKNESS,
+        GenartSource.GLOW_PARTICLE_SWARM,
+        GenartSource.SOFT_GOD_RAYS
     )
 
     val MATERIAL_IDS: Set<String> = setOf(
@@ -277,6 +303,7 @@ object GenartPackTopics {
         GenartSource.INK_BLOOM,
         GenartSource.SUMI_WASH,
         GenartSource.INK_TENDRIL,
+        GenartSource.SOFT_SDF_ORBS
     )
 
     val INTERIOR_IDS: Set<String> = setOf(

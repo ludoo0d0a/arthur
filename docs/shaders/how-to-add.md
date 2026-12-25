@@ -109,6 +109,86 @@ Shared smooth Canvas helpers for the shader wave: `ShaderWaveSmoothFieldCpu`, `S
 - Keep motion ambient-safe (no strobes) unless the pack is explicitly phone-only.
 - Unique top-level `const val YOUR_NAME_AGSL` / private helpers per file (package-wide JVM name clashes).
 
+## Wear / WFF capability (required for catalog honesty)
+
+Watch Face Format **cannot** run custom AGSL / `RuntimeShader`. Set
+`watchFaceCapability` on the `GenartEngineDescriptor`:
+
+| Value | Meaning |
+|-------|---------|
+| `StillOnly` | Interactive still + ambient still only |
+| `StillPlusLightAnimation` | Still + short WebP (≈8–12 frames, slow cycle) |
+| `FrameSequence` | Worth a longer product loop (`WffBakeConfig`); short samples still OK for catalog |
+| `NotSuitable` | Exclude from Wear product line (`watchSafe == false`) |
+
+Also register the slug in `ShaderWaveWatchFaces.capabilities` when extending that wave map.
+Never claim “Wear live/ambient: yes (`watchSafe`)” — say the capability and that live AGSL is no.
+
+Ambient OLED stills: `GenartWatchFacePreviewBaker.bakeWffAmbientOled` (Night Ambient palette + heavy dim).
+
+## Measure real Wear bake perf (required)
+
+Do **not** copy-paste generic performance notes. Measure and record:
+
+```bash
+./scripts/gen-shaders/measure-watch-perf.sh
+# or:
+./gradlew :watchfaces:watchface-core:measureShaderWatchPerf \
+  -PshaderWavePerfFrames=10 -PshaderWavePerfSize=360
+```
+
+Writes `docs/shaders/watch-perf.{tsv,md}` via Robolectric
+(`ShaderWaveWatchPerfTest`). Paste per-engine numbers into [`catalog.md`](catalog.md).
+
+What is measured (JVM / Robolectric NATIVE, SDK 34 — **not** a Wear device):
+
+- still bake wall time (ms) @ 360×360
+- still PNG / ambient OLED PNG size (KB)
+- ambient lit-pixel % (Rec.601 luma > 16)
+- for animated capabilities: mean frame bake ms, short-sequence WebP KB, estimated decoded MB
+
+What is **not measured** (write `not measured`): live AGSL FPS on Wear (unsupported on WFF), device battery, Play memory-footprint evaluator (use `validateWffMemory` on a face APK separately).
+
+## Measure real TV bake perf (required for TV-facing engines)
+
+Do **not** invent TV FPS numbers. Measure Canvas still-bake cost at the live
+internal sizes, then mark device AGSL FPS as **not measured** until a real box run:
+
+```bash
+./scripts/gen-shaders/measure-tv-perf.sh
+# or:
+./gradlew :androidApp:measureShaderTvPerf -PshaderWaveTvPerfFrames=3
+```
+
+Writes `docs/shaders/tv-perf.{tsv,md}` via Robolectric (`ShaderWaveTvPerfTest`).
+Update [`catalog.md`](catalog.md) **TV performance** lines and refresh
+`ShaderWaveTvPresets.costTier` when tiers shift.
+
+What is measured (JVM / Robolectric NATIVE, SDK 34):
+
+- Canvas `GenartStillRenderer.draw` mean ms at `GenartPerf.internalSizePx` for
+  display min-side **1080** and **2160**, each × Low / Medium / High
+- Suggested cost tier / TV quality ceiling from 1080p Medium bake
+
+What is **not measured**: live AGSL/`RuntimeShader` FPS on a TV SoC, thermal
+throttling, dual-engine crossfade GPU cost. To fill those on a Chromecast with
+Google TV (or similar):
+
+```bash
+./gradlew :androidApp:installFullDebug
+./scripts/gen-shaders/measure-tv-device-fps.sh   # adb dumpsys gfxinfo
+```
+
+Paste p50/p95 into `tv-perf.md` and the catalog; leave gaps as `not measured`.
+
+### TV adaptive quality / FPS (shipping path)
+
+- `GenartQualityGovernor` — EMA frame time, hysteresis, scale-then-quality degrade
+- `ShaderWaveTvPresets` — per-engine Low/Med/High ceiling from measurements
+- `RotationSettings.tvTargetFps` — Control Plane 30/60 (default 30); drives governor budget
+- `ArtworkTransitionHost` — ~1400 ms soft crossfade between generative artworks on TV
+- Upscale: `CompositingStrategy.Offscreen` + bilinear (never nearest-neighbour / blocky)
+
 ## Optional generator
 
 `tools/gen-shaders/wave.json` + `tools/gen-shaders/generate_wave.py` scaffold Engine/Still/docs for a batch; still wire Registry / Source / PackTopics / tests afterward.

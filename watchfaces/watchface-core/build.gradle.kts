@@ -51,15 +51,39 @@ val watchFaceScreenshotOutputDir =
 val wffBakeOutputDir =
     layout.buildDirectory.dir("wff-bake").get().asFile.absolutePath
 
+val shaderWavePerfOutputDir =
+    layout.buildDirectory.dir("shaderwave-watch-perf").get().asFile.absolutePath
+
+val shaderWavePerfDocsDir =
+    rootProject.layout.projectDirectory
+        .dir("docs/shaders")
+        .asFile.absolutePath
+
 afterEvaluate {
     val screenshotTasks = gradle.startParameter.taskNames
     val generateScreenshots =
         screenshotTasks.any { it.contains("generateWatchFaceScreenshots") }
     val bakeWffFrames =
         screenshotTasks.any { it.contains("bakeWffFramePngs") || it.contains("bakeWffAssets") }
-    if (generateScreenshots || bakeWffFrames) {
+    val measureShaderWave =
+        screenshotTasks.any { it.contains("measureShaderWatchPerf") }
+    if (generateScreenshots || bakeWffFrames || measureShaderWave) {
         tasks.named<Test>("testReleaseUnitTest").configure {
-            if (generateScreenshots && !bakeWffFrames) {
+            if (measureShaderWave) {
+                filter {
+                    includeTestsMatching(
+                        "fr.geoking.arthur.genart.watchface.ShaderWaveWatchPerfTest",
+                    )
+                }
+                systemProperty("shaderwave.perf.outputDir", shaderWavePerfOutputDir)
+                systemProperty("shaderwave.perf.docsDir", shaderWavePerfDocsDir)
+                (findProperty("shaderWavePerfSize") as String?)?.let {
+                    systemProperty("shaderwave.perf.size", it)
+                }
+                (findProperty("shaderWavePerfFrames") as String?)?.let {
+                    systemProperty("shaderwave.perf.frames", it)
+                }
+            } else if (generateScreenshots && !bakeWffFrames) {
                 filter {
                     includeTestsMatching(
                         "fr.geoking.arthur.genart.watchface.WatchFaceScreenshotTest",
@@ -99,6 +123,15 @@ tasks.register("generateWatchFaceScreenshots") {
     description =
         "Bake interactive + ambient PNGs for each face into screenshots/watchfaces/<slug>/ " +
             "(-PwatchFaceScreenshotSize=450)"
+    dependsOn("testReleaseUnitTest")
+}
+
+tasks.register("measureShaderWatchPerf") {
+    group = "watchfaces"
+    description =
+        "Measure bake time / asset KB / ambient lit-pixel % for shader-wave engines " +
+            "(#258–#283); writes docs/shaders/watch-perf.{tsv,md} " +
+            "(-PshaderWavePerfFrames=10 -PshaderWavePerfSize=360)"
     dependsOn("testReleaseUnitTest")
 }
 
@@ -160,6 +193,7 @@ tasks.register<Exec>("validateWffMemory") {
             ":watchfaces:face-silk",
             ":watchfaces:face-seasons",
             ":watchfaces:face-futurist",
+            ":watchfaces:face-plasma",
         )
     if (slug.isNotEmpty()) {
         dependsOn(":watchfaces:face-$slug:assembleRelease")

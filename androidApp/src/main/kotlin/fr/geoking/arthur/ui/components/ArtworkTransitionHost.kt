@@ -22,11 +22,15 @@ import fr.geoking.arthur.shared.domain.isGenerative
 
 private const val CrossfadeDurationPhoneMs = 400
 private const val CrossfadeDurationTvMs = 1100
-private const val CrossfadeDurationTvGenerativeMs = 650
+/** Longer soft dissolve between live shaders on TV ambient rotations. */
+private const val CrossfadeDurationTvGenerativeMs = 1400
 
 /**
  * Keeps the last successfully displayed artwork visible until [artwork] is ready,
  * then crossfades. On silent skip failure, [lastGood] is left untouched.
+ *
+ * TV generative transitions keep the outgoing engine at [GenartQuality.Low] so two
+ * live AGSL paths do not fight the frame budget during the dissolve.
  */
 @Composable
 fun ArtworkTransitionHost(
@@ -34,6 +38,8 @@ fun ArtworkTransitionHost(
     isActive: Boolean,
     modifier: Modifier = Modifier,
     quality: GenartQuality = GenartQuality.High,
+    targetFps: Int? = null,
+    adaptiveQuality: Boolean = false,
     silentFailure: Boolean = false,
     onDisplayReady: (() -> Unit)? = null,
     onStillFailed: (() -> Unit)? = null,
@@ -85,6 +91,9 @@ fun ArtworkTransitionHost(
                 isActive = isActive && !showingIncoming,
                 // Outgoing generative on TV: Low quality to avoid dual full-cost engines.
                 quality = if (isTelevision && back.isGenerative) GenartQuality.Low else quality,
+                targetFps = targetFps,
+                // Outgoing never adapts upward during a dissolve.
+                adaptiveQuality = false,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -101,6 +110,8 @@ fun ArtworkTransitionHost(
                 // even when drawn under lastGood at alpha 0.
                 isActive = isActive,
                 quality = quality,
+                targetFps = targetFps,
+                adaptiveQuality = adaptiveQuality,
                 silentFailure = silentFailure,
                 onDisplayReady = {
                     revealIncoming = true

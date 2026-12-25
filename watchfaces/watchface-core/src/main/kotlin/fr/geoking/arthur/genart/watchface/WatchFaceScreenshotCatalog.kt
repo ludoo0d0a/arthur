@@ -204,6 +204,40 @@ object WatchFaceScreenshotCatalog {
                 swatch("Warm Gray", "#ffe7e5e4")
             ),
         ),
+        // Demo face for shader-wave Wear/WFF bake (CosinePalettePlasma, FrameSequence).
+        Entry(
+            slug = "plasma",
+            config = GenartWatchFaceConfig(
+                engineId = GenartEngineId.CosinePalettePlasma,
+                // Vivid interactive palettes + Night Ambient for AOD-friendly option.
+                paletteGenerations = listOf(12L, 0L, 18L, 20L, 21L),
+            ),
+            paletteLabels = listOf(
+                "Neon Spectrum", "Ocean", "Aurora Neon", "Prism", "Night Ambient",
+            ),
+            clockColors = listOf(
+                softWhite(),
+                ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
+                ClockColorOption("Ocean", "#ff67e8f9", "#ff22d3ee", "#ff67e8f9"),
+                ClockColorOption("Neon Pink", "#fff472b6", "#ffec4899", "#fff472b6"),
+                ClockColorOption("Soft Gold", "#fffde68a", "#fffbbf24", "#fffde68a"),
+                swatch("Pearl", "#fff8fafc"),
+                swatch("Silver", "#ffe2e8f0"),
+                swatch("Slate", "#ffcbd5e1"),
+                swatch("Cyan", "#ff22d3ee"),
+                swatch("Magenta", "#ffe879f9"),
+                swatch("Violet", "#ffc4b5fd"),
+                swatch("Lime", "#ffbef264"),
+                swatch("Orange", "#fffdba74"),
+                swatch("Rose", "#fffda4af"),
+                swatch("Sky", "#ff93c5fd"),
+                swatch("Teal", "#ff5eead4"),
+                swatch("Cream", "#fffef3c7"),
+                swatch("Amber", "#fffbbf24"),
+                swatch("Indigo", "#ffa5b4fc"),
+                swatch("Mint", "#ffd1fae5")
+            ),
+        ),
         Entry(
             slug = "seasons",
             config = GenartWatchFaceConfig(

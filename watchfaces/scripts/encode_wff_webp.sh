@@ -52,7 +52,9 @@ encode_webp_dir() {
       i=$((i + 1))
     done
     webpmux "${args[@]}" -loop 0 -bgcolor 0,0,0,255 -o "$webp_out"
-  elif command -v ffmpeg >/dev/null 2>&1 && ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libwebp; then
+  elif command -v ffmpeg >/dev/null 2>&1 &&
+    ffmpeg -hide_banner -encoders 2>/dev/null | grep libwebp >/dev/null; then
+    # Note: do not use `grep -q` under `set -o pipefail` — early close SIGPIPEs ffmpeg.
     ffmpeg -y -hide_banner -loglevel error \
       -framerate "$fps" \
       -i "$frames/%03d.png" \

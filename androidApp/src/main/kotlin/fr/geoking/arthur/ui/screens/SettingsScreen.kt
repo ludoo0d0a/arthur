@@ -146,6 +146,7 @@ enum class SettingsScreenPage {
     PhoneRotationInterval,
     TvRotationInterval,
     AutoRotationInterval,
+    TvTargetFps,
     QuoteProvider,
     AmbientSound,
     NeuralModels,
@@ -176,6 +177,8 @@ fun SettingsScreen(
     onTvIntervalChange: (Long) -> Unit = {},
     autoIntervalMs: Long = AmbientAlbumArt.ROTATION_INTERVAL_MS,
     onAutoIntervalChange: (Long) -> Unit = {},
+    tvTargetFps: Int = RotationSettings.DEFAULT_TV_TARGET_FPS,
+    onTvTargetFpsChange: (Int) -> Unit = {},
     wifiOnlyRemoteStills: Boolean = false,
     onWifiOnlyRemoteStillsChange: (Boolean) -> Unit = {},
     showQuotes: Boolean = true,
@@ -241,6 +244,8 @@ fun SettingsScreen(
                             SettingsScreenPage.TvRotationInterval,
                             SettingsScreenPage.AutoRotationInterval ->
                                 stringResource(R.string.screen_rotation_interval)
+                            SettingsScreenPage.TvTargetFps ->
+                                stringResource(R.string.settings_tv_target_fps)
                             SettingsScreenPage.QuoteProvider ->
                                 stringResource(R.string.settings_quote_provider)
                             SettingsScreenPage.AmbientSound ->
@@ -311,6 +316,7 @@ fun SettingsScreen(
                     phoneIntervalMs = phoneIntervalMs,
                     tvIntervalMs = tvIntervalMs,
                     autoIntervalMs = autoIntervalMs,
+                    tvTargetFps = tvTargetFps,
                     onNavigate = { screenStack = screenStack + it },
                 )
                 SettingsScreenPage.PhoneRotationInterval -> RotationIntervalContent(
@@ -324,6 +330,10 @@ fun SettingsScreen(
                 SettingsScreenPage.AutoRotationInterval -> RotationIntervalContent(
                     selectedMs = autoIntervalMs,
                     onSelect = onAutoIntervalChange,
+                )
+                SettingsScreenPage.TvTargetFps -> TvTargetFpsContent(
+                    selectedFps = tvTargetFps,
+                    onSelect = onTvTargetFpsChange,
                 )
                 SettingsScreenPage.QuoteProvider -> QuoteProviderContent(
                     selected = quoteProvider,
@@ -695,6 +705,7 @@ private fun RotationIntervalSelectionMenu(
     phoneIntervalMs: Long,
     tvIntervalMs: Long,
     autoIntervalMs: Long,
+    tvTargetFps: Int,
     onNavigate: (SettingsScreenPage) -> Unit,
 ) {
     Column(
@@ -724,11 +735,77 @@ private fun RotationIntervalSelectionMenu(
                 value = rotationIntervalLabel(tvIntervalMs),
                 onClick = { onNavigate(SettingsScreenPage.TvRotationInterval) },
             )
+            SettingsItem(
+                label = stringResource(R.string.settings_tv_target_fps),
+                value = stringResource(R.string.settings_tv_target_fps_value, tvTargetFps),
+                onClick = { onNavigate(SettingsScreenPage.TvTargetFps) },
+                modifier = Modifier.testTag("settings_tv_target_fps"),
+            )
             if (FeatureFlag.androidAutoEnabled) {
                 SettingsItem(
                     label = stringResource(R.string.rotation_interval_auto),
                     value = rotationIntervalLabel(autoIntervalMs),
                     onClick = { onNavigate(SettingsScreenPage.AutoRotationInterval) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TvTargetFpsContent(
+    selectedFps: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
+            .testTag("settings_tv_target_fps_content"),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_tv_target_fps_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        ) {
+            RotationSettings.TV_TARGET_FPS_OPTIONS.forEach { fps ->
+                val selected = fps == selectedFps
+                ListItem(
+                    modifier = Modifier
+                        .clickable { onSelect(fps) }
+                        .testTag("tv_target_fps_$fps"),
+                    headlineContent = {
+                        Text(
+                            stringResource(R.string.settings_tv_target_fps_value, fps),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    },
+                    supportingContent = {
+                        Text(
+                            if (fps == 30) {
+                                stringResource(R.string.settings_tv_target_fps_30_hint)
+                            } else {
+                                stringResource(R.string.settings_tv_target_fps_60_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    trailingContent = {
+                        if (selected) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    },
                 )
             }
         }

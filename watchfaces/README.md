@@ -45,6 +45,7 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | [![Silk](../screenshots/watchfaces/silk/interactive.png)](face-silk/readme.md) | **Genart Silk** | Shared template | Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [readme](face-silk/readme.md) |
 | [![Seasons](../screenshots/watchfaces/seasons/interactive.png)](face-seasons/readme.md) | **Genart Seasons** | Seasons template | Spring · Summer · Autumn · Winter | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | [readme](face-seasons/readme.md) |
 | [![Futurist](../screenshots/watchfaces/futurist/interactive.png)](face-futurist/readme.md) | **Genart Futurist** | Hand-authored | Lit Lattice · Plasma Nova · Superdrive | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/app-dashboard) (init) | [readme](face-futurist/readme.md) |
+| — | **Genart Plasma** | Shared template (shader-wave demo) | Neon Spectrum · Ocean · Aurora Neon · Prism · Night Ambient | Demo (not on Play) | [readme](face-plasma/readme.md) |
 
 Package / module follow `fr.geoking.face.<slug>` and `:watchfaces:face-<slug>`.
 

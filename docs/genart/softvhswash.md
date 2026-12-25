@@ -22,5 +22,13 @@ Gentle VHS chroma drift + soft scan — no strobe/flash (Auto/TV safe).
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: still only (`WatchFaceCapability.StillOnly`); live AGSL on Wear: no
 - Still bake: yes
+
+## Wear bake (measured)
+
+See [`docs/shaders/watch-perf.md`](../shaders/watch-perf.md) row `softvhswash`.
+- Still bake: 16.2 ms @ 360px
+- Still PNG: 158.0 KB · ambient OLED: 55.6 KB
+- Ambient lit-pixel: 0.0%
+- Frames / WebP: 0 / not measured KB

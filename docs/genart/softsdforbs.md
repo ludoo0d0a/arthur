@@ -23,5 +23,13 @@ Soft-min SDF orb union with cheap raymarch lighting.
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: still + light WFF animation (`WatchFaceCapability.StillPlusLightAnimation`); live AGSL on Wear: no
 - Still bake: yes
+
+## Wear bake (measured)
+
+See [`docs/shaders/watch-perf.md`](../shaders/watch-perf.md) row `softsdforbs`.
+- Still bake: 5.0 ms @ 360px
+- Still PNG: 104.0 KB · ambient OLED: 30.7 KB
+- Ambient lit-pixel: 1.9%
+- Frames / WebP: 10 / 27.2 KB

@@ -22,5 +22,13 @@ Spiral corridor / wormhole wash with soft depth fog.
 ## Targets
 
 - TV live: yes (AGSL API 33+, Canvas fallback)
-- Watch face live/ambient: yes (watchSafe)
+- Wear WFF: frame sequence (`WatchFaceCapability.FrameSequence`); live AGSL on Wear: no
 - Still bake: yes
+
+## Wear bake (measured)
+
+See [`docs/shaders/watch-perf.md`](../shaders/watch-perf.md) row `spiralcorridor`.
+- Still bake: 8.0 ms @ 360px
+- Still PNG: 223.1 KB · ambient OLED: 79.9 KB
+- Ambient lit-pixel: 0.4%
+- Frames / WebP: 10 / 242.5 KB

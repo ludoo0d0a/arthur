@@ -17,12 +17,72 @@
 6. Bump `FreeTierLimits.maxGenart` and `ArtworkImageCache.MAX_GENART` together if near the ceiling.
 7. Extend `GenartCatalogTest` stable id/title asserts for the new engine.
 8. Add a row to [`catalog.md`](catalog.md) and a short `docs/genart/<id>.md` note.
-9. Run:
+9. **Bake a catalog preview** (see below) and embed it in the catalog.
+10. Run:
 
 ```bash
 ./gradlew :shared:testAndroidHostTest :fractal:testDebugUnitTest :genart-engine:testDebugUnitTest
 ./scripts/build-gate.sh
 ```
+
+## Bake / regenerate preview stills
+
+Previews for the shader catalog live in [`previews/`](previews/) as **384px WebP** (slug = stable id without `genart.`).
+
+### One-shot (shader wave #258–#283)
+
+```bash
+./scripts/gen-shaders/bake-shader-previews.sh
+# then compress/convert if you changed the script defaults:
+# (script already writes PNGs; convert step is documented below)
+```
+
+Gradle equivalent (writes `#N-Name.png` + `<id>.png` under `docs/shaders/previews/`):
+
+```bash
+./gradlew :androidApp:generateShaderCatalogPreviews \
+  -PgenartScreenshotSize=480 \
+  -PgenartScreenshotSlugNames=true
+```
+
+### Specific engines only
+
+```bash
+./scripts/gen-shaders/bake-shader-previews.sh domainwarpfbm,juliaambientwash
+# or:
+./gradlew :androidApp:generateShaderCatalogPreviews \
+  -PgenartScreenshotEngines=domainwarpfbm,258,CurlNoiseWash
+```
+
+Filter accepts stable ids (`domainwarpfbm`), `genart.*` ids, enum names, or catalog numbers.
+
+### Full genart still dump (repo `screenshots/`)
+
+```bash
+./gradlew :androidApp:generateGenartScreenshots -PgenartScreenshotSize=720
+```
+
+### Convert PNG → docs WebP (optional)
+
+After a bake that produced PNGs:
+
+```bash
+PYTHONPATH="$HOME/.local/lib/python3.12/site-packages" python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+out = Path('docs/shaders/previews')
+for f in out.glob('*.png'):
+    if f.name.startswith('#'):
+        f.unlink(); continue  # keep slug names only in docs
+    im = Image.open(f).convert('RGB')
+    if max(im.size) > 384:
+        im = im.resize((384, 384), Image.Resampling.LANCZOS)
+    im.save(f.with_suffix('.webp'), 'WEBP', quality=82, method=6)
+    f.unlink()
+PY
+```
+
+Or rely on `./scripts/gen-shaders/bake-shader-previews.sh`, which runs the Gradle task and (when Pillow is available) converts slug PNGs to 384px WebP.
 
 ## AGSL conventions
 
@@ -33,4 +93,4 @@
 
 ## Optional generator
 
-`tools/gen-shaders/wave.json` + `tools/gen-shaders/generate_wave.py` scaffold Engine/Still/docs for a batch; still wire Registry / Source / PackTopics / tests afterward (or extend the wire script).
+`tools/gen-shaders/wave.json` + `tools/gen-shaders/generate_wave.py` scaffold Engine/Still/docs for a batch; still wire Registry / Source / PackTopics / tests afterward.

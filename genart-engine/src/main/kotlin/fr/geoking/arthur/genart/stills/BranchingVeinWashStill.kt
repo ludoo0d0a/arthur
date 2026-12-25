@@ -24,7 +24,7 @@ internal object BranchingVeinWashStill {
         pulse: Float,
         palette: AnimationPalette,
     ) {
-        val rnd = Random(generation)
+        val rnd = Random(generation xor 279L * 0x9E3779B9L)
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
@@ -43,36 +43,22 @@ internal object BranchingVeinWashStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        for (i in 0 until 18) {
-            val ang = time * 0.4f + i * 0.35f + rnd.nextFloat()
-            val rad = minDim * (0.08f + (i % 6) * 0.06f)
-            val x = cx + cos(ang) * rad * (0.6f + 0.4f * sin(time + i))
-            val y = cy + sin(ang * 0.9f) * rad * 0.55f
-            val tint = palette.colorAt(i)
-            val alpha = ((0.12f + 0.1f * (0.5f + 0.5f * sin(time + i))) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.shader = RadialGradient(
-                x, y, minDim * (0.08f + (i % 4) * 0.02f),
-                intArrayOf(
-                    Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
-                    Color.TRANSPARENT,
-                ),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            canvas.drawCircle(x, y, minDim * (0.08f + (i % 4) * 0.02f), paint)
-        }
-        paint.shader = null
-
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = minDim * 0.01f
-        for (i in 0 until 6) {
-            val tint = palette.colorAt(i)
-            val alpha = ((0.18f + 0.1f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
+        fun branch(x0: Float, y0: Float, angle: Float, len: Float, depth: Int) {
+            if (depth <= 0 || len < minDim * 0.02f) return
+            val x1 = x0 + cos(angle) * len
+            val y1 = y0 + sin(angle) * len
+            val tint = palette.colorAt(depth)
+            val alpha = ((0.2f + 0.1f * depth) * dim * 255f).toInt().coerceIn(0, 255)
             paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
-            val r = minDim * (0.12f + i * 0.06f)
-            canvas.drawCircle(cx, cy, r, paint)
+            paint.strokeWidth = minDim * (0.004f + depth * 0.002f)
+            canvas.drawLine(x0, y0, x1, y1, paint)
+            branch(x1, y1, angle - 0.45f + sin(time + depth) * 0.1f, len * 0.7f, depth - 1)
+            branch(x1, y1, angle + 0.5f + cos(time + depth) * 0.1f, len * 0.68f, depth - 1)
         }
+        branch(cx, h * 0.85f, -PI.toFloat() / 2f, minDim * 0.22f, 5)
         paint.style = Paint.Style.FILL
+
     }
 }

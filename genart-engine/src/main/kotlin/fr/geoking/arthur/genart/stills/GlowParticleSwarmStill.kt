@@ -24,7 +24,7 @@ internal object GlowParticleSwarmStill {
         pulse: Float,
         palette: AnimationPalette,
     ) {
-        val rnd = Random(generation)
+        val rnd = Random(generation xor 274L * 0x9E3779B9L)
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
@@ -43,36 +43,21 @@ internal object GlowParticleSwarmStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        for (i in 0 until 18) {
-            val ang = time * 0.4f + i * 0.35f + rnd.nextFloat()
-            val rad = minDim * (0.08f + (i % 6) * 0.06f)
-            val x = cx + cos(ang) * rad * (0.6f + 0.4f * sin(time + i))
-            val y = cy + sin(ang * 0.9f) * rad * 0.55f
+        for (i in 0 until 50) {
+            val px = (rnd.nextFloat() + time * 0.02f * ((i % 5) + 1)) % 1f
+            val py = (0.1f + rnd.nextFloat() * 0.8f + sin(time + i) * 0.02f).coerceIn(0.05f, 0.95f)
+            val x = px * w
+            val y = py * h
             val tint = palette.colorAt(i)
-            val alpha = ((0.12f + 0.1f * (0.5f + 0.5f * sin(time + i))) * dim * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.2f + 0.4f * rnd.nextFloat()) * dim * 255f).toInt().coerceIn(0, 255)
             paint.shader = RadialGradient(
-                x, y, minDim * (0.08f + (i % 4) * 0.02f),
-                intArrayOf(
-                    Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
-                    Color.TRANSPARENT,
-                ),
-                null,
-                Shader.TileMode.CLAMP,
+                x, y, minDim * (0.02f + rnd.nextFloat() * 0.025f),
+                intArrayOf(Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)), Color.TRANSPARENT),
+                null, Shader.TileMode.CLAMP,
             )
-            canvas.drawCircle(x, y, minDim * (0.08f + (i % 4) * 0.02f), paint)
+            canvas.drawCircle(x, y, minDim * 0.04f, paint)
         }
         paint.shader = null
 
-        paint.style = Paint.Style.STROKE
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = minDim * 0.01f
-        for (i in 0 until 6) {
-            val tint = palette.colorAt(i)
-            val alpha = ((0.18f + 0.1f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
-            val r = minDim * (0.12f + i * 0.06f)
-            canvas.drawCircle(cx, cy, r, paint)
-        }
-        paint.style = Paint.Style.FILL
     }
 }

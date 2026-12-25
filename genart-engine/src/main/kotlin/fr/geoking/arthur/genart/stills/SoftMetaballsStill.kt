@@ -24,7 +24,7 @@ internal object SoftMetaballsStill {
         pulse: Float,
         palette: AnimationPalette,
     ) {
-        val rnd = Random(generation)
+        val rnd = Random(generation xor 263L * 0x9E3779B9L)
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
@@ -43,36 +43,30 @@ internal object SoftMetaballsStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        for (i in 0 until 18) {
-            val ang = time * 0.4f + i * 0.35f + rnd.nextFloat()
-            val rad = minDim * (0.08f + (i % 6) * 0.06f)
-            val x = cx + cos(ang) * rad * (0.6f + 0.4f * sin(time + i))
-            val y = cy + sin(ang * 0.9f) * rad * 0.55f
+        val balls = listOf(
+            Triple(0.35f, 0.42f, 0.22f),
+            Triple(0.62f, 0.48f, 0.18f),
+            Triple(0.48f, 0.62f, 0.16f),
+            Triple(0.55f, 0.32f, 0.14f),
+        )
+        for ((i, b) in balls.withIndex()) {
+            val bx = w * b.first + cos(time + i) * minDim * 0.03f
+            val by = h * b.second + sin(time * 0.8f + i) * minDim * 0.025f
+            val r = minDim * b.third
             val tint = palette.colorAt(i)
-            val alpha = ((0.12f + 0.1f * (0.5f + 0.5f * sin(time + i))) * dim * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.35f + 0.2f * pulse) * dim * 255f).toInt().coerceIn(0, 255)
             paint.shader = RadialGradient(
-                x, y, minDim * (0.08f + (i % 4) * 0.02f),
+                bx - r * 0.2f, by - r * 0.25f, r * 1.15f,
                 intArrayOf(
+                    Color.argb((alpha * 0.9f).toInt(), 255, 255, 255),
                     Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
                     Color.TRANSPARENT,
                 ),
-                null,
-                Shader.TileMode.CLAMP,
+                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
             )
-            canvas.drawCircle(x, y, minDim * (0.08f + (i % 4) * 0.02f), paint)
+            canvas.drawCircle(bx, by, r * 1.15f, paint)
         }
         paint.shader = null
 
-        paint.style = Paint.Style.STROKE
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = minDim * 0.01f
-        for (i in 0 until 6) {
-            val tint = palette.colorAt(i)
-            val alpha = ((0.18f + 0.1f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
-            val r = minDim * (0.12f + i * 0.06f)
-            canvas.drawCircle(cx, cy, r, paint)
-        }
-        paint.style = Paint.Style.FILL
     }
 }

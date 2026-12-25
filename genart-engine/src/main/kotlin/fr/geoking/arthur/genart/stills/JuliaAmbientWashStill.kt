@@ -24,7 +24,7 @@ internal object JuliaAmbientWashStill {
         pulse: Float,
         palette: AnimationPalette,
     ) {
-        val rnd = Random(generation)
+        val rnd = Random(generation xor 271L * 0x9E3779B9L)
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
@@ -43,36 +43,30 @@ internal object JuliaAmbientWashStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        for (i in 0 until 18) {
-            val ang = time * 0.4f + i * 0.35f + rnd.nextFloat()
-            val rad = minDim * (0.08f + (i % 6) * 0.06f)
-            val x = cx + cos(ang) * rad * (0.6f + 0.4f * sin(time + i))
-            val y = cy + sin(ang * 0.9f) * rad * 0.55f
-            val tint = palette.colorAt(i)
-            val alpha = ((0.12f + 0.1f * (0.5f + 0.5f * sin(time + i))) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.shader = RadialGradient(
-                x, y, minDim * (0.08f + (i % 4) * 0.02f),
-                intArrayOf(
-                    Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
-                    Color.TRANSPARENT,
-                ),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            canvas.drawCircle(x, y, minDim * (0.08f + (i % 4) * 0.02f), paint)
+        val cols = 36
+        val rows = 36
+        val cw = w / cols
+        val ch = h / rows
+        val cxJ = -0.4f + 0.15f * sin(time * 0.5f)
+        val cyJ = 0.55f * cos(time * 0.35f)
+        for (iy in 0 until rows) {
+            for (ix in 0 until cols) {
+                var zx = (ix / cols.toFloat() - 0.5f) * 2.8f
+                var zy = (iy / rows.toFloat() - 0.5f) * 2.8f
+                var n = 0
+                while (n < 24 && zx * zx + zy * zy < 4f) {
+                    val nzx = zx * zx - zy * zy + cxJ
+                    zy = 2f * zx * zy + cyJ
+                    zx = nzx
+                    n++
+                }
+                val t = n / 24f
+                val tint = palette.colorAt((t * 4).toInt().coerceIn(0, 4))
+                val alpha = ((0.15f + 0.7f * t) * dim * 255f).toInt().coerceIn(0, 255)
+                paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
+                canvas.drawRect(ix * cw, iy * ch, ix * cw + cw + 1f, iy * ch + ch + 1f, paint)
+            }
         }
-        paint.shader = null
 
-        paint.style = Paint.Style.STROKE
-        paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = minDim * 0.01f
-        for (i in 0 until 6) {
-            val tint = palette.colorAt(i)
-            val alpha = ((0.18f + 0.1f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
-            val r = minDim * (0.12f + i * 0.06f)
-            canvas.drawCircle(cx, cy, r, paint)
-        }
-        paint.style = Paint.Style.FILL
     }
 }

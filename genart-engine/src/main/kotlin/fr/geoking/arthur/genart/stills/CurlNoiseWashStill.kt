@@ -24,7 +24,7 @@ internal object CurlNoiseWashStill {
         pulse: Float,
         palette: AnimationPalette,
     ) {
-        val rnd = Random(generation)
+        val rnd = Random(generation xor 259L * 0x9E3779B9L)
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
@@ -43,36 +43,26 @@ internal object CurlNoiseWashStill {
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        for (i in 0 until 18) {
-            val ang = time * 0.4f + i * 0.35f + rnd.nextFloat()
-            val rad = minDim * (0.08f + (i % 6) * 0.06f)
-            val x = cx + cos(ang) * rad * (0.6f + 0.4f * sin(time + i))
-            val y = cy + sin(ang * 0.9f) * rad * 0.55f
-            val tint = palette.colorAt(i)
-            val alpha = ((0.12f + 0.1f * (0.5f + 0.5f * sin(time + i))) * dim * 255f).toInt().coerceIn(0, 255)
-            paint.shader = RadialGradient(
-                x, y, minDim * (0.08f + (i % 4) * 0.02f),
-                intArrayOf(
-                    Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
-                    Color.TRANSPARENT,
-                ),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            canvas.drawCircle(x, y, minDim * (0.08f + (i % 4) * 0.02f), paint)
-        }
-        paint.shader = null
-
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
-        paint.strokeWidth = minDim * 0.01f
-        for (i in 0 until 6) {
+        for (i in 0 until 36) {
             val tint = palette.colorAt(i)
-            val alpha = ((0.18f + 0.1f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.18f + 0.08f * sin(time + i)) * dim * 255f).toInt().coerceIn(0, 255)
             paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
-            val r = minDim * (0.12f + i * 0.06f)
-            canvas.drawCircle(cx, cy, r, paint)
+            paint.strokeWidth = minDim * (0.004f + (i % 5) * 0.0015f)
+            val path = android.graphics.Path()
+            var x = w * rnd.nextFloat()
+            var y = h * rnd.nextFloat()
+            path.moveTo(x, y)
+            for (s in 0 until 14) {
+                val a = time * 0.3f + i * 0.4f + s * 0.35f + sin(x * 0.01f + y * 0.01f)
+                x += cos(a) * minDim * 0.035f
+                y += sin(a) * minDim * 0.035f
+                path.lineTo(x, y)
+            }
+            canvas.drawPath(path, paint)
         }
         paint.style = Paint.Style.FILL
+
     }
 }

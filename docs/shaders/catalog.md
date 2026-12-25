@@ -1,400 +1,694 @@
 # Shader / generative effects catalog
 
-Searchable catalog of AGSL + Compose Canvas genart engines added for ambient TV,
+Searchable catalog of AGSL + Compose Canvas genart engines for ambient TV,
 Wear still/bake pipelines, and phone preview. Live path prefers `RuntimeShader`
-(AGSL) on API 33+ with a Canvas grid fallback below that.
+(AGSL) on API 33+ with a Canvas fallback below that.
 
 Canonical registration: `GenartRegistry` / `GenartSource` / `GenartPackTopics`.
-Per-engine music/docs notes also live under [`docs/genart/`](../genart/).
+Per-engine notes also under [`docs/genart/`](../genart/).
+Preview stills: [`previews/`](previews/) (384px WebP, from `GenartStillRenderer`).
 
 See also: [How to add a shader engine](how-to-add.md).
 
 ## Summary (this wave)
 
-- **New engines in this wave:** 26 (`#258`–`#283`)
-- **Architecture:** AGSL `RuntimeShader` (API 33+) + Canvas fallback; still bakers for Auto/Wear
-- **License policy:** no LYGIA source ports (Prosperity / non-commercial); no Shadertoy default CC BY-NC-SA ports; original reimplementations with inspiration credits
-- **Also fixed:** `genart.seasonsummerwash` wired into `GenartSource` + Nature pack (engine already existed)
+- **Engines:** 26 (`#258`–`#283`)
+- **Architecture:** AGSL + Canvas fallback + still bakers
+- **License policy:** no LYGIA source ports (Prosperity); no Shadertoy default CC BY-NC-SA ports; original reimplementations with inspiration credits
+- **Previews generated:** 26 / 26 (all rendered)
 
 ### Counts by theme
 
-| Theme | Count | Ids |
-|-------|------:|-----|
-| Noise / flow fields | 4 | `domainwarpfbm`, `curlnoisewash`, `hextruchetflow`, `fbmridgebands` |
-| Fluids / plasma | 3 | `cosineplasma`, `softmetaballs`, `polarwaveplasma` |
-| Tunnels / raymarching | 3 | `hexraytunnel`, `softsdforbs`, `spiralcorridor` |
-| Geometric / tilings | 3 | `polarstartessera`, `diamondpulselattice`, `circlepackripple` |
-| Fractals (ambient) | 2 | `juliaambientwash`, `apollonianglow` |
-| Particles | 2 | `softorbitdust`, `glowparticleswarm` |
-| Light / aurora / nebula | 3 | `ribbonaurorabands`, `softgodrays`, `nebuladustveil` |
-| Organic / biological | 2 | `cellularbloom`, `branchingveinwash` |
-| Retro / CRT / glitch | 2 | `softvhswash`, `phosphortrail` |
-| Water / caustics | 2 | `causticlattice`, `waveinterferencepool` |
+| Theme | Count |
+|-------|------:|
+| Noise / flow fields | 4 |
+| Fluids / plasma | 3 |
+| Tunnels / raymarching | 3 |
+| Geometric / tilings | 3 |
+| Fractals (ambient) | 2 |
+| Particles | 2 |
+| Light / aurora / nebula | 3 |
+| Organic / biological | 2 |
+| Retro / CRT / glitch | 2 |
+| Water / caustics | 2 |
 
-## Engines
+## Visual gallery by theme
+
+### Noise / flow fields
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/domainwarpfbm.webp" width="120" alt="domainwarpfbm" /> | `domainwarpfbm` | #258 Bruit fbm déformé |
+| <img src="previews/curlnoisewash.webp" width="120" alt="curlnoisewash" /> | `curlnoisewash` | #259 Lavis bruit curl |
+| <img src="previews/hextruchetflow.webp" width="120" alt="hextruchetflow" /> | `hextruchetflow` | #260 Truchet hexagonal animé |
+| <img src="previews/fbmridgebands.webp" width="120" alt="fbmridgebands" /> | `fbmridgebands` | #261 Bandes de crêtes fbm |
+
+### Fluids / plasma
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/cosineplasma.webp" width="120" alt="cosineplasma" /> | `cosineplasma` | #262 Plasma palette cosinus |
+| <img src="previews/softmetaballs.webp" width="120" alt="softmetaballs" /> | `softmetaballs` | #263 Métaballes douces |
+| <img src="previews/polarwaveplasma.webp" width="120" alt="polarwaveplasma" /> | `polarwaveplasma` | #264 Plasma ondes polaires |
+
+### Tunnels / raymarching
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/hexraytunnel.webp" width="120" alt="hexraytunnel" /> | `hexraytunnel` | #265 Tunnel hexagonal |
+| <img src="previews/softsdforbs.webp" width="120" alt="softsdforbs" /> | `softsdforbs` | #266 Orbes SDF fusionnés |
+| <img src="previews/spiralcorridor.webp" width="120" alt="spiralcorridor" /> | `spiralcorridor` | #267 Corridor spiralé |
+
+### Geometric / tilings
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/polarstartessera.webp" width="120" alt="polarstartessera" /> | `polarstartessera` | #268 Tesselle étoile polaire |
+| <img src="previews/diamondpulselattice.webp" width="120" alt="diamondpulselattice" /> | `diamondpulselattice` | #269 Treillis diamant pulsé |
+| <img src="previews/circlepackripple.webp" width="120" alt="circlepackripple" /> | `circlepackripple` | #270 Cercles empilés ondulants |
+
+### Fractals (ambient)
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/juliaambientwash.webp" width="120" alt="juliaambientwash" /> | `juliaambientwash` | #271 Lavis Julia ambient |
+| <img src="previews/apollonianglow.webp" width="120" alt="apollonianglow" /> | `apollonianglow` | #272 Lueur apollonienne |
+
+### Particles
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/softorbitdust.webp" width="120" alt="softorbitdust" /> | `softorbitdust` | #273 Poussière en orbite |
+| <img src="previews/glowparticleswarm.webp" width="120" alt="glowparticleswarm" /> | `glowparticleswarm` | #274 Essaim de particules lumineuses |
+
+### Light / aurora / nebula
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/ribbonaurorabands.webp" width="120" alt="ribbonaurorabands" /> | `ribbonaurorabands` | #275 Rubans d'aurore shader |
+| <img src="previews/softgodrays.webp" width="120" alt="softgodrays" /> | `softgodrays` | #276 Rayons volumétriques doux |
+| <img src="previews/nebuladustveil.webp" width="120" alt="nebuladustveil" /> | `nebuladustveil` | #277 Voile de poussière nébuleuse |
+
+### Organic / biological
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/cellularbloom.webp" width="120" alt="cellularbloom" /> | `cellularbloom` | #278 Floraison cellulaire |
+| <img src="previews/branchingveinwash.webp" width="120" alt="branchingveinwash" /> | `branchingveinwash` | #279 Lavis de veines branchues |
+
+### Retro / CRT / glitch
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/softvhswash.webp" width="120" alt="softvhswash" /> | `softvhswash` | #280 Lavis VHS doux |
+| <img src="previews/phosphortrail.webp" width="120" alt="phosphortrail" /> | `phosphortrail` | #281 Traînées phosphore CRT |
+
+### Water / caustics
+
+| Preview | Id | Title |
+|:-------:|----|-------|
+| <img src="previews/causticlattice.webp" width="120" alt="causticlattice" /> | `causticlattice` | #282 Treillis de caustiques |
+| <img src="previews/waveinterferencepool.webp" width="120" alt="waveinterferencepool" /> | `waveinterferencepool` | #283 Bassin d'interférences |
+
+## Engines (detailed)
 
 ### `domainwarpfbm` — #258 Bruit fbm déformé
 
+![Bruit fbm déformé](previews/domainwarpfbm.webp)
+
 - **Enum:** `GenartEngineId.DomainWarpFbm`
 - **Theme:** `noise_flow` (Noise / flow fields)
-- **Pack:** `abstract`
-- **Description:** Domain-warped fractional Brownian motion clouds with palette mixing.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Soft nebula-like clouds built from domain-warped fbm: the UV field is displaced by nested noise so color blobs drift and fold without hard edges.
+- **Summary:** Domain-warped fractional Brownian motion clouds with palette mixing.
 - **Source / inspiration:** Classic domain-warping technique popularized by Inigo Quilez (public articles); original AGSL reimplementation.
 - **Author:** Arthur (original)
 - **License:** Original (algorithm inspiration only)
-- **Parameters:** octaves (quality), warpStrength, speed, palette colors, brightness
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **octaves (quality):** Low=3 / Med=4 / High=5 noise layers — more octaves = finer wisps, higher GPU cost.
+  - **warpStrength (iWarp):** How strongly noise displaces the domain; higher = more folded, turbulent clouds.
+  - **speed:** Advances the time uniform; slow ambient drift.
+  - **palette / brightness:** Maps fbm value through three palette stops; brightness scales energy when Ambient dims.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/DomainWarpFbmEngine.kt`, `stills/DomainWarpFbmStill.kt`
 
 ### `curlnoisewash` — #259 Lavis bruit curl
 
+![Lavis bruit curl](previews/curlnoisewash.webp)
+
 - **Enum:** `GenartEngineId.CurlNoiseWash`
 - **Theme:** `noise_flow` (Noise / flow fields)
-- **Pack:** `abstract`
-- **Description:** Soft curl-noise derived flow field visualized as flowing ribbons.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Flowing ink ribbons that follow a 2D curl-noise vector field — calm streamlines rather than particles.
+- **Summary:** Soft curl-noise derived flow field visualized as flowing ribbons.
 - **Source / inspiration:** Curl noise (Bridson / Stam-style); original ambient visualization.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** density (quality), curlScale, speed, palette, brightness
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **curlScale (iScale):** Spatial frequency of the curl field; larger = tighter curls.
+  - **density (quality):** How many advection steps accumulate into the wash.
+  - **speed:** Field evolution rate.
+  - **palette / brightness:** Colors the integrated field; energy dims when inactive.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CurlNoiseWashEngine.kt`, `stills/CurlNoiseWashStill.kt`
 
 ### `hextruchetflow` — #260 Truchet hexagonal animé
 
+![Truchet hexagonal animé](previews/hextruchetflow.webp)
+
 - **Enum:** `GenartEngineId.HexTruchetFlow`
 - **Theme:** `noise_flow` (Noise / flow fields)
-- **Pack:** `geometry`
-- **Description:** Animated hexagonal Truchet arcs with slow palette cycling.
+- **Pack:** `geometry` (`GenartPackTopics`)
+- **Look:** A hexagonal Truchet tiling of quarter-arcs that flip cell-by-cell with a slow palette pulse — geometric but ambient.
+- **Summary:** Animated hexagonal Truchet arcs with slow palette cycling.
 - **Source / inspiration:** Truchet tiling (classic public-domain pattern); hexagonal variant original.
 - **Author:** Arthur (original)
 - **License:** Original / public-domain pattern
-- **Parameters:** cellScale (quality), stroke, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **cellScale (quality):** Number of tiles across the frame.
+  - **stroke (iStroke):** Arc thickness; thinner on High quality for cleaner lines.
+  - **speed:** Pulse phase for per-cell color cycling.
+  - **palette:** Arc tint per cell.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/HexTruchetFlowEngine.kt`, `stills/HexTruchetFlowStill.kt`
 
 ### `fbmridgebands` — #261 Bandes de crêtes fbm
 
+![Bandes de crêtes fbm](previews/fbmridgebands.webp)
+
 - **Enum:** `GenartEngineId.FbmRidgeBands`
 - **Theme:** `noise_flow` (Noise / flow fields)
-- **Pack:** `abstract`
-- **Description:** Ridged fbm bands drifting gently — terrain-like abstract wash.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Horizontal ridged-fbm bands like soft mountain strata or terrain contour washes.
+- **Summary:** Ridged fbm bands drifting gently — terrain-like abstract wash.
 - **Source / inspiration:** Ridged multifractal noise (Musgrave-style); original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** octaves, ridgeSharpness, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **octaves:** Detail of the ridged multifractal.
+  - **ridgeSharpness (iSharp):** Pow exponent on ridges — sharper crests vs soft dunes.
+  - **speed / palette:** Slow vertical drift of the noise phase and color mapping.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/FbmRidgeBandsEngine.kt`, `stills/FbmRidgeBandsStill.kt`
 
 ### `cosineplasma` — #262 Plasma palette cosinus
 
+![Plasma palette cosinus](previews/cosineplasma.webp)
+
 - **Enum:** `GenartEngineId.CosinePalettePlasma`
 - **Theme:** `fluids_plasma` (Fluids / plasma)
-- **Pack:** `abstract`
-- **Description:** Classic cosine-palette plasma field with soft vignette.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Classic plasma field colored with an IQ-style cosine palette — smooth, hypnotic color cycling.
+- **Summary:** Classic cosine-palette plasma field with soft vignette.
 - **Source / inspiration:** Cosine color palette (Inigo Quilez, publicly documented); plasma field original.
 - **Author:** Arthur (original); palette formula credit IQ
 - **License:** Original (IQ palette formula is widely shared/public)
-- **Parameters:** frequency, palette a/b/c/d from colors, speed, brightness
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **frequency (iFreq):** Spatial frequency of summed sines.
+  - **palette a/b/c/d:** Derived from the three Control Plane colors into the cosine palette formula.
+  - **speed:** Phase of the plasma.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CosinePalettePlasmaEngine.kt`, `stills/CosinePalettePlasmaStill.kt`
 
 ### `softmetaballs` — #263 Métaballes douces
 
+![Métaballes douces](previews/softmetaballs.webp)
+
 - **Enum:** `GenartEngineId.SoftMetaballs`
 - **Theme:** `fluids_plasma` (Fluids / plasma)
-- **Pack:** `abstract`
-- **Description:** Blended soft metaballs drifting in a dark field.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Soft blended metaball orbs drifting and merging on a dark field — implicit-surface look without a heavy sim.
+- **Summary:** Blended soft metaballs drifting in a dark field.
 - **Source / inspiration:** Classic metaball implicit surfaces (Blinn); original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** ballCount (quality), blendK, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **ballCount (quality):** 2–5 orbs.
+  - **blendK (iBlend):** Field threshold for the soft edge.
+  - **speed:** Orbital drift of ball centers.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftMetaballsEngine.kt`, `stills/SoftMetaballsStill.kt`
 
 ### `polarwaveplasma` — #264 Plasma ondes polaires
 
+![Plasma ondes polaires](previews/polarwaveplasma.webp)
+
 - **Enum:** `GenartEngineId.PolarWavePlasma`
 - **Theme:** `fluids_plasma` (Fluids / plasma)
-- **Pack:** `abstract`
-- **Description:** Polar-coordinate plasma rings with slow breathing.
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Polar rings and spokes breathing from center — plasma in radial coordinates.
+- **Summary:** Polar-coordinate plasma rings with slow breathing.
 - **Source / inspiration:** Polar plasma demoscene classic; original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** rings (quality), twist, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **rings (quality):** Radial frequency.
+  - **twist (iTwist):** Angular coupling that spirals the rings.
+  - **speed:** Rotation / breath rate.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PolarWavePlasmaEngine.kt`, `stills/PolarWavePlasmaStill.kt`
 
 ### `hexraytunnel` — #265 Tunnel hexagonal
 
+![Tunnel hexagonal](previews/hexraytunnel.webp)
+
 - **Enum:** `GenartEngineId.HexRayTunnel`
 - **Theme:** `tunnels_raymarch` (Tunnels / raymarching)
-- **Pack:** `planets`
-- **Description:** Perspective hexagonal tunnel with soft neon edges (ambient-safe).
+- **Pack:** `planets` (`GenartPackTopics`)
+- **Look:** Perspective hexagonal tunnel with soft neon edges and depth fog — demoscene tunnel, ambient-safe.
+- **Summary:** Perspective hexagonal tunnel with soft neon edges (ambient-safe).
 - **Source / inspiration:** Classic demoscene tunnel; original AGSL (not a Shadertoy port).
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** sides, fog, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **sides (iSides):** Polygon sides (default hex).
+  - **fog (iFog):** Depth falloff strength.
+  - **speed:** Forward travel through the tunnel.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/HexRayTunnelEngine.kt`, `stills/HexRayTunnelStill.kt`
 
 ### `softsdforbs` — #266 Orbes SDF fusionnés
 
+![Orbes SDF fusionnés](previews/softsdforbs.webp)
+
 - **Enum:** `GenartEngineId.SoftSdfOrbs`
 - **Theme:** `tunnels_raymarch` (Tunnels / raymarching)
-- **Pack:** `material`
-- **Description:** Soft-min SDF orb union with cheap raymarch lighting.
+- **Pack:** `material` (`GenartPackTopics`)
+- **Look:** Cheap raymarched soft-min SDF orbs with soft lighting — flagship AGSL look with Canvas disc fallback.
+- **Summary:** Soft-min SDF orb union with cheap raymarch lighting.
 - **Source / inspiration:** IQ SDF primitives + smooth-min (public articles); original scene.
 - **Author:** Arthur (original)
 - **License:** Original (algorithm inspiration IQ)
-- **Parameters:** orbCount, smoothK, maxSteps (quality), speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **orbCount / smoothK:** How many spheres and how strongly they blend.
+  - **maxSteps (quality):** Raymarch budget; Low≈20 High≈44.
+  - **speed:** Orbital motion of centers.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftSdfOrbsEngine.kt`, `stills/SoftSdfOrbsStill.kt`
 
 ### `spiralcorridor` — #267 Corridor spiralé
 
+![Corridor spiralé](previews/spiralcorridor.webp)
+
 - **Enum:** `GenartEngineId.SpiralCorridor`
 - **Theme:** `tunnels_raymarch` (Tunnels / raymarching)
-- **Pack:** `planets`
-- **Description:** Spiral corridor / wormhole wash with soft depth fog.
+- **Pack:** `planets` (`GenartPackTopics`)
+- **Look:** Wormhole / spiral corridor with spokes and depth rings fading into fog.
+- **Summary:** Spiral corridor / wormhole wash with soft depth fog.
 - **Source / inspiration:** Spiral tunnel demoscene motif; original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** twist, fog, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **twist / fog:** Spiral tightness and distance haze.
+  - **speed:** Travel along the corridor.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SpiralCorridorEngine.kt`, `stills/SpiralCorridorStill.kt`
 
 ### `polarstartessera` — #268 Tesselle étoile polaire
 
+![Tesselle étoile polaire](previews/polarstartessera.webp)
+
 - **Enum:** `GenartEngineId.PolarStarTessera`
 - **Theme:** `geometric_tilings` (Geometric / tilings)
-- **Pack:** `geometry`
-- **Description:** Polar star tessellation with breathing stroke weight.
+- **Pack:** `geometry` (`GenartPackTopics`)
+- **Look:** Polar star tessellation with breathing stroke weight — kaleidoscopic but calm.
+- **Summary:** Polar star tessellation with breathing stroke weight.
 - **Source / inspiration:** Polar repetition / kaleidoscope math; original.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** segments (quality), stroke, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **segments (quality):** Star points / sectors.
+  - **stroke:** Line weight of the star edges.
+  - **speed:** Slow rotation / breath.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PolarStarTesseraEngine.kt`, `stills/PolarStarTesseraStill.kt`
 
 ### `diamondpulselattice` — #269 Treillis diamant pulsé
 
+![Treillis diamant pulsé](previews/diamondpulselattice.webp)
+
 - **Enum:** `GenartEngineId.DiamondPulseLattice`
 - **Theme:** `geometric_tilings` (Geometric / tilings)
-- **Pack:** `geometry`
-- **Description:** Diamond lattice with soft pulse propagation.
+- **Pack:** `geometry` (`GenartPackTopics`)
+- **Look:** Isometric diamond lattice with a soft pulse propagating through cells.
+- **Summary:** Diamond lattice with soft pulse propagation.
 - **Source / inspiration:** Isometric lattice pattern; original.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** cellScale, pulseSpeed, palette, brightness
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **cellScale:** Lattice density.
+  - **pulseSpeed (iPulse):** How fast the brightness wave travels.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/DiamondPulseLatticeEngine.kt`, `stills/DiamondPulseLatticeStill.kt`
 
 ### `circlepackripple` — #270 Cercles empilés ondulants
 
+![Cercles empilés ondulants](previews/circlepackripple.webp)
+
 - **Enum:** `GenartEngineId.CirclePackRipple`
 - **Theme:** `geometric_tilings` (Geometric / tilings)
-- **Pack:** `geometry`
-- **Description:** Animated circle-pack cells with ripple phase offsets.
+- **Pack:** `geometry` (`GenartPackTopics`)
+- **Look:** Packed circles with per-cell ripple phase — soft bubble mosaic.
+- **Summary:** Animated circle-pack cells with ripple phase offsets.
 - **Source / inspiration:** Circle packing aesthetic; original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** density (quality), ripple, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **density (quality):** Grid density.
+  - **ripple:** Amplitude of radius oscillation.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CirclePackRippleEngine.kt`, `stills/CirclePackRippleStill.kt`
 
 ### `juliaambientwash` — #271 Lavis Julia ambient
 
+![Lavis Julia ambient](previews/juliaambientwash.webp)
+
 - **Enum:** `GenartEngineId.JuliaAmbientWash`
 - **Theme:** `fractals` (Fractals (ambient))
-- **Pack:** `abstract`
-- **Description:** Soft ambient Julia-set orbit wash (low iteration, palette-mapped).
+- **Pack:** `abstract` (`GenartPackTopics`)
+- **Look:** Low-iteration ambient Julia-set wash — soft escape-time colors, not a fractal explorer UI.
+- **Summary:** Soft ambient Julia-set orbit wash (low iteration, palette-mapped).
 - **Source / inspiration:** Julia set mathematics (public domain); original soft ambient mapping — not a Shadertoy port.
 - **Author:** Arthur (original)
 - **License:** Original / public-domain math
-- **Parameters:** iterations (quality), cParam drift, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **iterations (quality):** Escape budget 16/28/40.
+  - **cParam drift:** Slow orbit of the Julia constant via time.
+  - **speed / palette:** Animation rate and escape color map.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/JuliaAmbientWashEngine.kt`, `stills/JuliaAmbientWashStill.kt`
 
 ### `apollonianglow` — #272 Lueur apollonienne
 
+![Lueur apollonienne](previews/apollonianglow.webp)
+
 - **Enum:** `GenartEngineId.ApollonianGlow`
 - **Theme:** `fractals` (Fractals (ambient))
-- **Pack:** `geometry`
-- **Description:** Soft Apollonian-gasket style circle inversions as ambient glow.
+- **Pack:** `geometry` (`GenartPackTopics`)
+- **Look:** Nested Apollonian-style circle inversions rendered as glowing ring structures.
+- **Summary:** Soft Apollonian-gasket style circle inversions as ambient glow.
 - **Source / inspiration:** Apollonian gasket (classic geometry); original soft glow render.
 - **Author:** Arthur (original)
 - **License:** Original / public-domain math
-- **Parameters:** depth (quality), glow, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **depth (quality):** Recursion / inversion layers.
+  - **glow:** Edge glow falloff.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/ApollonianGlowEngine.kt`, `stills/ApollonianGlowStill.kt`
 
 ### `softorbitdust` — #273 Poussière en orbite
 
+![Poussière en orbite](previews/softorbitdust.webp)
+
 - **Enum:** `GenartEngineId.SoftOrbitDust`
 - **Theme:** `particles` (Particles)
-- **Pack:** `planets`
-- **Description:** Soft dust particles on elliptical orbits with trail glow.
+- **Pack:** `planets` (`GenartPackTopics`)
+- **Look:** Soft dust motes on elliptical orbits with trail glow — planetary ambient.
+- **Summary:** Soft dust particles on elliptical orbits with trail glow.
 - **Source / inspiration:** Orbital particle systems; original Canvas/AGSL hybrid-friendly still.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** count (quality), orbitEccentricity, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **count (quality):** Particle count.
+  - **orbitEccentricity (iEcc):** Ellipse flattening.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftOrbitDustEngine.kt`, `stills/SoftOrbitDustStill.kt`
 
 ### `glowparticleswarm` — #274 Essaim de particules lumineuses
 
+![Essaim de particules lumineuses](previews/glowparticleswarm.webp)
+
 - **Enum:** `GenartEngineId.GlowParticleSwarm`
 - **Theme:** `particles` (Particles)
-- **Pack:** `light`
-- **Description:** Gentle glowing particle swarm with shared wind scalar.
+- **Pack:** `light` (`GenartPackTopics`)
+- **Look:** Gentle glowing particle swarm with a shared wind scalar — firefly-adjacent, not flocking AI.
+- **Summary:** Gentle glowing particle swarm with shared wind scalar.
 - **Source / inspiration:** Flocking / noise-driven particles; original.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** count (quality), glowRadius, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **count / glowRadius:** Density and soft glow size.
+  - **speed:** Drift + wind evolution.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/GlowParticleSwarmEngine.kt`, `stills/GlowParticleSwarmStill.kt`
 
 ### `ribbonaurorabands` — #275 Rubans d'aurore shader
 
+![Rubans d'aurore shader](previews/ribbonaurorabands.webp)
+
 - **Enum:** `GenartEngineId.RibbonAuroraBands`
 - **Theme:** `light_aurora` (Light / aurora / nebula)
-- **Pack:** `weather`
-- **Description:** Vertical aurora ribbons via layered sine + noise (AGSL).
+- **Pack:** `weather` (`GenartPackTopics`)
+- **Look:** Vertical aurora ribbons via layered sine + fbm — AGSL bands for Weather pack.
+- **Summary:** Vertical aurora ribbons via layered sine + noise (AGSL).
 - **Source / inspiration:** Aurora ribbon techniques common in demoscene; original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** bandCount (quality), noiseOctaves, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **bandCount / noiseOctaves:** Number of ribbons and noise detail.
+  - **speed:** Horizontal undulation rate.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/RibbonAuroraBandsEngine.kt`, `stills/RibbonAuroraBandsStill.kt`
 
 ### `softgodrays` — #276 Rayons volumétriques doux
 
+![Rayons volumétriques doux](previews/softgodrays.webp)
+
 - **Enum:** `GenartEngineId.SoftGodRays`
 - **Theme:** `light_aurora` (Light / aurora / nebula)
-- **Pack:** `light`
-- **Description:** Soft volumetric god-rays from an off-center light disc.
+- **Pack:** `light` (`GenartPackTopics`)
+- **Look:** Soft volumetric god-rays from an off-center light disc — Light pack shafts.
+- **Summary:** Soft volumetric god-rays from an off-center light disc.
 - **Source / inspiration:** Radial god-ray / light-shaft approximation; original.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** rayCount (quality), spread, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **rayCount / spread:** Spoke count and beam width.
+  - **speed:** Slow sway of the light angle.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftGodRaysEngine.kt`, `stills/SoftGodRaysStill.kt`
 
 ### `nebuladustveil` — #277 Voile de poussière nébuleuse
 
+![Voile de poussière nébuleuse](previews/nebuladustveil.webp)
+
 - **Enum:** `GenartEngineId.NebulaDustVeil`
 - **Theme:** `light_aurora` (Light / aurora / nebula)
-- **Pack:** `planets`
-- **Description:** Layered nebula dust veil with slow parallax noise.
+- **Pack:** `planets` (`GenartPackTopics`)
+- **Look:** Layered nebula dust with parallax fbm — Planets / space ambient.
+- **Summary:** Layered nebula dust veil with slow parallax noise.
 - **Source / inspiration:** FBM nebula washes; original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** layers (quality), parallax, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **layers / parallax:** Depth layers and relative scroll.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/NebulaDustVeilEngine.kt`, `stills/NebulaDustVeilStill.kt`
 
 ### `cellularbloom` — #278 Floraison cellulaire
 
+![Floraison cellulaire](previews/cellularbloom.webp)
+
 - **Enum:** `GenartEngineId.CellularBloom`
 - **Theme:** `organic` (Organic / biological)
-- **Pack:** `nature`
-- **Description:** Soft cellular/Worley bloom growing and fading.
+- **Pack:** `nature` (`GenartPackTopics`)
+- **Look:** Worley cellular bloom — cells grow and fade like soft organic spores.
+- **Summary:** Soft cellular/Worley bloom growing and fading.
 - **Source / inspiration:** Worley cellular noise (Steven Worley, 1996 — algorithm); original visualization.
 - **Author:** Arthur (original)
 - **License:** Original (Worley algorithm is a published technique)
-- **Parameters:** cellScale, bloom, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **cellScale / bloom:** Cell density and glow exponent.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CellularBloomEngine.kt`, `stills/CellularBloomStill.kt`
 
 ### `branchingveinwash` — #279 Lavis de veines branchues
 
+![Lavis de veines branchues](previews/branchingveinwash.webp)
+
 - **Enum:** `GenartEngineId.BranchingVeinWash`
 - **Theme:** `organic` (Organic / biological)
-- **Pack:** `nature`
-- **Description:** Branching vein-like noise field (ambient organic).
+- **Pack:** `nature` (`GenartPackTopics`)
+- **Look:** Branching vein-like noise field — organic ambient (not a Physarum sim).
+- **Summary:** Branching vein-like noise field (ambient organic).
 - **Source / inspiration:** Space colonization / vein aesthetics; original soft noise field (not a Physarum sim).
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** branchDensity, thickness, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **branchDensity / thickness:** Vein frequency and stroke width.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/BranchingVeinWashEngine.kt`, `stills/BranchingVeinWashStill.kt`
 
 ### `softvhswash` — #280 Lavis VHS doux
 
+![Lavis VHS doux](previews/softvhswash.webp)
+
 - **Enum:** `GenartEngineId.SoftVhsWash`
 - **Theme:** `retro_crt` (Retro / CRT / glitch)
-- **Pack:** `vintage`
-- **Description:** Gentle VHS chroma drift + soft scan — no strobe/flash (Auto/TV safe).
+- **Pack:** `vintage` (`GenartPackTopics`)
+- **Look:** Gentle VHS chroma drift + soft scanlines — Auto/TV safe (no strobe).
+- **Summary:** Gentle VHS chroma drift + soft scan — no strobe/flash (Auto/TV safe).
 - **Source / inspiration:** VHS aesthetic (public domain look); original soft implementation.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** chromaDrift, scanOpacity, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **chromaDrift / scanOpacity:** RGB offset strength and scan intensity.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftVhsWashEngine.kt`, `stills/SoftVhsWashStill.kt`
 
 ### `phosphortrail` — #281 Traînées phosphore CRT
 
+![Traînées phosphore CRT](previews/phosphortrail.webp)
+
 - **Enum:** `GenartEngineId.PhosphorTrail`
 - **Theme:** `retro_crt` (Retro / CRT / glitch)
-- **Pack:** `vintage`
-- **Description:** Phosphor decay trails on a dark CRT-like field.
+- **Pack:** `vintage` (`GenartPackTopics`)
+- **Look:** CRT phosphor decay trails on a dark green field — soft persistence curves.
+- **Summary:** Phosphor decay trails on a dark CRT-like field.
 - **Source / inspiration:** CRT phosphor persistence look; original.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** trailLength, glow, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **trailLength / glow:** How many fade segments and glow radius.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PhosphorTrailEngine.kt`, `stills/PhosphorTrailStill.kt`
 
 ### `causticlattice` — #282 Treillis de caustiques
 
+![Treillis de caustiques](previews/causticlattice.webp)
+
 - **Enum:** `GenartEngineId.CausticLattice`
 - **Theme:** `water_caustics` (Water / caustics)
-- **Pack:** `water`
-- **Description:** Animated caustic lattice via summed sines (pool-floor look).
+- **Pack:** `water` (`GenartPackTopics`)
+- **Look:** Pool-floor caustic lattice from summed directional sines.
+- **Summary:** Animated caustic lattice via summed sines (pool-floor look).
 - **Source / inspiration:** Classic water caustic approximation (sum-of-sines); original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** waveCount (quality), scale, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **waveCount / scale:** Number of wave directions and spatial scale.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CausticLatticeEngine.kt`, `stills/CausticLatticeStill.kt`
 
 ### `waveinterferencepool` — #283 Bassin d'interférences
 
+![Bassin d'interférences](previews/waveinterferencepool.webp)
+
 - **Enum:** `GenartEngineId.WaveInterferencePool`
 - **Theme:** `water_caustics` (Water / caustics)
-- **Pack:** `water`
-- **Description:** Multi-source circular wave interference on a pool surface.
+- **Pack:** `water` (`GenartPackTopics`)
+- **Look:** Multi-source circular wave interference on a dark pool.
+- **Summary:** Multi-source circular wave interference on a pool surface.
 - **Source / inspiration:** Wave interference physics (public domain); original AGSL.
 - **Author:** Arthur (original)
 - **License:** Original
-- **Parameters:** sources (quality), wavelength, speed, palette
-- **Targets:** TV live ✅ · Watch face live/ambient ✅ · Still bake ✅
-- **Performance:** quality scales uniforms (octaves/steps/counts); Canvas fallback uses a coarse grid; prefer Medium on mid-tier TV
+- **Parameters & effect:**
+  - **sources / wavelength:** Emitter count and ring spacing.
+- **Targets:**
+  - Android TV live: yes (AGSL + fallback)
+  - Wear watch face live/ambient: yes (`watchSafe`)
+  - Still bake (Auto / WFF): yes
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/WaveInterferencePoolEngine.kt`, `stills/WaveInterferencePoolStill.kt`
 
 ## Candidates / skipped (future work)

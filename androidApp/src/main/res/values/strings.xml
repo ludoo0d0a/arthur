@@ -246,6 +246,11 @@
     <string name="rotation_interval_phone">Phone</string>
     <string name="rotation_interval_tv">Android TV</string>
     <string name="rotation_interval_auto">Android Auto</string>
+    <string name="settings_tv_target_fps">TV genart frame rate</string>
+    <string name="settings_tv_target_fps_subtitle">Target animation rate for live genart on Android TV. Adaptive quality still lowers resolution when frames run slow.</string>
+    <string name="settings_tv_target_fps_value">%1$d fps</string>
+    <string name="settings_tv_target_fps_30_hint">Default — steadier on typical TV chips</string>
+    <string name="settings_tv_target_fps_60_hint">Smoother when the TV GPU can hold it</string>
     <string name="auto_feature_disabled">Android Auto is not available in this build.</string>
     <string name="settings_wifi_only_stills">Wi‑Fi only for photos</string>
     <string name="settings_wifi_only_stills_subtitle">When off Wi‑Fi, use cached images only</string>

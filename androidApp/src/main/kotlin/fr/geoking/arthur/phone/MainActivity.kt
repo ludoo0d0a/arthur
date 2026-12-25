@@ -199,6 +199,7 @@ class MainActivity : ComponentActivity() {
                         val phoneIntervalMs by rotationSettings.phoneIntervalMs.collectAsState()
                         val tvIntervalMs by rotationSettings.tvIntervalMs.collectAsState()
                         val autoIntervalMs by rotationSettings.autoIntervalMs.collectAsState()
+                        val tvTargetFps by rotationSettings.tvTargetFps.collectAsState()
                         val wifiOnlyRemoteStills by rotationSettings.wifiOnlyRemoteStills.collectAsState()
                         val showQuotes by quoteSettings.showQuotes.collectAsState()
                         val quoteProvider by quoteSettings.provider.collectAsState()
@@ -331,6 +332,8 @@ class MainActivity : ComponentActivity() {
                                     onTvIntervalChange = rotationSettings::setTvIntervalMs,
                                     autoIntervalMs = autoIntervalMs,
                                     onAutoIntervalChange = rotationSettings::setAutoIntervalMs,
+                                    tvTargetFps = tvTargetFps,
+                                    onTvTargetFpsChange = rotationSettings::setTvTargetFps,
                                     wifiOnlyRemoteStills = wifiOnlyRemoteStills,
                                     onWifiOnlyRemoteStillsChange = rotationSettings::setWifiOnlyRemoteStills,
                                     showQuotes = showQuotes,

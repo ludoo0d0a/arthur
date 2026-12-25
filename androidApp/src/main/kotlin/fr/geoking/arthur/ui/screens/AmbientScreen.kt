@@ -68,7 +68,10 @@ import fr.geoking.arthur.FeatureFlag
 import fr.geoking.arthur.R
 import fr.geoking.arthur.audio.ZenAudioEngine
 import fr.geoking.arthur.auto.AmbientAlbumArt
+import fr.geoking.arthur.genart.GenartCatalog
 import fr.geoking.arthur.genart.GenartQuality
+import fr.geoking.arthur.genart.GenartQualityGovernor
+import fr.geoking.arthur.genart.ShaderWaveTvPresets
 import fr.geoking.arthur.shared.domain.Artwork
 import fr.geoking.arthur.shared.domain.ArtworkKind
 import fr.geoking.arthur.shared.domain.hasDetailContent
@@ -201,6 +204,8 @@ fun AmbientScreenContent(
     val rotationSettings = remember {
         runCatching { GlobalContext.get().get<RotationSettings>() }.getOrNull()
     }
+    val tvTargetFps = rotationSettings?.tvTargetFps?.collectAsState()?.value
+        ?: GenartQualityGovernor.DEFAULT_TV_TARGET_FPS
     val networkGate = remember {
         runCatching { GlobalContext.get().get<RemoteStillNetworkGate>() }.getOrNull()
     }
@@ -449,8 +454,10 @@ fun AmbientScreenContent(
                 ArtworkTransitionHost(
                     artwork = shown,
                     isActive = ambientActive,
-                    // TV GPUs struggle with High genart/fractal + blur; Medium keeps motion fluid.
-                    quality = if (isTelevision) GenartQuality.Medium else GenartQuality.High,
+                    // TV: per-engine ceiling + runtime governor; phone stays High.
+                    quality = tvQualityCeiling(shown.id, isTelevision, tvTargetFps),
+                    targetFps = if (isTelevision) tvTargetFps else null,
+                    adaptiveQuality = isTelevision,
                     silentFailure = shouldRotate,
                     onDisplayReady = { displayReady = true },
                     onStillFailed = {
@@ -833,4 +840,27 @@ private fun Artwork.isOfflineDisplayable(cache: fr.geoking.arthur.source.Artwork
     if (isGenerative) return true
     if (!localPath.isNullOrBlank()) return true
     return cache.hasDecodableImage(id)
+}
+
+/**
+ * TV starts from a measured per-engine ceiling; at the default 30 fps budget, Light
+ * engines that would start at High are capped to Medium for headroom. Phone always High.
+ */
+private fun tvQualityCeiling(
+    artworkId: String,
+    isTelevision: Boolean,
+    targetFps: Int,
+): GenartQuality {
+    if (!isTelevision) return GenartQuality.High
+    val engine = GenartCatalog.engineForId(artworkId)
+    val base = if (engine != null) {
+        ShaderWaveTvPresets.recommendedCeiling(engine)
+    } else {
+        GenartQuality.Medium
+    }
+    return if (targetFps <= 30 && base == GenartQuality.High) {
+        GenartQuality.Medium
+    } else {
+        base
+    }
 }

@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.GenartStillFx
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,27 +29,26 @@ internal object FbmRidgeBandsStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
-        val dim = 0.65f + 0.35f * pulse
+        val dim = if (palette.isVividOrMulti) {
+            0.82f + 0.18f * pulse
+        } else if (palette.isAmbientDark) {
+            0.58f + 0.32f * pulse
+        } else {
+            0.72f + 0.28f * pulse
+        }
+        val em = GenartStillFx.energyMul(palette)
         val cx = w * 0.5f
         val cy = h * 0.48f
         val time = phase + rotationDeg * 0.01f
 
-        paint.shader = RadialGradient(
-            cx, cy, minDim * 0.95f,
-            intArrayOf(0xFF0B1220.toInt(), 0xFF060810.toInt(), 0xFF020408.toInt()),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
+        GenartStillFx.drawMoodBackdrop(canvas, size, palette, pulse)
 
         paint.style = Paint.Style.STROKE
         paint.strokeCap = Paint.Cap.ROUND
         for (band in 0 until 10) {
             val tint = palette.colorAt(band)
             val y0 = h * (0.15f + band * 0.07f)
-            val alpha = ((0.22f + 0.1f * sin(time + band)) * dim * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.32f + 0.14f * sin(time + band)) * dim * em * 255f).toInt().coerceIn(0, 255)
             paint.color = Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint))
             paint.strokeWidth = minDim * (0.008f + (band % 3) * 0.004f)
             val path = android.graphics.Path()

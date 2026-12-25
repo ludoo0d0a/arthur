@@ -84,6 +84,24 @@ PY
 
 Or rely on `./scripts/gen-shaders/bake-shader-previews.sh`, which runs the Gradle task and (when Pillow is available) converts slug PNGs to 384px WebP.
 
+## Visual quality rule (standing)
+
+Renders must look **smooth and realistic** — never pixelated.
+
+- **AGSL:** evaluate per pixel at full resolution. Prefer continuous mixes (`mix` / `smoothstep`). Add light dither against gradient banding when needed.
+- **Canvas fallback (API &lt; 33):** soft radial / ribbon layers only. Do **not** sample a coarse cell grid of `drawRect`s, upscale a low-res offscreen buffer without filtering, or posterize to hard palette steps.
+- **Still bakers:** same bar as live. Field effects (plasma, Julia, noise washes) should be full-resolution pixel fills or soft gradients — never visible blocks / banding / low-res cells. Intentional geometry (Truchet arcs, circle packs) is fine when anti-aliased.
+- If a design cannot look great under this rule, **remove it** rather than shipping a blocky preview.
+
+Shared smooth Canvas helpers for the shader wave: `ShaderWaveSmoothFieldCpu`, `ShaderWaveSmoothOrbsCpu`, `ShaderWaveSmoothBandsCpu` in `engines/ShaderWaveSmoothFallback.kt`.
+
+## Color / palette rule
+
+- Ship **both** dark/ambient presets (Wear night, Ambient mode) and **brighter vivid / multicolor** presets (neon, rainbow-soft, iridescent, pastel-bright, citrus, candy, prism).
+- Do not default every engine to a single dark moody wash. Catalog previews should show variety (`AnimationPalettes.catalogGenerationFor`).
+- Avoid clipping/oversaturation: soft mixes, vignette, and sub-LSB dither — not hard posterized steps.
+- Named presets live in `AnimationPalettes` (`PaletteMood`: `AmbientDark` | `SoftBright` | `Vivid` | `Multicolor`). Still bakers use `GenartStillFx.drawMoodBackdrop`.
+
 ## AGSL conventions
 
 - Uniforms: `iResolution`, `iTime`, `iEnergy`, `iColor0..2`, plus quality-scaled params.

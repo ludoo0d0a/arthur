@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.GenartStillFx
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,20 +29,19 @@ internal object DomainWarpFbmStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
-        val dim = 0.65f + 0.35f * pulse
+        val dim = if (palette.isVividOrMulti) {
+            0.82f + 0.18f * pulse
+        } else if (palette.isAmbientDark) {
+            0.58f + 0.32f * pulse
+        } else {
+            0.72f + 0.28f * pulse
+        }
+        val em = GenartStillFx.energyMul(palette)
         val cx = w * 0.5f
         val cy = h * 0.48f
         val time = phase + rotationDeg * 0.01f
 
-        paint.shader = RadialGradient(
-            cx, cy, minDim * 0.95f,
-            intArrayOf(0xFF0B1220.toInt(), 0xFF060810.toInt(), 0xFF020408.toInt()),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
+        GenartStillFx.drawMoodBackdrop(canvas, size, palette, pulse)
 
         // Soft domain-warped cloud blobs
         for (i in 0 until 22) {
@@ -50,12 +50,20 @@ internal object DomainWarpFbmStill {
             val wx = cx + (u - 0.5f) * minDim * 0.95f + sin(time + i) * minDim * 0.04f
             val wy = cy + (v - 0.5f) * minDim * 0.75f + cos(time * 0.7f + i) * minDim * 0.03f
             val tint = palette.colorAt(i)
-            val alpha = ((0.10f + 0.12f * u) * dim * 255f).toInt().coerceIn(0, 255)
-            val r = minDim * (0.12f + 0.14f * v)
+            val alpha = ((0.38f + 0.28f * u) * dim * em * 255f).toInt().coerceIn(0, 255)
+            val r = minDim * (0.14f + 0.16f * v)
+            val tr = Color.red(tint)
+            val tg = Color.green(tint)
+            val tb = Color.blue(tint)
             paint.shader = RadialGradient(
                 wx, wy, r,
-                intArrayOf(Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)), Color.TRANSPARENT),
-                null, Shader.TileMode.CLAMP,
+                intArrayOf(
+                    Color.argb(alpha, tr, tg, tb),
+                    Color.argb((alpha * 0.45f).toInt(), tr, tg, tb),
+                    Color.TRANSPARENT,
+                ),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP,
             )
             canvas.drawCircle(wx, wy, r, paint)
         }

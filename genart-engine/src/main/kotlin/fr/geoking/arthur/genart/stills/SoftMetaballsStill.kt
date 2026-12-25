@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.GenartStillFx
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,20 +29,19 @@ internal object SoftMetaballsStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
-        val dim = 0.65f + 0.35f * pulse
+        val dim = if (palette.isVividOrMulti) {
+            0.82f + 0.18f * pulse
+        } else if (palette.isAmbientDark) {
+            0.58f + 0.32f * pulse
+        } else {
+            0.72f + 0.28f * pulse
+        }
+        val em = GenartStillFx.energyMul(palette)
         val cx = w * 0.5f
         val cy = h * 0.48f
         val time = phase + rotationDeg * 0.01f
 
-        paint.shader = RadialGradient(
-            cx, cy, minDim * 0.95f,
-            intArrayOf(0xFF0B1220.toInt(), 0xFF060810.toInt(), 0xFF020408.toInt()),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
+        GenartStillFx.drawMoodBackdrop(canvas, size, palette, pulse)
 
         val balls = listOf(
             Triple(0.35f, 0.42f, 0.22f),
@@ -54,17 +54,24 @@ internal object SoftMetaballsStill {
             val by = h * b.second + sin(time * 0.8f + i) * minDim * 0.025f
             val r = minDim * b.third
             val tint = palette.colorAt(i)
-            val alpha = ((0.35f + 0.2f * pulse) * dim * 255f).toInt().coerceIn(0, 255)
+            val alpha = ((0.55f + 0.3f * pulse) * dim * em * 255f).toInt().coerceIn(0, 255)
+            val tr = Color.red(tint)
+            val tg = Color.green(tint)
+            val tb = Color.blue(tint)
+            // Extra color stops + dither flag → smoother falloff (less banding in Robolectric).
             paint.shader = RadialGradient(
-                bx - r * 0.2f, by - r * 0.25f, r * 1.15f,
+                bx - r * 0.2f, by - r * 0.25f, r * 1.2f,
                 intArrayOf(
-                    Color.argb((alpha * 0.9f).toInt(), 255, 255, 255),
-                    Color.argb(alpha, Color.red(tint), Color.green(tint), Color.blue(tint)),
+                    Color.argb((alpha * 0.95f).toInt().coerceIn(0, 255), 255, 255, 255),
+                    Color.argb(alpha, tr, tg, tb),
+                    Color.argb((alpha * 0.55f).toInt(), tr, tg, tb),
+                    Color.argb((alpha * 0.18f).toInt(), tr, tg, tb),
                     Color.TRANSPARENT,
                 ),
-                floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
+                floatArrayOf(0f, 0.28f, 0.55f, 0.82f, 1f),
+                Shader.TileMode.CLAMP,
             )
-            canvas.drawCircle(bx, by, r * 1.15f, paint)
+            canvas.drawCircle(bx, by, r * 1.2f, paint)
         }
         paint.shader = null
 

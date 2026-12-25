@@ -3,6 +3,7 @@ package fr.geoking.arthur.preview
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import fr.geoking.arthur.genart.AnimationPalettes
 import fr.geoking.arthur.genart.GenartCatalog
 import fr.geoking.arthur.genart.GenartStillRenderer
 import org.junit.Assert.assertTrue
@@ -39,11 +40,14 @@ class GenartPreviewScreenshotTest {
         assertTrue("output dir must exist: $outDir", outDir.isDirectory)
 
         val size = System.getProperty("genart.screenshot.size")?.toIntOrNull() ?: DEFAULT_SIZE
-        val generation = System.getProperty("genart.screenshot.generation")?.toLongOrNull()
+        val baseGeneration = System.getProperty("genart.screenshot.generation")?.toLongOrNull()
             ?: DEFAULT_GENERATION
         val filter = parseEngineFilter(System.getProperty("genart.screenshot.engines"))
         val slugNames = System.getProperty("genart.screenshot.slugNames")
             ?.equals("true", ignoreCase = true) == true
+        // Shader catalog: vary palettes per engine (vivid/multicolor + some ambient-dark).
+        val varyPalettes = System.getProperty("genart.screenshot.varyPalettes")
+            ?.equals("true", ignoreCase = true) == true || slugNames
 
         val entries = GenartCatalog.entries().filter { entry ->
             filter == null || matchesFilter(entry, filter)
@@ -56,6 +60,11 @@ class GenartPreviewScreenshotTest {
                 ?: error("Catalog title must be '#N - Name': ${entry.title}")
             val fileName = "#${parsed.number}-${parsed.name}.png"
             val file = File(outDir, fileName)
+            val generation = if (varyPalettes) {
+                AnimationPalettes.catalogGenerationFor(parsed.number, baseGeneration)
+            } else {
+                baseGeneration
+            }
 
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             try {

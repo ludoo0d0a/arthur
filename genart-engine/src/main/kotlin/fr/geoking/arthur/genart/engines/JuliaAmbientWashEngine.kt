@@ -49,9 +49,9 @@ internal fun JuliaAmbientWashEngine(
         ),
         label = "juliaambientwash_t",
     )
-    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFF2DD4BF) }, brightness)
-    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF818CF8) }, brightness)
-    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFF9A8D4) }, brightness)
+    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFFFF2D95) }, brightness)
+    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF00F5FF) }, brightness)
+    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFFFE566) }, brightness)
     val energy = if (isActive) 1f else 0.55f
     val iters = when (quality) {
         GenartQuality.Low -> 16.0f
@@ -87,6 +87,7 @@ internal fun JuliaAmbientWashEngine(
 
 @Composable
 private fun JuliaAmbientWashCpu(
+
     t: Float,
     energy: Float,
     c0: Color,
@@ -94,47 +95,18 @@ private fun JuliaAmbientWashCpu(
     c2: Color,
     quality: GenartQuality,
     modifier: Modifier,
+
 ) {
-    val cells = when (quality) {
-        GenartQuality.Low -> 28
-        GenartQuality.Medium -> 40
-        GenartQuality.High -> 52
-    }
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(c0.copy(alpha = 0.35f * energy), Color(0xFF020617)),
-                center = Offset(w * 0.5f, h * 0.45f),
-                radius = maxOf(w, h) * 0.9f,
-            ),
-        )
-        val cellW = w / cells
-        val cellH = h / cells
-        val time = t * 0.15f
-        for (iy in 0 until cells) {
-            for (ix in 0 until cells) {
-                val u = ix / cells.toFloat()
-                val v = iy / cells.toFloat()
-                val field = (
-                    sin((u * 3.2f + v * 2.1f) * 2f * PI.toFloat() + time) +
-                        cos((u * 2.4f - v * 3.1f) * 2f * PI.toFloat() - time * 0.7f)
-                    ) * 0.25f + 0.5f
-                val n = field.coerceIn(0f, 1f)
-                val mid = if (n < 0.5f) {
-                    lerpJuliaAmbientWash(c0, c1, n * 2f)
-                } else {
-                    lerpJuliaAmbientWash(c1, c2, (n - 0.5f) * 2f)
-                }
-                drawRect(
-                    color = mid.copy(alpha = (0.2f + 0.55f * n) * energy),
-                    topLeft = Offset(ix * cellW, iy * cellH),
-                    size = androidx.compose.ui.geometry.Size(cellW + 1f, cellH + 1f),
-                )
-            }
-        }
-    }
+    ShaderWaveSmoothFieldCpu(
+        t = t,
+        energy = energy,
+        c0 = c0,
+        c1 = c1,
+        c2 = c2,
+        quality = quality,
+        modifier = modifier,
+        seed = 4.81f,
+    )
 }
 
 private fun lerpJuliaAmbientWash(a: Color, b: Color, t: Float): Color {
@@ -162,16 +134,30 @@ uniform float2 iResolution;
         float2 c = float2(-0.4 + 0.2 * sin(iTime * 0.07), 0.55 * cos(iTime * 0.05));
         float n = 0.0;
         float maxI = clamp(iIters, 8.0, 48.0);
+        float mod2 = 0.0;
         for (int i = 0; i < 48; i++) {
             if (float(i) >= maxI) break;
             z = float2(z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c;
-            if (dot(z, z) > 4.0) break;
+            mod2 = dot(z, z);
+            if (mod2 > 16.0) break;
             n += 1.0;
         }
-        float t = n / maxI;
-        float3 mid = mix(iColor0, mix(iColor1, iColor2, t), t);
+        // Continuous escape-time coloring (no posterized iteration bands).
+        float t;
+        if (n >= maxI) {
+            t = 0.0;
+        } else {
+            float logZn = log(max(mod2, 1e-6)) * 0.5;
+            float nu = log(logZn / log(2.0)) / log(2.0);
+            t = clamp((n + 1.0 - nu) / maxI, 0.0, 1.0);
+        }
+        float dither = (fract(sin(dot(fragCoord, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+        t = clamp(t + dither * 1.2, 0.0, 1.0);
+        float3 mid = mix(iColor0, mix(iColor1, iColor2, smoothstep(0.0, 1.0, t)), smoothstep(0.0, 1.0, t));
         float3 deep = float3(0.02, 0.025, 0.05);
         float vig = smoothstep(1.2, 0.2, length(uv));
-        return half4(half3(mix(deep, mid, t * iEnergy * vig)), 1.0);
+        float3 col = mix(deep, mid, t * iEnergy * vig);
+        col += dither;
+        return half4(half3(col), 1.0);
     }
 """

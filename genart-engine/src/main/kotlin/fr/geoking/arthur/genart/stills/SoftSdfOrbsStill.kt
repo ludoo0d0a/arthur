@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import fr.geoking.arthur.genart.AnimationPalette
+import fr.geoking.arthur.genart.GenartStillFx
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,20 +29,19 @@ internal object SoftSdfOrbsStill {
         val w = size.toFloat()
         val h = size.toFloat()
         val minDim = minOf(w, h)
-        val dim = 0.65f + 0.35f * pulse
+        val dim = if (palette.isVividOrMulti) {
+            0.82f + 0.18f * pulse
+        } else if (palette.isAmbientDark) {
+            0.58f + 0.32f * pulse
+        } else {
+            0.72f + 0.28f * pulse
+        }
+        val em = GenartStillFx.energyMul(palette)
         val cx = w * 0.5f
         val cy = h * 0.48f
         val time = phase + rotationDeg * 0.01f
 
-        paint.shader = RadialGradient(
-            cx, cy, minDim * 0.95f,
-            intArrayOf(0xFF0B1220.toInt(), 0xFF060810.toInt(), 0xFF020408.toInt()),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
+        GenartStillFx.drawMoodBackdrop(canvas, size, palette, pulse)
 
         for (i in 0 until 4) {
             val a = time * (0.35f + i * 0.1f) + i * 2.1f
@@ -52,9 +52,9 @@ internal object SoftSdfOrbsStill {
             paint.shader = RadialGradient(
                 ox - r * 0.3f, oy - r * 0.35f, r,
                 intArrayOf(
-                    Color.argb((200 * dim).toInt().coerceIn(0, 255), 255, 255, 255),
-                    Color.argb((180 * dim).toInt().coerceIn(0, 255), Color.red(tint), Color.green(tint), Color.blue(tint)),
-                    Color.argb((40 * dim).toInt().coerceIn(0, 255), 10, 16, 32),
+                    Color.argb((200 * dim * em).toInt().coerceIn(0, 255), 255, 255, 255),
+                    Color.argb((180 * dim * em).toInt().coerceIn(0, 255), Color.red(tint), Color.green(tint), Color.blue(tint)),
+                    Color.argb((40 * dim * em).toInt().coerceIn(0, 255), 10, 16, 32),
                 ),
                 floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP,
             )

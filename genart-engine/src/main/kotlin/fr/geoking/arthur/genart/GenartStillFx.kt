@@ -20,9 +20,58 @@ internal object GenartStillFx {
     const val FILL_SCALE = 1.14f
 
     /** Contrast lift applied after the engine bake (1 = identity). */
-    const val CONTRAST = 1.22f
+    const val CONTRAST = 1.14f
 
     fun paint(): Paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG)
+
+    /** Scales still motif opacity so vivid/multicolor presets read brightly without clipping. */
+    fun energyMul(palette: AnimationPalette): Float = when (palette.mood) {
+        PaletteMood.AmbientDark -> 0.88f
+        PaletteMood.SoftBright -> 1.22f
+        PaletteMood.Vivid -> 1.48f
+        PaletteMood.Multicolor -> 1.55f
+    }
+
+    /**
+     * Mood-aware backdrop: ambient-dark stays deep for Wear night; vivid/multicolor
+     * get a slightly lifted, palette-tinted wash so bright presets read clearly without clipping.
+     */
+    fun drawMoodBackdrop(
+        canvas: Canvas,
+        size: Int,
+        palette: AnimationPalette,
+        pulse: Float = 0.7f,
+    ) {
+        val dim = size.toFloat()
+        val cx = dim * 0.5f
+        val cy = dim * 0.48f
+        val paint = paint()
+        val lift = when (palette.mood) {
+            PaletteMood.AmbientDark -> 0.02f
+            PaletteMood.SoftBright -> 0.16f
+            PaletteMood.Vivid -> 0.22f
+            PaletteMood.Multicolor -> 0.26f
+        }
+        val tint = palette.colorAt(0)
+        val tr = Color.red(tint)
+        val tg = Color.green(tint)
+        val tb = Color.blue(tint)
+        fun mix(base: Int, channel: Int): Int =
+            (base + (channel - base) * lift * (0.65f + 0.35f * pulse)).toInt().coerceIn(0, 255)
+
+        val c0 = Color.rgb(mix(8, tr), mix(12, tg), mix(22, tb))
+        val c1 = Color.rgb(mix(4, tr / 2), mix(6, tg / 2), mix(12, tb / 2))
+        val c2 = Color.rgb(2, 4, 8)
+        paint.shader = RadialGradient(
+            cx, cy, dim * 0.95f,
+            intArrayOf(c0, c1, c2),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        paint.style = Paint.Style.FILL
+        canvas.drawRect(0f, 0f, dim, dim, paint)
+        paint.shader = null
+    }
 
     fun softGlow(
         canvas: Canvas,
@@ -119,13 +168,13 @@ internal object GenartStillFx {
         val cy = dim * 0.48f
         val paint = paint()
 
-        // Soft outer vignette — keeps edges from looking sparse / clipped.
+        // Soft outer vignette — keeps edges from looking sparse / clipped (keep mild so bright presets stay vivid).
         paint.shader = RadialGradient(
             cx,
             cy,
             dim * 0.72f,
-            intArrayOf(Color.TRANSPARENT, Color.argb(90, 0, 0, 0)),
-            floatArrayOf(0.55f, 1f),
+            intArrayOf(Color.TRANSPARENT, Color.argb(55, 0, 0, 0)),
+            floatArrayOf(0.62f, 1f),
             Shader.TileMode.CLAMP,
         )
         canvas.drawRect(0f, 0f, dim, dim, paint)

@@ -49,9 +49,9 @@ internal fun CosinePalettePlasmaEngine(
         ),
         label = "cosineplasma_t",
     )
-    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFF22D3EE) }, brightness)
-    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF818CF8) }, brightness)
-    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFF472B6) }, brightness)
+    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFFFF2D95) }, brightness)
+    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF00F5FF) }, brightness)
+    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFFFE566) }, brightness)
     val energy = if (isActive) 1f else 0.55f
     val freq = when (quality) {
         GenartQuality.Low -> 2.5f
@@ -87,6 +87,7 @@ internal fun CosinePalettePlasmaEngine(
 
 @Composable
 private fun CosinePalettePlasmaCpu(
+
     t: Float,
     energy: Float,
     c0: Color,
@@ -94,47 +95,18 @@ private fun CosinePalettePlasmaCpu(
     c2: Color,
     quality: GenartQuality,
     modifier: Modifier,
+
 ) {
-    val cells = when (quality) {
-        GenartQuality.Low -> 28
-        GenartQuality.Medium -> 40
-        GenartQuality.High -> 52
-    }
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(c0.copy(alpha = 0.35f * energy), Color(0xFF020617)),
-                center = Offset(w * 0.5f, h * 0.45f),
-                radius = maxOf(w, h) * 0.9f,
-            ),
-        )
-        val cellW = w / cells
-        val cellH = h / cells
-        val time = t * 0.15f
-        for (iy in 0 until cells) {
-            for (ix in 0 until cells) {
-                val u = ix / cells.toFloat()
-                val v = iy / cells.toFloat()
-                val field = (
-                    sin((u * 3.2f + v * 2.1f) * 2f * PI.toFloat() + time) +
-                        cos((u * 2.4f - v * 3.1f) * 2f * PI.toFloat() - time * 0.7f)
-                    ) * 0.25f + 0.5f
-                val n = field.coerceIn(0f, 1f)
-                val mid = if (n < 0.5f) {
-                    lerpCosinePalettePlasma(c0, c1, n * 2f)
-                } else {
-                    lerpCosinePalettePlasma(c1, c2, (n - 0.5f) * 2f)
-                }
-                drawRect(
-                    color = mid.copy(alpha = (0.2f + 0.55f * n) * energy),
-                    topLeft = Offset(ix * cellW, iy * cellH),
-                    size = androidx.compose.ui.geometry.Size(cellW + 1f, cellH + 1f),
-                )
-            }
-        }
-    }
+    ShaderWaveSmoothFieldCpu(
+        t = t,
+        energy = energy,
+        c0 = c0,
+        c1 = c1,
+        c2 = c2,
+        quality = quality,
+        modifier = modifier,
+        seed = 1.48f,
+    )
 }
 
 private fun lerpCosinePalettePlasma(a: Color, b: Color, t: Float): Color {
@@ -166,7 +138,11 @@ uniform float2 iResolution;
         float v = sin(p.x * freq + iTime * 0.3);
         v += sin((p.y * freq * 1.3) + iTime * 0.27);
         v += sin((p.x + p.y) * freq * 0.7 + iTime * 0.2);
-        v = v / 3.0 * 0.5 + 0.5;
+        v += sin((p.x * 1.7 - p.y * 1.1) * freq * 0.55 - iTime * 0.18) * 0.65;
+        v = v / 3.65 * 0.5 + 0.5;
+        // Sub-LSB dither against gradient banding (full-res per-pixel evaluation).
+        float dither = (fract(sin(dot(fragCoord, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+        v = clamp(v + dither * 1.5, 0.0, 1.0);
         float3 a = iColor0 * 0.55 + 0.25;
         float3 b = abs(iColor1 - iColor0) * 0.5 + 0.25;
         float3 c = float3(1.0, 0.8, 0.6);
@@ -174,6 +150,7 @@ uniform float2 iResolution;
         float3 col = palette(v, a, b, c, d);
         float vig = smoothstep(1.15, 0.2, length(uv - 0.5));
         col *= iEnergy * vig;
+        col += dither;
         return half4(half3(col), 1.0);
     }
 """

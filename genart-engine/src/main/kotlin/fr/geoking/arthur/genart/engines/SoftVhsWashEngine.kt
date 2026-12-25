@@ -49,9 +49,9 @@ internal fun SoftVhsWashEngine(
         ),
         label = "softvhswash_t",
     )
-    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFF4ADE80) }, brightness)
-    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF86EFAC) }, brightness)
-    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFA3E635) }, brightness)
+    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFFFF2D95) }, brightness)
+    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF00F5FF) }, brightness)
+    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFFFE566) }, brightness)
     val energy = if (isActive) 1f else 0.55f
     val chroma = when (quality) {
         GenartQuality.Low -> 0.6f
@@ -93,6 +93,7 @@ internal fun SoftVhsWashEngine(
 
 @Composable
 private fun SoftVhsWashCpu(
+
     t: Float,
     energy: Float,
     c0: Color,
@@ -100,47 +101,17 @@ private fun SoftVhsWashCpu(
     c2: Color,
     quality: GenartQuality,
     modifier: Modifier,
+
 ) {
-    val cells = when (quality) {
-        GenartQuality.Low -> 28
-        GenartQuality.Medium -> 40
-        GenartQuality.High -> 52
-    }
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(c0.copy(alpha = 0.35f * energy), Color(0xFF020617)),
-                center = Offset(w * 0.5f, h * 0.45f),
-                radius = maxOf(w, h) * 0.9f,
-            ),
-        )
-        val cellW = w / cells
-        val cellH = h / cells
-        val time = t * 0.15f
-        for (iy in 0 until cells) {
-            for (ix in 0 until cells) {
-                val u = ix / cells.toFloat()
-                val v = iy / cells.toFloat()
-                val field = (
-                    sin((u * 3.2f + v * 2.1f) * 2f * PI.toFloat() + time) +
-                        cos((u * 2.4f - v * 3.1f) * 2f * PI.toFloat() - time * 0.7f)
-                    ) * 0.25f + 0.5f
-                val n = field.coerceIn(0f, 1f)
-                val mid = if (n < 0.5f) {
-                    lerpSoftVhsWash(c0, c1, n * 2f)
-                } else {
-                    lerpSoftVhsWash(c1, c2, (n - 0.5f) * 2f)
-                }
-                drawRect(
-                    color = mid.copy(alpha = (0.2f + 0.55f * n) * energy),
-                    topLeft = Offset(ix * cellW, iy * cellH),
-                    size = androidx.compose.ui.geometry.Size(cellW + 1f, cellH + 1f),
-                )
-            }
-        }
-    }
+    ShaderWaveSmoothBandsCpu(
+        t = t,
+        energy = energy,
+        c0 = c0,
+        c1 = c1,
+        c2 = c2,
+        quality = quality,
+        modifier = modifier,
+    )
 }
 
 private fun lerpSoftVhsWash(a: Color, b: Color, t: Float): Color {
@@ -170,14 +141,19 @@ uniform float2 iResolution;
     }
     half4 main(float2 fragCoord) {
         float2 uv = fragCoord / iResolution;
-        float drift = (hash21(float2(floor(uv.y * 80.0), floor(iTime * 2.0))) - 0.5) * iChroma * 0.02;
+        // Continuous chroma drift (no floored scanline cells).
+        float drift = (sin(uv.y * 28.0 + iTime * 1.4) * 0.5 + sin(uv.y * 9.0 - iTime * 0.7) * 0.5)
+            * iChroma * 0.012;
         float2 uvr = uv + float2(drift, 0.0);
         float2 uvb = uv - float2(drift, 0.0);
-        float band = 0.5 + 0.5 * sin((uv.y + iTime * 0.05) * 40.0);
-        float3 base = mix(iColor0, mix(iColor1, iColor2, uv.x), uv.y);
+        // Soft scan modulation — low amplitude sine, not hard strips.
+        float band = 0.5 + 0.5 * sin((uv.y + iTime * 0.05) * 18.0);
+        float3 base = mix(iColor0, mix(iColor1, iColor2, smoothstep(0.0, 1.0, uv.x)), smoothstep(0.0, 1.0, uv.y));
         float3 col = float3(base.r * (0.9 + 0.1 * uvr.x), base.g, base.b * (0.9 + 0.1 * uvb.x));
-        float scan = 1.0 - iScan * 0.15 * band;
+        float scan = 1.0 - iScan * 0.10 * band;
+        float dither = (fract(sin(dot(fragCoord, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
         float vig = smoothstep(1.2, 0.25, length(uv - 0.5));
-        return half4(half3(col * scan * iEnergy * vig), 1.0);
+        col = col * scan * iEnergy * vig + dither;
+        return half4(half3(col), 1.0);
     }
 """

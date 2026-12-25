@@ -49,9 +49,9 @@ internal fun DomainWarpFbmEngine(
         ),
         label = "domainwarpfbm_t",
     )
-    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFF67E8F9) }, brightness)
-    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFFA78BFA) }, brightness)
-    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFF472B6) }, brightness)
+    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFFFF2D95) }, brightness)
+    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF00F5FF) }, brightness)
+    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFFFE566) }, brightness)
     val energy = if (isActive) 1f else 0.55f
     val octaves = when (quality) {
         GenartQuality.Low -> 3.0f
@@ -93,6 +93,7 @@ internal fun DomainWarpFbmEngine(
 
 @Composable
 private fun DomainWarpFbmCpu(
+
     t: Float,
     energy: Float,
     c0: Color,
@@ -100,47 +101,18 @@ private fun DomainWarpFbmCpu(
     c2: Color,
     quality: GenartQuality,
     modifier: Modifier,
+
 ) {
-    val cells = when (quality) {
-        GenartQuality.Low -> 28
-        GenartQuality.Medium -> 40
-        GenartQuality.High -> 52
-    }
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(
-            brush = Brush.radialGradient(
-                colors = listOf(c0.copy(alpha = 0.35f * energy), Color(0xFF020617)),
-                center = Offset(w * 0.5f, h * 0.45f),
-                radius = maxOf(w, h) * 0.9f,
-            ),
-        )
-        val cellW = w / cells
-        val cellH = h / cells
-        val time = t * 0.15f
-        for (iy in 0 until cells) {
-            for (ix in 0 until cells) {
-                val u = ix / cells.toFloat()
-                val v = iy / cells.toFloat()
-                val field = (
-                    sin((u * 3.2f + v * 2.1f) * 2f * PI.toFloat() + time) +
-                        cos((u * 2.4f - v * 3.1f) * 2f * PI.toFloat() - time * 0.7f)
-                    ) * 0.25f + 0.5f
-                val n = field.coerceIn(0f, 1f)
-                val mid = if (n < 0.5f) {
-                    lerpDomainWarpFbm(c0, c1, n * 2f)
-                } else {
-                    lerpDomainWarpFbm(c1, c2, (n - 0.5f) * 2f)
-                }
-                drawRect(
-                    color = mid.copy(alpha = (0.2f + 0.55f * n) * energy),
-                    topLeft = Offset(ix * cellW, iy * cellH),
-                    size = androidx.compose.ui.geometry.Size(cellW + 1f, cellH + 1f),
-                )
-            }
-        }
-    }
+    ShaderWaveSmoothFieldCpu(
+        t = t,
+        energy = energy,
+        c0 = c0,
+        c1 = c1,
+        c2 = c2,
+        quality = quality,
+        modifier = modifier,
+        seed = 0.00f,
+    )
 }
 
 private fun lerpDomainWarpFbm(a: Color, b: Color, t: Float): Color {
@@ -203,6 +175,8 @@ uniform float2 iResolution;
         float vig = smoothstep(1.2, 0.2, length(uv - float2(0.5, 0.48)));
         float3 deep = float3(0.02, 0.03, 0.06);
         float3 col = mix(deep, mid, (0.25 + 0.75 * f) * iEnergy * vig);
-        return half4(half3(col), 1.0);
+        float dither = (fract(sin(dot(fragCoord, float2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+        float3 _colOut = (col) + dither;
+        return half4(half3(_colOut), 1.0);
     }
 """

@@ -16,6 +16,8 @@ See also: [How to add a shader engine](how-to-add.md).
 - **Architecture:** AGSL + Canvas fallback + still bakers
 - **License policy:** no LYGIA source ports (Prosperity); no Shadertoy default CC BY-NC-SA ports; original reimplementations with inspiration credits
 - **Previews generated:** 26 / 26 (all rendered)
+- **Visual quality:** smooth / realistic only — no coarse cell grids, blocky upscales, or hard banding (see how-to-add.md)
+- **Palettes:** vivid / multicolor presets included; catalog previews vary bright + ambient-dark (see [Palettes](#palettes))
 
 ### Counts by theme
 
@@ -110,6 +112,38 @@ See also: [How to add a shader engine](how-to-add.md).
 | <img src="previews/causticlattice.webp" width="120" alt="causticlattice" /> | `causticlattice` | #282 Treillis de caustiques |
 | <img src="previews/waveinterferencepool.webp" width="120" alt="waveinterferencepool" /> | `waveinterferencepool` | #283 Bassin d'interférences |
 
+## Palettes
+
+Shared named presets in `AnimationPalettes` (Control Plane / Ambient Rotation / still bake via `fromGeneration`). Indices **0–11** are legacy-stable; vivid/multicolor presets are appended; **Micro** stays last.
+
+| Index | Name | Mood | Notes |
+|------:|------|------|-------|
+| 0 | Ocean | SoftBright | Cyan / teal calm |
+| 1 | Deep Blue | AmbientDark | Night / Wear ambient |
+| 2 | Ice | SoftBright | Cool lift |
+| 3 | Teal Mist | SoftBright | Soft aqua |
+| 4 | Amber Ember | Vivid | Warm punch |
+| 5 | Golden Dusk | SoftBright | Soft gold |
+| 6 | Copper Glow | Vivid | Orange copper |
+| 7 | Forest | AmbientDark | Deep green ambient |
+| 8 | Indigo Night | AmbientDark | Night indigo |
+| 9 | Soft Violet | SoftBright | Lavender |
+| 10 | Rose Dusk | SoftBright | Soft rose |
+| 11 | Slate | AmbientDark | Neutral night |
+| 12 | Neon Spectrum | Multicolor | Hot pink → cyan neon |
+| 13 | Rainbow Soft | Multicolor | Soft rainbow span |
+| 14 | Iridescent | Multicolor | Pearlescent multi |
+| 15 | Pastel Bright | SoftBright | Candy pastels |
+| 16 | Hot Magenta | Vivid | Magenta + cyan accents |
+| 17 | Citrus Pop | Vivid | Red → lime citrus |
+| 18 | Aurora Neon | Multicolor | Neon aurora triad |
+| 19 | Candy | Vivid | Pink candy |
+| 20 | Prism | Multicolor | Full prism / rainbow |
+| 21 | Night Ambient | AmbientDark | Wear / night low-luma |
+| last | Micro | AmbientDark | Legacy pin (`microPaletteIndex`) |
+
+Catalog previews pick a generation per engine via `AnimationPalettes.catalogGenerationFor` (mostly vivid/multicolor + soft-bright, with a minority ambient-dark) so the gallery is not one muddy wash. Live TV / phone still honor the user’s Control Plane palette + brightness; Ambient / Wear night can stay on `AmbientDark` moods.
+
 ## Engines (detailed)
 
 ### `domainwarpfbm` — #258 Bruit fbm déformé
@@ -133,7 +167,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/DomainWarpFbmEngine.kt`, `stills/DomainWarpFbmStill.kt`
 
 ### `curlnoisewash` — #259 Lavis bruit curl
@@ -157,7 +191,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CurlNoiseWashEngine.kt`, `stills/CurlNoiseWashStill.kt`
 
 ### `hextruchetflow` — #260 Truchet hexagonal animé
@@ -181,7 +215,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/HexTruchetFlowEngine.kt`, `stills/HexTruchetFlowStill.kt`
 
 ### `fbmridgebands` — #261 Bandes de crêtes fbm
@@ -204,7 +238,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/FbmRidgeBandsEngine.kt`, `stills/FbmRidgeBandsStill.kt`
 
 ### `cosineplasma` — #262 Plasma palette cosinus
@@ -214,7 +248,7 @@ See also: [How to add a shader engine](how-to-add.md).
 - **Enum:** `GenartEngineId.CosinePalettePlasma`
 - **Theme:** `fluids_plasma` (Fluids / plasma)
 - **Pack:** `abstract` (`GenartPackTopics`)
-- **Look:** Classic plasma field colored with an IQ-style cosine palette — smooth, hypnotic color cycling.
+- **Look:** Classic plasma field colored with an IQ-style cosine palette — full-resolution smooth gradients (no cell sampling), hypnotic color cycling.
 - **Summary:** Classic cosine-palette plasma field with soft vignette.
 - **Source / inspiration:** Cosine color palette (Inigo Quilez, publicly documented); plasma field original.
 - **Author:** Arthur (original); palette formula credit IQ
@@ -227,7 +261,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CosinePalettePlasmaEngine.kt`, `stills/CosinePalettePlasmaStill.kt`
 
 ### `softmetaballs` — #263 Métaballes douces
@@ -250,7 +284,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftMetaballsEngine.kt`, `stills/SoftMetaballsStill.kt`
 
 ### `polarwaveplasma` — #264 Plasma ondes polaires
@@ -273,7 +307,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PolarWavePlasmaEngine.kt`, `stills/PolarWavePlasmaStill.kt`
 
 ### `hexraytunnel` — #265 Tunnel hexagonal
@@ -296,7 +330,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/HexRayTunnelEngine.kt`, `stills/HexRayTunnelStill.kt`
 
 ### `softsdforbs` — #266 Orbes SDF fusionnés
@@ -319,7 +353,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftSdfOrbsEngine.kt`, `stills/SoftSdfOrbsStill.kt`
 
 ### `spiralcorridor` — #267 Corridor spiralé
@@ -341,7 +375,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SpiralCorridorEngine.kt`, `stills/SpiralCorridorStill.kt`
 
 ### `polarstartessera` — #268 Tesselle étoile polaire
@@ -364,7 +398,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PolarStarTesseraEngine.kt`, `stills/PolarStarTesseraStill.kt`
 
 ### `diamondpulselattice` — #269 Treillis diamant pulsé
@@ -386,7 +420,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/DiamondPulseLatticeEngine.kt`, `stills/DiamondPulseLatticeStill.kt`
 
 ### `circlepackripple` — #270 Cercles empilés ondulants
@@ -408,7 +442,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CirclePackRippleEngine.kt`, `stills/CirclePackRippleStill.kt`
 
 ### `juliaambientwash` — #271 Lavis Julia ambient
@@ -431,7 +465,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/JuliaAmbientWashEngine.kt`, `stills/JuliaAmbientWashStill.kt`
 
 ### `apollonianglow` — #272 Lueur apollonienne
@@ -453,7 +487,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/ApollonianGlowEngine.kt`, `stills/ApollonianGlowStill.kt`
 
 ### `softorbitdust` — #273 Poussière en orbite
@@ -475,7 +509,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftOrbitDustEngine.kt`, `stills/SoftOrbitDustStill.kt`
 
 ### `glowparticleswarm` — #274 Essaim de particules lumineuses
@@ -497,7 +531,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/GlowParticleSwarmEngine.kt`, `stills/GlowParticleSwarmStill.kt`
 
 ### `ribbonaurorabands` — #275 Rubans d'aurore shader
@@ -519,7 +553,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/RibbonAuroraBandsEngine.kt`, `stills/RibbonAuroraBandsStill.kt`
 
 ### `softgodrays` — #276 Rayons volumétriques doux
@@ -541,7 +575,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftGodRaysEngine.kt`, `stills/SoftGodRaysStill.kt`
 
 ### `nebuladustveil` — #277 Voile de poussière nébuleuse
@@ -562,7 +596,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/NebulaDustVeilEngine.kt`, `stills/NebulaDustVeilStill.kt`
 
 ### `cellularbloom` — #278 Floraison cellulaire
@@ -583,7 +617,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CellularBloomEngine.kt`, `stills/CellularBloomStill.kt`
 
 ### `branchingveinwash` — #279 Lavis de veines branchues
@@ -604,7 +638,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/BranchingVeinWashEngine.kt`, `stills/BranchingVeinWashStill.kt`
 
 ### `softvhswash` — #280 Lavis VHS doux
@@ -625,7 +659,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/SoftVhsWashEngine.kt`, `stills/SoftVhsWashStill.kt`
 
 ### `phosphortrail` — #281 Traînées phosphore CRT
@@ -646,7 +680,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/PhosphorTrailEngine.kt`, `stills/PhosphorTrailStill.kt`
 
 ### `causticlattice` — #282 Treillis de caustiques
@@ -667,7 +701,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/CausticLatticeEngine.kt`, `stills/CausticLatticeStill.kt`
 
 ### `waveinterferencepool` — #283 Bassin d'interférences
@@ -688,7 +722,7 @@ See also: [How to add a shader engine](how-to-add.md).
   - Android TV live: yes (AGSL + fallback)
   - Wear watch face live/ambient: yes (`watchSafe`)
   - Still bake (Auto / WFF): yes
-- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: coarse Canvas grid (CPU). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
+- **Performance:** Live: AGSL `RuntimeShader` on API 33+ (full-screen pass). Fallback: smooth soft-gradient Canvas (no cell grid). Still bake: dedicated Canvas still (Auto / Wear WFF). Prefer **Medium** quality on mid-tier TV; High raises octaves/steps/counts.
 - **Code:** `engines/WaveInterferencePoolEngine.kt`, `stills/WaveInterferencePoolStill.kt`
 
 ## Candidates / skipped (future work)

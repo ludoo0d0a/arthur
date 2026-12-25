@@ -4,7 +4,7 @@ Arthur is ambient art for Android: configure rotations on your phone, then enjoy
 
 Phone is the Control Plane; Auto and TV are the Canvases. One App Shell APK.
 
-Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr/) · Genart ideas: [`docs/roadmap-genart.md`](docs/roadmap-genart.md) · Watch faces: [`watchfaces/README.md`](watchfaces/README.md) ([roadmap](docs/roadmap-watchfaces.md)) · Museum Sources: [`docs/roadmap-museum-sources.md`](docs/roadmap-museum-sources.md) · Street art: [`docs/roadmap-streetart-sources.md`](docs/roadmap-streetart-sources.md) · Royalty-Free Audio: [`docs/roadmap-royalty-free-music-sources.md`](docs/roadmap-royalty-free-music-sources.md) · Roadmap: [`docs/roadmap.md`](docs/roadmap.md)
+Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr/) · Genart ideas: [`docs/roadmap-genart.md`](docs/roadmap-genart.md) · Shader catalog: [`docs/shaders/catalog.md`](docs/shaders/catalog.md) · Watch faces: [`watchfaces/README.md`](watchfaces/README.md) ([roadmap](docs/roadmap-watchfaces.md)) · Museum Sources: [`docs/roadmap-museum-sources.md`](docs/roadmap-museum-sources.md) · Street art: [`docs/roadmap-streetart-sources.md`](docs/roadmap-streetart-sources.md) · Royalty-Free Audio: [`docs/roadmap-royalty-free-music-sources.md`](docs/roadmap-royalty-free-music-sources.md) · Roadmap: [`docs/roadmap.md`](docs/roadmap.md)
 
 ## Modules
 
@@ -21,6 +21,7 @@ Domain language: [`CONTEXT.md`](CONTEXT.md) · Decisions: [`docs/adr/`](docs/adr
 | `:watchfaces:face-silk` | Silk WFF face (`fr.geoking.face.silk`) — [`watchfaces/face-silk/readme.md`](watchfaces/face-silk/readme.md) |
 | `:watchfaces:face-seasons` | Seasons WFF face (`fr.geoking.face.seasons`) — [`watchfaces/face-seasons/readme.md`](watchfaces/face-seasons/readme.md) |
 | `:watchfaces:face-futurist` | Futurist WFF face (`fr.geoking.face.futurist`) — [`watchfaces/face-futurist/readme.md`](watchfaces/face-futurist/readme.md) |
+| `:watchfaces:face-plasma` | Plasma WFF demo face (`fr.geoking.face.plasma`, shader-wave #262) — [`watchfaces/face-plasma/readme.md`](watchfaces/face-plasma/readme.md) |
 
 Watch-face catalog: [`watchfaces/README.md`](watchfaces/README.md). Per-face docs: `watchfaces/face-<slug>/readme.md`.  
 Bake: `./gradlew bakeWffAssets` · screenshots: `./gradlew generateWatchFaceScreenshots` · new face: [`docs/add-a-face.md`](docs/add-a-face.md).

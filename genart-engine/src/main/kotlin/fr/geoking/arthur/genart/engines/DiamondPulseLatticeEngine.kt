@@ -1,0 +1,149 @@
+package fr.geoking.arthur.genart.engines
+
+import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import fr.geoking.arthur.genart.GenartQuality
+import fr.geoking.arthur.genart.TonalPalette
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * Treillis diamant pulsé — Diamond lattice with soft pulse propagation.
+ *
+ * Inspiration: Isometric lattice pattern; original.
+ * License: Original
+ * Theme: geometric_tilings
+ */
+@Composable
+internal fun DiamondPulseLatticeEngine(
+    isActive: Boolean,
+    paletteColors: List<Color>,
+    quality: GenartQuality,
+    brightness: Float,
+    speed: Float,
+    modifier: Modifier = Modifier,
+) {
+    val transition = rememberInfiniteTransition(label = "diamondpulselattice")
+    val t by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween((80000 / speed.coerceAtLeast(0.2f)).toInt(), easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "diamondpulselattice_t",
+    )
+    val c0 = TonalPalette.brightness(paletteColors.getOrElse(0) { Color(0xFFFF2D95) }, brightness)
+    val c1 = TonalPalette.brightness(paletteColors.getOrElse(1) { Color(0xFF00F5FF) }, brightness)
+    val c2 = TonalPalette.brightness(paletteColors.getOrElse(2) { Color(0xFFFFE566) }, brightness)
+    val energy = if (isActive) 1f else 0.55f
+    val scale = when (quality) {
+        GenartQuality.Low -> 4.0f
+        GenartQuality.Medium -> 6.0f
+        GenartQuality.High -> 8.0f
+    }
+    val pulse = when (quality) {
+        GenartQuality.Low -> 0.6f
+        GenartQuality.Medium -> 0.8f
+        GenartQuality.High -> 1.0f
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val shader = remember { RuntimeShader(DIAMOND_PULSE_LATTICE_AGSL) }
+        val brush = remember(shader) { ShaderBrush(shader) }
+        Canvas(modifier = modifier) {
+            shader.setFloatUniform("iResolution", size.width, size.height)
+            shader.setFloatUniform("iTime", t)
+            shader.setFloatUniform("iEnergy", energy)
+            shader.setFloatUniform("iScale", scale)
+            shader.setFloatUniform("iPulse", pulse)
+            shader.setFloatUniform("iColor0", c0.red, c0.green, c0.blue)
+            shader.setFloatUniform("iColor1", c1.red, c1.green, c1.blue)
+            shader.setFloatUniform("iColor2", c2.red, c2.green, c2.blue)
+            drawRect(brush = brush)
+        }
+    } else {
+        DiamondPulseLatticeCpu(
+            t = t,
+            energy = energy,
+            c0 = c0,
+            c1 = c1,
+            c2 = c2,
+            quality = quality,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun DiamondPulseLatticeCpu(
+
+    t: Float,
+    energy: Float,
+    c0: Color,
+    c1: Color,
+    c2: Color,
+    quality: GenartQuality,
+    modifier: Modifier,
+
+) {
+    ShaderWaveSmoothFieldCpu(
+        t = t,
+        energy = energy,
+        c0 = c0,
+        c1 = c1,
+        c2 = c2,
+        quality = quality,
+        modifier = modifier,
+        seed = 4.07f,
+    )
+}
+
+private fun lerpDiamondPulseLattice(a: Color, b: Color, t: Float): Color {
+    val u = t.coerceIn(0f, 1f)
+    return Color(
+        red = a.red + (b.red - a.red) * u,
+        green = a.green + (b.green - a.green) * u,
+        blue = a.blue + (b.blue - a.blue) * u,
+        alpha = 1f,
+    )
+}
+
+internal const val DIAMOND_PULSE_LATTICE_AGSL = """
+uniform float2 iResolution;
+    uniform float iTime;
+    uniform float iEnergy;
+    uniform float iScale;
+    uniform float iPulse;
+    uniform float3 iColor0;
+    uniform float3 iColor1;
+    uniform float3 iColor2;
+
+    half4 main(float2 fragCoord) {
+        float2 uv = fragCoord / iResolution;
+        float2 p = uv * max(iScale, 2.0);
+        float2 g = abs(fract(p) - 0.5);
+        float d = abs(g.x + g.y - 0.5);
+        float pulse = 0.5 + 0.5 * sin(iTime * max(iPulse, 0.2) + (p.x + p.y) * 1.5);
+        float line = smoothstep(0.08, 0.02, d);
+        float3 mid = mix(iColor0, mix(iColor1, iColor2, pulse), line);
+        float3 deep = float3(0.04, 0.045, 0.07);
+        return half4(half3(mix(deep, mid, line * pulse * iEnergy)), 1.0);
+    }
+"""

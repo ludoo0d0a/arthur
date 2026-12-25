@@ -3,6 +3,7 @@ package fr.geoking.arthur.preview
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import fr.geoking.arthur.genart.AnimationPalettes
 import fr.geoking.arthur.genart.GenartCatalog
 import fr.geoking.arthur.genart.GenartStillRenderer
 import org.junit.Assert.assertTrue
@@ -18,6 +19,11 @@ import java.io.File
  * (default: repo `screenshots/`), named `#N-Name.png` from the catalog title.
  *
  * Run: `./gradlew :androidApp:generateGenartScreenshots`
+ *
+ * Optional props:
+ * - `genart.screenshot.engines` — comma list of stable ids (`domainwarpfbm`),
+ *   `genart.*` ids, enum names, or catalog numbers (`258`) to filter.
+ * - `genart.screenshot.slugNames=true` — also write `<id>.png` (for docs catalogs).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,11 +40,19 @@ class GenartPreviewScreenshotTest {
         assertTrue("output dir must exist: $outDir", outDir.isDirectory)
 
         val size = System.getProperty("genart.screenshot.size")?.toIntOrNull() ?: DEFAULT_SIZE
-        val generation = System.getProperty("genart.screenshot.generation")?.toLongOrNull()
+        val baseGeneration = System.getProperty("genart.screenshot.generation")?.toLongOrNull()
             ?: DEFAULT_GENERATION
+        val filter = parseEngineFilter(System.getProperty("genart.screenshot.engines"))
+        val slugNames = System.getProperty("genart.screenshot.slugNames")
+            ?.equals("true", ignoreCase = true) == true
+        // Shader catalog: vary palettes per engine (vivid/multicolor + some ambient-dark).
+        val varyPalettes = System.getProperty("genart.screenshot.varyPalettes")
+            ?.equals("true", ignoreCase = true) == true || slugNames
 
-        val entries = GenartCatalog.entries()
-        assertTrue("expected genart catalog entries", entries.isNotEmpty())
+        val entries = GenartCatalog.entries().filter { entry ->
+            filter == null || matchesFilter(entry, filter)
+        }
+        assertTrue("expected genart catalog entries after filter", entries.isNotEmpty())
 
         var written = 0
         for (entry in entries) {
@@ -46,6 +60,11 @@ class GenartPreviewScreenshotTest {
                 ?: error("Catalog title must be '#N - Name': ${entry.title}")
             val fileName = "#${parsed.number}-${parsed.name}.png"
             val file = File(outDir, fileName)
+            val generation = if (varyPalettes) {
+                AnimationPalettes.catalogGenerationFor(parsed.number, baseGeneration)
+            } else {
+                baseGeneration
+            }
 
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             try {
@@ -61,6 +80,13 @@ class GenartPreviewScreenshotTest {
                         bitmap.compress(Bitmap.CompressFormat.PNG, 92, out),
                     )
                 }
+                if (slugNames) {
+                    val slug = entry.id.removePrefix("genart.").ifEmpty {
+                        entry.engine.name.lowercase()
+                    }
+                    val slugFile = File(outDir, "$slug.png")
+                    file.copyTo(slugFile, overwrite = true)
+                }
             } finally {
                 bitmap.recycle()
             }
@@ -69,6 +95,27 @@ class GenartPreviewScreenshotTest {
         }
         assertTrue("wrote $written previews", written == entries.size)
         println("Wrote $written genart previews → ${outDir.absolutePath}")
+    }
+
+    private fun matchesFilter(entry: fr.geoking.arthur.genart.GenartCatalogEntry, filter: Set<String>): Boolean {
+        val slug = entry.id.removePrefix("genart.")
+        val number = parseTitle(entry.title)?.number?.toString()
+        return entry.id in filter ||
+            slug in filter ||
+            entry.engine.name.lowercase() in filter ||
+            entry.engine.name in filter ||
+            (number != null && number in filter)
+    }
+
+    private fun parseEngineFilter(raw: String?): Set<String>? {
+        if (raw.isNullOrBlank()) return null
+        return raw.split(',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .map { it.removePrefix("genart.") }
+            .flatMap { listOf(it, "genart.$it", it.lowercase()) }
+            .toSet()
+            .ifEmpty { null }
     }
 
     private data class ParsedTitle(val number: Int, val name: String)

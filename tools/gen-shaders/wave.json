@@ -1,0 +1,551 @@
+{
+  "engines": [
+    {
+      "num": 258,
+      "enum": "DomainWarpFbm",
+      "id": "domainwarpfbm",
+      "title": "Bruit fbm d\u00e9form\u00e9",
+      "theme": "noise_flow",
+      "pack": "ABSTRACT",
+      "desc": "Domain-warped fractional Brownian motion clouds with palette mixing.",
+      "inspiration": "Classic domain-warping technique popularized by Inigo Quilez (public articles); original AGSL reimplementation.",
+      "author": "Arthur (original)",
+      "license": "Original (algorithm inspiration only)",
+      "params": [
+        "octaves (quality)",
+        "warpStrength",
+        "speed",
+        "palette colors",
+        "brightness"
+      ],
+      "agsl_kind": "domain_warp"
+    },
+    {
+      "num": 259,
+      "enum": "CurlNoiseWash",
+      "id": "curlnoisewash",
+      "title": "Lavis bruit curl",
+      "theme": "noise_flow",
+      "pack": "ABSTRACT",
+      "desc": "Soft curl-noise derived flow field visualized as flowing ribbons.",
+      "inspiration": "Curl noise (Bridson / Stam-style); original ambient visualization.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "density (quality)",
+        "curlScale",
+        "speed",
+        "palette",
+        "brightness"
+      ],
+      "agsl_kind": "curl_noise"
+    },
+    {
+      "num": 260,
+      "enum": "HexTruchetFlow",
+      "id": "hextruchetflow",
+      "title": "Truchet hexagonal anim\u00e9",
+      "theme": "noise_flow",
+      "pack": "GEOMETRY",
+      "desc": "Animated hexagonal Truchet arcs with slow palette cycling.",
+      "inspiration": "Truchet tiling (classic public-domain pattern); hexagonal variant original.",
+      "author": "Arthur (original)",
+      "license": "Original / public-domain pattern",
+      "params": [
+        "cellScale (quality)",
+        "stroke",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "hex_truchet"
+    },
+    {
+      "num": 261,
+      "enum": "FbmRidgeBands",
+      "id": "fbmridgebands",
+      "title": "Bandes de cr\u00eates fbm",
+      "theme": "noise_flow",
+      "pack": "ABSTRACT",
+      "desc": "Ridged fbm bands drifting gently \u2014 terrain-like abstract wash.",
+      "inspiration": "Ridged multifractal noise (Musgrave-style); original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "octaves",
+        "ridgeSharpness",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "ridge_fbm"
+    },
+    {
+      "num": 262,
+      "enum": "CosinePalettePlasma",
+      "id": "cosineplasma",
+      "title": "Plasma palette cosinus",
+      "theme": "fluids_plasma",
+      "pack": "ABSTRACT",
+      "desc": "Classic cosine-palette plasma field with soft vignette.",
+      "inspiration": "Cosine color palette (Inigo Quilez, publicly documented); plasma field original.",
+      "author": "Arthur (original); palette formula credit IQ",
+      "license": "Original (IQ palette formula is widely shared/public)",
+      "params": [
+        "frequency",
+        "palette a/b/c/d from colors",
+        "speed",
+        "brightness"
+      ],
+      "agsl_kind": "cosine_plasma"
+    },
+    {
+      "num": 263,
+      "enum": "SoftMetaballs",
+      "id": "softmetaballs",
+      "title": "M\u00e9taballes douces",
+      "theme": "fluids_plasma",
+      "pack": "ABSTRACT",
+      "desc": "Blended soft metaballs drifting in a dark field.",
+      "inspiration": "Classic metaball implicit surfaces (Blinn); original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "ballCount (quality)",
+        "blendK",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "metaballs"
+    },
+    {
+      "num": 264,
+      "enum": "PolarWavePlasma",
+      "id": "polarwaveplasma",
+      "title": "Plasma ondes polaires",
+      "theme": "fluids_plasma",
+      "pack": "ABSTRACT",
+      "desc": "Polar-coordinate plasma rings with slow breathing.",
+      "inspiration": "Polar plasma demoscene classic; original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "rings (quality)",
+        "twist",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "polar_plasma"
+    },
+    {
+      "num": 265,
+      "enum": "HexRayTunnel",
+      "id": "hexraytunnel",
+      "title": "Tunnel hexagonal",
+      "theme": "tunnels_raymarch",
+      "pack": "PLANETS",
+      "desc": "Perspective hexagonal tunnel with soft neon edges (ambient-safe).",
+      "inspiration": "Classic demoscene tunnel; original AGSL (not a Shadertoy port).",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "sides",
+        "fog",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "hex_tunnel"
+    },
+    {
+      "num": 266,
+      "enum": "SoftSdfOrbs",
+      "id": "softsdforbs",
+      "title": "Orbes SDF fusionn\u00e9s",
+      "theme": "tunnels_raymarch",
+      "pack": "MATERIAL",
+      "desc": "Soft-min SDF orb union with cheap raymarch lighting.",
+      "inspiration": "IQ SDF primitives + smooth-min (public articles); original scene.",
+      "author": "Arthur (original)",
+      "license": "Original (algorithm inspiration IQ)",
+      "params": [
+        "orbCount",
+        "smoothK",
+        "maxSteps (quality)",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "sdf_orbs"
+    },
+    {
+      "num": 267,
+      "enum": "SpiralCorridor",
+      "id": "spiralcorridor",
+      "title": "Corridor spiral\u00e9",
+      "theme": "tunnels_raymarch",
+      "pack": "PLANETS",
+      "desc": "Spiral corridor / wormhole wash with soft depth fog.",
+      "inspiration": "Spiral tunnel demoscene motif; original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "twist",
+        "fog",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "spiral_corridor"
+    },
+    {
+      "num": 268,
+      "enum": "PolarStarTessera",
+      "id": "polarstartessera",
+      "title": "Tesselle \u00e9toile polaire",
+      "theme": "geometric_tilings",
+      "pack": "GEOMETRY",
+      "desc": "Polar star tessellation with breathing stroke weight.",
+      "inspiration": "Polar repetition / kaleidoscope math; original.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "segments (quality)",
+        "stroke",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "polar_star"
+    },
+    {
+      "num": 269,
+      "enum": "DiamondPulseLattice",
+      "id": "diamondpulselattice",
+      "title": "Treillis diamant puls\u00e9",
+      "theme": "geometric_tilings",
+      "pack": "GEOMETRY",
+      "desc": "Diamond lattice with soft pulse propagation.",
+      "inspiration": "Isometric lattice pattern; original.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "cellScale",
+        "pulseSpeed",
+        "palette",
+        "brightness"
+      ],
+      "agsl_kind": "diamond_lattice"
+    },
+    {
+      "num": 270,
+      "enum": "CirclePackRipple",
+      "id": "circlepackripple",
+      "title": "Cercles empil\u00e9s ondulants",
+      "theme": "geometric_tilings",
+      "pack": "GEOMETRY",
+      "desc": "Animated circle-pack cells with ripple phase offsets.",
+      "inspiration": "Circle packing aesthetic; original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "density (quality)",
+        "ripple",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "circle_pack"
+    },
+    {
+      "num": 271,
+      "enum": "JuliaAmbientWash",
+      "id": "juliaambientwash",
+      "title": "Lavis Julia ambient",
+      "theme": "fractals",
+      "pack": "ABSTRACT",
+      "desc": "Soft ambient Julia-set orbit wash (low iteration, palette-mapped).",
+      "inspiration": "Julia set mathematics (public domain); original soft ambient mapping \u2014 not a Shadertoy port.",
+      "author": "Arthur (original)",
+      "license": "Original / public-domain math",
+      "params": [
+        "iterations (quality)",
+        "cParam drift",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "julia_wash"
+    },
+    {
+      "num": 272,
+      "enum": "ApollonianGlow",
+      "id": "apollonianglow",
+      "title": "Lueur apollonienne",
+      "theme": "fractals",
+      "pack": "GEOMETRY",
+      "desc": "Soft Apollonian-gasket style circle inversions as ambient glow.",
+      "inspiration": "Apollonian gasket (classic geometry); original soft glow render.",
+      "author": "Arthur (original)",
+      "license": "Original / public-domain math",
+      "params": [
+        "depth (quality)",
+        "glow",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "apollonian"
+    },
+    {
+      "num": 273,
+      "enum": "SoftOrbitDust",
+      "id": "softorbitdust",
+      "title": "Poussi\u00e8re en orbite",
+      "theme": "particles",
+      "pack": "PLANETS",
+      "desc": "Soft dust particles on elliptical orbits with trail glow.",
+      "inspiration": "Orbital particle systems; original Canvas/AGSL hybrid-friendly still.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "count (quality)",
+        "orbitEccentricity",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "orbit_dust"
+    },
+    {
+      "num": 274,
+      "enum": "GlowParticleSwarm",
+      "id": "glowparticleswarm",
+      "title": "Essaim de particules lumineuses",
+      "theme": "particles",
+      "pack": "LIGHT",
+      "desc": "Gentle glowing particle swarm with shared wind scalar.",
+      "inspiration": "Flocking / noise-driven particles; original.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "count (quality)",
+        "glowRadius",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "particle_swarm"
+    },
+    {
+      "num": 275,
+      "enum": "RibbonAuroraBands",
+      "id": "ribbonaurorabands",
+      "title": "Rubans d'aurore shader",
+      "theme": "light_aurora",
+      "pack": "WEATHER",
+      "desc": "Vertical aurora ribbons via layered sine + noise (AGSL).",
+      "inspiration": "Aurora ribbon techniques common in demoscene; original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "bandCount (quality)",
+        "noiseOctaves",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "aurora_ribbons"
+    },
+    {
+      "num": 276,
+      "enum": "SoftGodRays",
+      "id": "softgodrays",
+      "title": "Rayons volum\u00e9triques doux",
+      "theme": "light_aurora",
+      "pack": "LIGHT",
+      "desc": "Soft volumetric god-rays from an off-center light disc.",
+      "inspiration": "Radial god-ray / light-shaft approximation; original.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "rayCount (quality)",
+        "spread",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "god_rays"
+    },
+    {
+      "num": 277,
+      "enum": "NebulaDustVeil",
+      "id": "nebuladustveil",
+      "title": "Voile de poussi\u00e8re n\u00e9buleuse",
+      "theme": "light_aurora",
+      "pack": "PLANETS",
+      "desc": "Layered nebula dust veil with slow parallax noise.",
+      "inspiration": "FBM nebula washes; original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "layers (quality)",
+        "parallax",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "nebula_veil"
+    },
+    {
+      "num": 278,
+      "enum": "CellularBloom",
+      "id": "cellularbloom",
+      "title": "Floraison cellulaire",
+      "theme": "organic",
+      "pack": "NATURE",
+      "desc": "Soft cellular/Worley bloom growing and fading.",
+      "inspiration": "Worley cellular noise (Steven Worley, 1996 \u2014 algorithm); original visualization.",
+      "author": "Arthur (original)",
+      "license": "Original (Worley algorithm is a published technique)",
+      "params": [
+        "cellScale",
+        "bloom",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "cellular_bloom"
+    },
+    {
+      "num": 279,
+      "enum": "BranchingVeinWash",
+      "id": "branchingveinwash",
+      "title": "Lavis de veines branchues",
+      "theme": "organic",
+      "pack": "NATURE",
+      "desc": "Branching vein-like noise field (ambient organic).",
+      "inspiration": "Space colonization / vein aesthetics; original soft noise field (not a Physarum sim).",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "branchDensity",
+        "thickness",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "vein_wash"
+    },
+    {
+      "num": 280,
+      "enum": "SoftVhsWash",
+      "id": "softvhswash",
+      "title": "Lavis VHS doux",
+      "theme": "retro_crt",
+      "pack": "VINTAGE",
+      "desc": "Gentle VHS chroma drift + soft scan \u2014 no strobe/flash (Auto/TV safe).",
+      "inspiration": "VHS aesthetic (public domain look); original soft implementation.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "chromaDrift",
+        "scanOpacity",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "vhs_wash"
+    },
+    {
+      "num": 281,
+      "enum": "PhosphorTrail",
+      "id": "phosphortrail",
+      "title": "Tra\u00een\u00e9es phosphore CRT",
+      "theme": "retro_crt",
+      "pack": "VINTAGE",
+      "desc": "Phosphor decay trails on a dark CRT-like field.",
+      "inspiration": "CRT phosphor persistence look; original.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "trailLength",
+        "glow",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "phosphor"
+    },
+    {
+      "num": 282,
+      "enum": "CausticLattice",
+      "id": "causticlattice",
+      "title": "Treillis de caustiques",
+      "theme": "water_caustics",
+      "pack": "WATER",
+      "desc": "Animated caustic lattice via summed sines (pool-floor look).",
+      "inspiration": "Classic water caustic approximation (sum-of-sines); original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "waveCount (quality)",
+        "scale",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "caustic_lattice"
+    },
+    {
+      "num": 283,
+      "enum": "WaveInterferencePool",
+      "id": "waveinterferencepool",
+      "title": "Bassin d'interf\u00e9rences",
+      "theme": "water_caustics",
+      "pack": "WATER",
+      "desc": "Multi-source circular wave interference on a pool surface.",
+      "inspiration": "Wave interference physics (public domain); original AGSL.",
+      "author": "Arthur (original)",
+      "license": "Original",
+      "params": [
+        "sources (quality)",
+        "wavelength",
+        "speed",
+        "palette"
+      ],
+      "agsl_kind": "wave_pool"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "lygia-fbm-port",
+      "theme": "noise_flow",
+      "reason": "SKIPPED",
+      "note": "LYGIA library is Prosperity License (non-commercial). Do not port LYGIA source into Arthur. Reimplement algorithms from first principles instead (as DomainWarpFbm / CurlNoiseWash do)."
+    },
+    {
+      "id": "shadertoy-default-cc-by-nc-sa",
+      "theme": "various",
+      "reason": "SKIPPED",
+      "note": "Shadertoy default license is CC BY-NC-SA \u2014 incompatible with commercial Play distribution. Only use Shadertoy when the author explicitly set a permissive license, or reimplement from algorithm description with inspiration credit."
+    },
+    {
+      "id": "openshaders-curated",
+      "theme": "various",
+      "reason": "CANDIDATE",
+      "note": "https://github.com/openshaders/openshaders \u2014 audit per-file licenses before porting."
+    },
+    {
+      "id": "book-of-shaders",
+      "theme": "noise_flow",
+      "reason": "CANDIDATE",
+      "note": "The Book of Shaders examples (Patricio Gonzalez Vivo / Jen Lowe) \u2014 check per-example license; many teaching snippets are freely shareable but verify before shipping."
+    },
+    {
+      "id": "iq-articles",
+      "theme": "various",
+      "reason": "CANDIDATE",
+      "note": "Further IQ article techniques (SDF ops, soft shadows, ambient occlusion) for future AGSL engines."
+    },
+    {
+      "id": "radiant-shaders",
+      "theme": "various",
+      "reason": "CANDIDATE",
+      "note": "https://radiant-shaders.com/ \u2014 verify licenses before any direct port."
+    },
+    {
+      "id": "shaders-com",
+      "theme": "various",
+      "reason": "CANDIDATE",
+      "note": "https://shaders.com/ \u2014 marketplace/community; license varies per asset."
+    },
+    {
+      "id": "steamtinkerlaunch-list",
+      "theme": "various",
+      "reason": "CANDIDATE",
+      "note": "https://github.com/sonic2kk/steamtinkerlaunch/wiki/Shader-Repositories \u2014 pointer list for future audits."
+    }
+  ]
+}

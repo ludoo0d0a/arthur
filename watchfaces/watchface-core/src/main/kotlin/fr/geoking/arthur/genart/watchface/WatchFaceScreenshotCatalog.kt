@@ -47,9 +47,10 @@ object WatchFaceScreenshotCatalog {
             slug = "aurora",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.Aurora,
-                paletteGenerations = listOf(13L, 2L, 3L, 5L, 8L),
+                // Indices must match AnimationPalettes (0 Ocean, 2 Ice, 3 Teal Mist, …).
+                paletteGenerations = listOf(0L, 2L, 3L, 18L, 1L),
             ),
-            paletteLabels = listOf("Ocean", "Ice", "Teal Mist", "Aurora Glow", "Deep Sea"),
+            paletteLabels = listOf("Ocean", "Ice", "Teal Mist", "Aurora Neon", "Deep Blue"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
@@ -85,7 +86,7 @@ object WatchFaceScreenshotCatalog {
                     GenartEngineId.PlasmaNova,
                     GenartEngineId.Superdrive,
                 ),
-                paletteGenerations = listOf(13L, 3L, 5L),
+                paletteGenerations = listOf(0L, 3L, 12L),
             ),
             paletteLabels = listOf(
                 "Lit Lattice", "Plasma Nova", "Superdrive",
@@ -177,9 +178,9 @@ object WatchFaceScreenshotCatalog {
             slug = "silk",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.SilkFolds,
-                paletteGenerations = listOf(9L, 10L, 11L, 12L, 13L),
+                paletteGenerations = listOf(9L, 10L, 11L, 21L, 15L),
             ),
-            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate", "Midnight Silk", "Champagne"),
+            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate", "Night Ambient", "Pastel Bright"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Violet", "#ffede9fe", "#ffc4b5fd", "#ffede9fe"),
@@ -203,6 +204,40 @@ object WatchFaceScreenshotCatalog {
                 swatch("Warm Gray", "#ffe7e5e4")
             ),
         ),
+        // Demo face for shader-wave Wear/WFF bake (CosinePalettePlasma, FrameSequence).
+        Entry(
+            slug = "plasma",
+            config = GenartWatchFaceConfig(
+                engineId = GenartEngineId.CosinePalettePlasma,
+                // Vivid interactive palettes + Night Ambient for AOD-friendly option.
+                paletteGenerations = listOf(12L, 0L, 18L, 20L, 21L),
+            ),
+            paletteLabels = listOf(
+                "Neon Spectrum", "Ocean", "Aurora Neon", "Prism", "Night Ambient",
+            ),
+            clockColors = listOf(
+                softWhite(),
+                ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
+                ClockColorOption("Ocean", "#ff67e8f9", "#ff22d3ee", "#ff67e8f9"),
+                ClockColorOption("Neon Pink", "#fff472b6", "#ffec4899", "#fff472b6"),
+                ClockColorOption("Soft Gold", "#fffde68a", "#fffbbf24", "#fffde68a"),
+                swatch("Pearl", "#fff8fafc"),
+                swatch("Silver", "#ffe2e8f0"),
+                swatch("Slate", "#ffcbd5e1"),
+                swatch("Cyan", "#ff22d3ee"),
+                swatch("Magenta", "#ffe879f9"),
+                swatch("Violet", "#ffc4b5fd"),
+                swatch("Lime", "#ffbef264"),
+                swatch("Orange", "#fffdba74"),
+                swatch("Rose", "#fffda4af"),
+                swatch("Sky", "#ff93c5fd"),
+                swatch("Teal", "#ff5eead4"),
+                swatch("Cream", "#fffef3c7"),
+                swatch("Amber", "#fffbbf24"),
+                swatch("Indigo", "#ffa5b4fc"),
+                swatch("Mint", "#ffd1fae5")
+            ),
+        ),
         Entry(
             slug = "seasons",
             config = GenartWatchFaceConfig(
@@ -213,7 +248,7 @@ object WatchFaceScreenshotCatalog {
                     GenartEngineId.SeasonAutumnWash,
                     GenartEngineId.SeasonWinterWash,
                 ),
-                paletteGenerations = listOf(7L, 8L, 12L, 3L),
+                paletteGenerations = listOf(7L, 5L, 4L, 3L),
             ),
             paletteLabels = listOf("Spring", "Summer", "Autumn", "Winter"),
             clockColors = listOf(

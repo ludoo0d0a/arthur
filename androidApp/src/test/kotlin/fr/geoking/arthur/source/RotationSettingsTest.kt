@@ -96,6 +96,19 @@ class RotationSettingsTest {
     }
 
     @Test
+    fun tvTargetFps_defaultsTo30AndPersists() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("arthur_rotation", Context.MODE_PRIVATE).edit().clear().commit()
+        val settings = RotationSettings(context)
+        assertEquals(RotationSettings.DEFAULT_TV_TARGET_FPS, settings.tvTargetFps.value)
+        settings.setTvTargetFps(60)
+        assertEquals(60, settings.tvTargetFps.value)
+        assertEquals(60, RotationSettings(context).tvTargetFps.value)
+        settings.setTvTargetFps(45) // rejected → default 30 (same pattern as intervals)
+        assertEquals(RotationSettings.DEFAULT_TV_TARGET_FPS, settings.tvTargetFps.value)
+    }
+
+    @Test
     fun recentStillRing_keepsMostRecentFirstAndCaps() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("arthur_rotation", Context.MODE_PRIVATE).edit().clear().commit()

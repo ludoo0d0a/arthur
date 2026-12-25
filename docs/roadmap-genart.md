@@ -30,7 +30,9 @@ Local visual-improvement kit (Ollama + PNG/MP4 before/after): [genart-ollama.md]
 | Look | `us_vintage` |
 | Heavy / special | `storm_strobe` (**phone-only** — `autoSafe`/`tvDreamSafe` false), `physarum`, `reactions` (AGSL + Canvas fallback; **not Auto**) |
 
-**Waves 1–4 status:** Animals + ambient exclusive repartition + mobility/US Vintage + heavy packs **shipped** (catalog ~254; `maxGenart` 300).
+**Waves 1–4 status:** Animals + ambient exclusive repartition + mobility/US Vintage + heavy packs **shipped**.
+
+**Shader wave (AGSL):** +26 themed engines (`#258`–`#283`) — see [`docs/shaders/catalog.md`](shaders/catalog.md). Catalog ~284; `maxGenart` / `MAX_GENART` **350**.
 
 ## Optional Ambient ideas (may seed Light / Coast / Interior / …)
 
@@ -79,9 +81,8 @@ Shipping an engine means:
    `:genart-engine` is Android-only and `:shared` can't depend on it, so the two stay in sync by hand.
 5. Assign the id to exactly one category `*_IDS` in `GenartPackTopics`.
 
-`FreeTierLimits.maxGenart` / `StockPhotoSettings.MAX_GENART` (bumped to 300 with Animals /
-~168 engines; headroom for ambient + mobility waves) are sized to "cover the full shipped
-catalog" — bump both together again once the count gets within ~5 of the ceiling.
+`FreeTierLimits.maxGenart` / `StockPhotoSettings.MAX_GENART` (currently **350**) are sized to
+cover the full shipped catalog — bump both together again once the count gets within ~5 of the ceiling.
 
 ## Realism upgrades (rendering techniques)
 

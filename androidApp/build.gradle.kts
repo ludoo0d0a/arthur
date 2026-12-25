@@ -285,6 +285,11 @@ val genartScreenshotOutputDir =
         .dir("screenshots")
         .asFile.absolutePath
 
+val shaderCatalogPreviewOutputDir =
+    rootProject.layout.projectDirectory
+        .dir("docs/shaders/previews")
+        .asFile.absolutePath
+
 val fractalScreenshotOutputDir =
     rootProject.layout.projectDirectory
         .dir("screenshots/fractal")
@@ -293,6 +298,14 @@ val fractalScreenshotOutputDir =
 val genartPreviewFramesOutputDir =
     rootProject.layout.projectDirectory
         .dir("screenshots/genart-frames")
+        .asFile.absolutePath
+
+val shaderWaveTvPerfOutputDir =
+    layout.buildDirectory.dir("shaderwave-tv-perf").get().asFile.absolutePath
+
+val shaderWaveTvPerfDocsDir =
+    rootProject.layout.projectDirectory
+        .dir("docs/shaders")
         .asFile.absolutePath
 
 fun resolveScreenshotLocales(): String {
@@ -310,9 +323,12 @@ afterEvaluate {
     val framedOnly = screenshotTasks.any { it.contains("generatePhoneScreenshotsFramed") }
     val screenOnly =
         !framedOnly && screenshotTasks.any { it.contains("generatePhoneScreenshots") }
-    val genartOnly = screenshotTasks.any { it.contains("generateGenartScreenshots") }
+    val shaderCatalogOnly = screenshotTasks.any { it.contains("generateShaderCatalogPreviews") }
+    val genartOnly =
+        !shaderCatalogOnly && screenshotTasks.any { it.contains("generateGenartScreenshots") }
     val fractalOnly = screenshotTasks.any { it.contains("generateFractalScreenshots") }
     val genartFramesOnly = screenshotTasks.any { it.contains("generateGenartPreviewFrames") }
+    val measureTvPerf = screenshotTasks.any { it.contains("measureShaderTvPerf") }
 
     if (framedOnly) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
@@ -338,19 +354,38 @@ afterEvaluate {
             systemProperty("roborazzi.test.compare", "false")
         }
     }
-    if (genartOnly) {
+    if (genartOnly || shaderCatalogOnly) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
                 includeTestsMatching("fr.geoking.arthur.preview.GenartPreviewScreenshotTest")
             }
-            systemProperty("screenshot.outputDir", genartScreenshotOutputDir)
+            systemProperty(
+                "screenshot.outputDir",
+                if (shaderCatalogOnly) shaderCatalogPreviewOutputDir else genartScreenshotOutputDir,
+            )
             systemProperty(
                 "genart.screenshot.size",
-                (findProperty("genartScreenshotSize") as String?) ?: "720",
+                (findProperty("genartScreenshotSize") as String?)
+                    ?: if (shaderCatalogOnly) "480" else "720",
             )
             systemProperty(
                 "genart.screenshot.generation",
                 (findProperty("genartScreenshotGeneration") as String?) ?: "7",
+            )
+            systemProperty(
+                "genart.screenshot.engines",
+                (findProperty("genartScreenshotEngines") as String?)
+                    ?: if (shaderCatalogOnly) {
+                        // Shader wave #258–#283 (docs/shaders catalog)
+                        (258..283).joinToString(",")
+                    } else {
+                        ""
+                    },
+            )
+            systemProperty(
+                "genart.screenshot.slugNames",
+                (findProperty("genartScreenshotSlugNames") as String?)
+                    ?: if (shaderCatalogOnly) "true" else "false",
             )
         }
     }
@@ -398,7 +433,22 @@ afterEvaluate {
             )
         }
     }
-    if (!framedOnly && !screenOnly && !genartOnly && !fractalOnly && !genartFramesOnly) {
+    if (measureTvPerf) {
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.genart.ShaderWaveTvPerfTest")
+            }
+            systemProperty("shaderwave.tvperf.outputDir", shaderWaveTvPerfOutputDir)
+            systemProperty("shaderwave.tvperf.docsDir", shaderWaveTvPerfDocsDir)
+            (findProperty("shaderWaveTvPerfFrames") as String?)?.let {
+                systemProperty("shaderwave.tvperf.frames", it)
+            }
+            maxHeapSize = "4g"
+        }
+    }
+    if (!framedOnly && !screenOnly && !genartOnly && !shaderCatalogOnly && !fractalOnly &&
+        !genartFramesOnly && !measureTvPerf
+    ) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
                 excludeTestsMatching("fr.geoking.arthur.preview.*")
@@ -456,7 +506,17 @@ tasks.register("generateGenartScreenshots") {
     group = "screenshots"
     description =
         "Bakes genart still previews to screenshots/#N-Name.png " +
-            "(-PgenartScreenshotSize=720, -PgenartScreenshotGeneration=7)"
+            "(-PgenartScreenshotSize=720, -PgenartScreenshotGeneration=7, " +
+            "-PgenartScreenshotEngines=aurora,258)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("generateShaderCatalogPreviews") {
+    group = "screenshots"
+    description =
+        "Bakes shader-wave stills (#258–#283 by default) into docs/shaders/previews/ " +
+            "as #N-Name.png + <id>.png (-PgenartScreenshotSize=480, " +
+            "-PgenartScreenshotEngines=domainwarpfbm,258)"
     dependsOn("testFullDebugUnitTest")
 }
 
@@ -474,6 +534,14 @@ tasks.register("generateGenartPreviewFrames") {
         "Bakes genart PNG frame sequences to screenshots/genart-frames/frames/<id>/ " +
             "(-PgenartVideoSize=720 -PgenartVideoFps=12 -PgenartVideoSeconds=4 " +
             "-PgenartVideoEngines=aurora,clouds)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("measureShaderTvPerf") {
+    group = "verification"
+    description =
+        "Measure Canvas still-bake ms for shader-wave engines at 1080p/4K × Low/Med/High; " +
+            "writes docs/shaders/tv-perf.{tsv,md} (-PshaderWaveTvPerfFrames=3)"
     dependsOn("testFullDebugUnitTest")
 }
 

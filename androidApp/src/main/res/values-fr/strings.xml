@@ -244,6 +244,11 @@
     <string name="rotation_interval_phone">Téléphone</string>
     <string name="rotation_interval_tv">Android TV</string>
     <string name="rotation_interval_auto">Android Auto</string>
+    <string name="settings_tv_target_fps">Cadence genart TV</string>
+    <string name="settings_tv_target_fps_subtitle">Cadence d’animation cible pour le genart en direct sur Android TV. La qualité adaptative baisse encore la résolution si les images sont trop lentes.</string>
+    <string name="settings_tv_target_fps_value">%1$d im/s</string>
+    <string name="settings_tv_target_fps_30_hint">Par défaut — plus stable sur les puces TV courantes</string>
+    <string name="settings_tv_target_fps_60_hint">Plus fluide si le GPU TV tient la cadence</string>
     <string name="settings_wifi_only_stills">Photos en Wi‑Fi uniquement</string>
     <string name="settings_wifi_only_stills_subtitle">Hors Wi‑Fi, utiliser uniquement les images en cache</string>
     <string name="settings_image_cache">Cache d’images</string>

@@ -78,6 +78,8 @@ fun ArtworkRenderer(
     isActive: Boolean,
     modifier: Modifier = Modifier,
     quality: GenartQuality = GenartQuality.High,
+    targetFps: Int? = null,
+    adaptiveQuality: Boolean = false,
     onDisplayReady: (() -> Unit)? = null,
     onStillFailed: (() -> Unit)? = null,
     silentFailure: Boolean = false,
@@ -99,6 +101,8 @@ fun ArtworkRenderer(
                             isActive = isActive,
                             quality = quality,
                             paletteColors = palette,
+                            targetFps = targetFps,
+                            adaptiveQuality = adaptiveQuality,
                         )
                     } else if (!artwork.localPath.isNullOrBlank() || !artwork.remoteUrl.isNullOrBlank()) {
                         RemoteStillImage(

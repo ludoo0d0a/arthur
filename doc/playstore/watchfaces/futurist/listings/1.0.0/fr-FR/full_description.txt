@@ -1,6 +1,6 @@
 Genart Futurist est un cadran Wear OS pensé pour la batterie, à partir d’art génératif.
 
-Des grilles sci-fi et des plasma dérivent sur le cadran. Trois fonds (Lit Lattice, Plasma Nova, Superdrive), avec des couleurs de HUD accordées à l’art, lisibles en blocs d’heures et barres de minutes et secondes. La palette suit le thème du fond par défaut, avec aussi Ice, Violet, Gold et Silver. Une option Format peut afficher l’heure numérique en bas.
+Des grilles sci-fi et des plasmas dérivent sur le cadran. Trois fonds (Grille lumineuse, Plasma nova, Superdrive), avec des couleurs accordées à l’art, lisibles en blocs d’heures et barres de minutes et secondes. La palette suit le Thème du fond par défaut, avec aussi Glace, Violet, Or et Argent. L’option Format bascule entre Blocs et Numérique.
 
 Le mode ambient fige une image atténuée avec une heure lisible. Pas de compte, pas de pub, pas de compagnon requis.
 

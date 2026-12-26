@@ -18,7 +18,7 @@ Indigo clouds through a night-sky dial.
 
 Palettes: **Indigo Night · Soft Violet · Deep Blue · Cosmic Dust · Blue Haze**.
 
-Shared editor: 5 time positions · Device / 12-hour / 24-hour · Digital / Analog · type size · 20 theme time colors (Soft White, Indigo, Violet, Deep Blue, Soft Pink, …) · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · Flavors **Digital / Digital Bold / Analog**.
+Shared editor: 5 time positions · System / 12-hour / 24-hour · Digital / Analog · text size · 20 theme time colors (Soft White, Indigo, Violet, Deep Blue, Soft Pink, …) · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · presets **Digital / Digital Bold / Analog**.
 
 ## Play
 

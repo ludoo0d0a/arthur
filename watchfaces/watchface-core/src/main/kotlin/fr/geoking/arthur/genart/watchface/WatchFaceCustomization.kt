@@ -6,8 +6,8 @@ package fr.geoking.arthur.genart.watchface
  * Face AABs stay resource-only; these IDs / layout tokens drive the shared
  * [watchfaces/wff/watchface.template.xml] and per-face catalog defaults.
  *
- * Axes: genart palette · time position · time format · digital/analog · type size ·
- * clock color (theme ColorConfiguration) · clock font style · Flavors.
+ * Axes: genart palette · time position · time format · digital/analog · text size ·
+ * clock color (theme ColorConfiguration) · clock font style · Flavors (presets).
  */
 object WatchFaceCustomization {
 
@@ -28,7 +28,7 @@ object WatchFaceCustomization {
     /** WFF [ListConfiguration] id — digital (numeric) vs analog hands. */
     const val CFG_DISPLAY_STYLE: String = "displayStyle"
 
-    /** WFF [ListConfiguration] id — digital type size. */
+    /** WFF [ListConfiguration] id — digital text size. */
     const val CFG_TYPE_SCALE: String = "typeScale"
 
     /** WFF [ColorConfiguration] id — time / hand colors (theme suggestions). */

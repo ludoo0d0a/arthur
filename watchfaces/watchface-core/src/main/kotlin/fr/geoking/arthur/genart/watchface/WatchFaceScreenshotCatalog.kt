@@ -50,7 +50,8 @@ object WatchFaceScreenshotCatalog {
                 // Indices must match AnimationPalettes (0 Ocean, 2 Ice, 3 Teal Mist, …).
                 paletteGenerations = listOf(0L, 2L, 3L, 18L, 1L),
             ),
-            paletteLabels = listOf("Ocean", "Ice", "Teal Mist", "Aurora Neon", "Deep Blue"),
+            // Face-facing names (plain wording); index 18/1 map to AnimationPalettes Aurora Neon / Deep Blue.
+            paletteLabels = listOf("Ocean", "Ice", "Teal Mist", "Aurora Glow", "Deep Sea"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Ice", "#ffe0f2fe", "#ffbae6fd", "#ffe0f2fe"),
@@ -180,7 +181,8 @@ object WatchFaceScreenshotCatalog {
                 engineId = GenartEngineId.SilkFolds,
                 paletteGenerations = listOf(9L, 10L, 11L, 21L, 15L),
             ),
-            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate", "Night Ambient", "Pastel Bright"),
+            // Index 21/15 = AnimationPalettes Night Ambient / Pastel Bright — show plain face names.
+            paletteLabels = listOf("Soft Violet", "Rose Dusk", "Slate", "Midnight Silk", "Champagne"),
             clockColors = listOf(
                 softWhite(),
                 ClockColorOption("Violet", "#ffede9fe", "#ffc4b5fd", "#ffede9fe"),
@@ -209,11 +211,11 @@ object WatchFaceScreenshotCatalog {
             slug = "plasma",
             config = GenartWatchFaceConfig(
                 engineId = GenartEngineId.CosinePalettePlasma,
-                // Vivid interactive palettes + Night Ambient for AOD-friendly option.
+                // Vivid interactive palettes + Soft Night (AnimationPalettes Night Ambient) for AOD.
                 paletteGenerations = listOf(12L, 0L, 18L, 20L, 21L),
             ),
             paletteLabels = listOf(
-                "Neon Spectrum", "Ocean", "Aurora Neon", "Prism", "Night Ambient",
+                "Neon Spectrum", "Ocean", "Aurora Neon", "Prism", "Soft Night",
             ),
             clockColors = listOf(
                 softWhite(),

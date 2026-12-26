@@ -1,6 +1,6 @@
 # Genart Seasons
 
-Spring, summer, autumn, and winter washes with weather and Flavors.
+Spring, summer, autumn, and winter washes with weather and presets.
 
 [Catalog](../README.md) · Seasons template
 
@@ -18,9 +18,9 @@ Spring, summer, autumn, and winter washes with weather and Flavors.
 
 Palettes: **Spring · Summer · Autumn · Winter**.
 
-Same clock axes as the shared faces (position, 12/24, Digital / Analog, type size, 20 season-tied time colors, fonts). Flavors: **Spring Digital · Autumn Digital · Winter Analog**.
+Same clock axes as the shared faces (position, 12/24, Digital / Analog, text size, 20 season-tied time colors, fonts). Presets: **Spring Digital · Autumn Digital · Winter Analog**.
 
-Extras: `[WEATHER.*]` strip · season name under the complication · one `SHORT_TEXT` complication slot (defaults: sunrise/sunset, steps, unread notifications per Flavor).
+Extras: `[WEATHER.*]` strip · season name under the complication · one `SHORT_TEXT` complication slot (defaults: sunrise/sunset, steps, unread notifications per preset).
 
 ## Play
 
@@ -43,7 +43,7 @@ Store listing is still in init.
 |:------:|:------:|:------:|:------:|
 | ![Spring](src/main/res/drawable-nodpi/prev_palette_0.png) | ![Summer](src/main/res/drawable-nodpi/prev_palette_1.png) | ![Autumn](src/main/res/drawable-nodpi/prev_palette_2.png) | ![Winter](src/main/res/drawable-nodpi/prev_palette_3.png) |
 
-### Flavors
+### Presets
 
 | Spring Digital | Autumn Digital | Winter Analog |
 |:--------------:|:--------------:|:-------------:|

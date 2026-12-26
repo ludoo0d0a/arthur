@@ -45,15 +45,36 @@ Play drafts are **paid**. Publisher: **GeoKing**. Privacy: https://arthur.geokin
 | [![Silk](../screenshots/watchfaces/silk/interactive.png)](face-silk/readme.md) | **Genart Silk** | Shared template | Soft Violet · Rose Dusk · Slate · Midnight Silk · Champagne | [Store](https://play.google.com/store/apps/details?id=fr.geoking.face.silk) | [readme](face-silk/readme.md) |
 | [![Seasons](../screenshots/watchfaces/seasons/interactive.png)](face-seasons/readme.md) | **Genart Seasons** | Seasons template | Spring · Summer · Autumn · Winter | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (init) | [readme](face-seasons/readme.md) |
 | [![Futurist](../screenshots/watchfaces/futurist/interactive.png)](face-futurist/readme.md) | **Genart Futurist** | Hand-authored | Lit Lattice · Plasma Nova · Superdrive | [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/app-dashboard) (init) | [readme](face-futurist/readme.md) |
-| — | **Genart Plasma** | Shared template (shader-wave demo) | Neon Spectrum · Ocean · Aurora Neon · Prism · Night Ambient | Demo (not on Play) | [readme](face-plasma/readme.md) |
+| — | **Genart Plasma** | Shared template (shader-wave demo) | Neon Spectrum · Ocean · Aurora Neon · Prism · Soft Night | Demo (not on Play) | [readme](face-plasma/readme.md) |
 
 Package / module follow `fr.geoking.face.<slug>` and `:watchfaces:face-<slug>`.
 
-Shared editor (Aurora, Nebula, Fireflies, Silk): 5 art palettes · 5 time positions · Device / 12-hour / 24-hour · Digital / Analog · type size · 20 theme time colors · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · Flavors.
+Shared editor (Aurora, Nebula, Fireflies, Silk, Plasma): 5 art palettes · 5 time positions · System / 12-hour / 24-hour · Digital / Analog · text size · 20 theme time colors · fonts Inter / Space Grotesk / Playfair Display / JetBrains Mono / Bebas Neue · presets (Flavors).
 
 Seasons uses 4 season palettes, a weather strip, a season name, and one complication slot.
 
-Futurist keeps three backgrounds and a HUD / Digital format. Palette defaults to Theme, which matches HUD colors to the background, and also offers Ice, Violet, Gold and Silver.
+Futurist keeps three backgrounds and a Blocks / Digital format. Palette defaults to Theme, which matches block colors to the background, and also offers Ice, Violet, Gold and Silver.
+
+### Editor wording (EN / FR)
+
+Canonical labels live in [`scripts/wff_editor_strings.py`](scripts/wff_editor_strings.py) and are written to each face’s `values/strings.xml` + `values-fr/strings.xml` (bake + `python3 watchfaces/scripts/wff_editor_strings.py sync`). Keep the same concept on the same word across faces; never show internal ids (`AmbientDark`, generation indexes, `Night Ambient` engine names) in the companion editor.
+
+| Concept | EN | FR |
+|---------|----|----|
+| Art colors | Palette | Palette |
+| Time placement | Time position · Top / Upper / Center / Lower / Bottom | Position de l’heure · Tout en haut / En haut / Centre / En bas / Tout en bas |
+| 12/24 | Time format · System / 12-hour (AM/PM) / 24-hour | Format d’heure · Système / 12 heures (AM/PM) / 24 heures |
+| Digits vs hands | Display · Digital / Analog | Affichage · Numérique / Analogique |
+| Size | Text size · Compact / Classic / Bold | Taille du texte · Compacte / Classique / Gras |
+| Digits color | Time color | Couleur de l’heure |
+| Digits typeface | Font (+ family proper names) | Police |
+| Preset | Digital / Digital Bold / Analog (Seasons: Spring/Autumn/Winter …) | Numérique / Numérique gras / Analogique (Printemps/Automne/Hiver …) |
+| Complication | Info | Infos |
+| Futurist art | Background · Lit Lattice / Plasma Nova / Superdrive | Fond · Grille lumineuse / Plasma nova / Superdrive |
+| Futurist colors | Palette · Theme / Ice / Violet / Gold / Silver | Palette · Thème / Glace / Violet / Or / Argent |
+| Futurist layout | Format · Blocks / Digital | Format · Blocs / Numérique |
+
+Face-specific palette names stay poetic but plain (e.g. Aurora Glow, Midnight Silk, Soft Night — not engine mood names). Font family names stay untranslated.
 
 ### Asset paths (per slug)
 

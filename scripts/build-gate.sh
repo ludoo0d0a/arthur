@@ -124,6 +124,8 @@ for f in ${files[@]+"${files[@]}"}; do
     watchfaces/*)
       case "$f" in
         *.md) ;;
+        # Play / bake tooling under watchfaces/scripts (no AAB compile).
+        watchfaces/scripts/*) ;;
         *)
           watch=1
           case "$f" in

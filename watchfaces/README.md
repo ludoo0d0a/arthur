@@ -67,7 +67,7 @@ Canonical labels live in [`scripts/wff_editor_strings.py`](scripts/wff_editor_st
 | Digits vs hands | Display · Digital / Analog | Affichage · Numérique / Analogique |
 | Size | Text size · Compact / Classic / Bold | Taille du texte · Compacte / Classique / Gras |
 | Digits color | Time color | Couleur de l’heure |
-| Digits typeface | Time font (+ family proper names) | Police de l’heure |
+| Digits typeface | Font (+ family proper names) | Police |
 | Preset | Digital / Digital Bold / Analog (Seasons: Spring/Autumn/Winter …) | Numérique / Numérique gras / Analogique (Printemps/Automne/Hiver …) |
 | Complication | Info | Infos |
 | Futurist art | Background · Lit Lattice / Plasma Nova / Superdrive | Fond · Grille lumineuse / Plasma nova / Superdrive |

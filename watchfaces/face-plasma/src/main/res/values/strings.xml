@@ -46,7 +46,7 @@
     <string name="cfg_clock_color_17">Amber</string>
     <string name="cfg_clock_color_18">Indigo</string>
     <string name="cfg_clock_color_19">Mint</string>
-    <string name="cfg_clock_font">Time font</string>
+    <string name="cfg_clock_font">Font</string>
     <string name="cfg_clock_font_inter">Inter</string>
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>

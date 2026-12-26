@@ -15,7 +15,9 @@ class WffEditorStringsTest(unittest.TestCase):
         self.assertEqual(w.SHARED_EN["cfg_time_format"], "Time format")
         self.assertNotIn("format heure", w.SHARED_EN["cfg_time_format"].lower())
         self.assertEqual(w.SHARED_EN["cfg_type_scale"], "Text size")
+        self.assertEqual(w.SHARED_EN["cfg_clock_font"], "Font")
         self.assertEqual(w.SHARED_FR["cfg_time_format"], "Format d’heure")
+        self.assertEqual(w.SHARED_FR["cfg_clock_font"], "Police")
 
     def test_fr_label_map_covers_shipped_palettes(self) -> None:
         for en in (

@@ -22,7 +22,7 @@
     <string name="cfg_type_classic">Classique</string>
     <string name="cfg_type_bold">Gras</string>
     <string name="cfg_clock_color">Couleur de l’heure</string>
-    <string name="cfg_clock_font">Police de l’heure</string>
+    <string name="cfg_clock_font">Police</string>
     <string name="cfg_clock_font_inter">Inter</string>
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>

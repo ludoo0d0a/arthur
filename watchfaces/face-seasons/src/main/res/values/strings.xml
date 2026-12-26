@@ -47,7 +47,7 @@
     <string name="cfg_clock_color_17">Berry</string>
     <string name="cfg_clock_color_18">Sky</string>
     <string name="cfg_clock_color_19">Sand</string>
-    <string name="cfg_clock_font">Time font</string>
+    <string name="cfg_clock_font">Font</string>
     <string name="cfg_clock_font_inter">Inter</string>
     <string name="cfg_clock_font_space">Space Grotesk</string>
     <string name="cfg_clock_font_playfair">Playfair Display</string>

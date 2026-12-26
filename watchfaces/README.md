@@ -137,6 +137,12 @@ python3 watchfaces/scripts/play_pipeline.py publish --generate --draft --slug au
 
 # Inspect Play status / tracks
 python3 watchfaces/scripts/play_pipeline.py status
+python3 watchfaces/scripts/play_pipeline.py status --also-beta
+
+# Promote wear:internal → wear:beta (open testing) without rebuilding
+python3 watchfaces/scripts/play_pipeline.py promote --from-track wear:internal --to-track wear:beta --commit
+# Or via Actions (after this workflow lands on main):
+#   gh workflow run release-watchfaces.yml -f mode=promote -f face=all -f from_track=internal -f to_track=beta
 
 # Print the remaining manual Play Console steps + deep links
 python3 watchfaces/scripts/play_pipeline.py checklist --slug aurora

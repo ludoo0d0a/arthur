@@ -18,22 +18,39 @@ on:
       - 'settings.gradle.kts'
   workflow_dispatch:
     inputs:
+      mode:
+        description: >-
+          release = bake + upload AAB; promote = copy existing Wear track release
+          to another Wear track (no rebuild). Prefer promote for internal → open testing.
+        type: choice
+        options: [release, promote]
+        default: release
       face:
         description: 'Watch face slug to release, or all (see FACES in the prepare job)'
         type: string
         default: all
       track:
-        description: 'Play Store track'
+        description: 'Play Store track (release mode only)'
         default: internal
         type: choice
         options: [internal, alpha, beta, production]
+      from_track:
+        description: 'Source Wear track (promote mode only)'
+        default: internal
+        type: choice
+        options: [internal, alpha, beta]
+      to_track:
+        description: 'Destination Wear track (promote mode only; production blocked)'
+        default: beta
+        type: choice
+        options: [alpha, beta]
       changesNotSentForReview:
         description: 'Skip auto-review (managed publishing / draft-style)'
         default: false
         type: boolean
 
 concurrency:
-  group: play-release-watchfaces-${{ github.event.inputs.face || 'all' }}
+  group: play-release-watchfaces-${{ github.event.inputs.face || 'all' }}-${{ github.event.inputs.mode || 'release' }}
   cancel-in-progress: false
 
 jobs:
@@ -43,16 +60,26 @@ jobs:
     # which blanked `matrix` when workflow-level env secrets were present.
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      mode: ${{ steps.set-matrix.outputs.mode }}
     steps:
       - id: set-matrix
         shell: bash
         env:
           FACE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.face || 'all' }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.mode || 'release' }}
         run: |
           set -euo pipefail
           # Single source of truth: slug → fr.geoking.face.<slug>, :watchfaces:face-<slug>, watchfaces/face-<slug>.
           FACES="aurora nebula fireflies silk seasons futurist"
           FACE="$(echo "${FACE:-all}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          MODE="$(echo "${MODE:-release}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+          case "$MODE" in
+            release|promote) ;;
+            *)
+              echo "::error::Unknown mode='$MODE' (expected release or promote)"
+              exit 1
+              ;;
+          esac
           MATRIX="$(printf '%s\n' $FACES | jq -R -s -c --arg f "$FACE" '
             split("\n") | map(select(. != ""))
             | map(select($f == "" or $f == "all" or . == $f))
@@ -69,13 +96,15 @@ jobs:
             exit 1
           fi
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-          echo "Selected faces: $(echo "$MATRIX" | jq -r '.include[].slug' | paste -sd, -)"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "Selected faces: $(echo "$MATRIX" | jq -r '.include[].slug' | paste -sd, -) (mode=$MODE)"
 
   # Warm the Gradle cache once, before the face matrix starts. Without this, every
   # face job cold-resolves the same AGP/Kotlin artifacts from Maven Central in parallel
   # and gets HTTP 429 (Too Many Requests). setup-gradle saves ~/.gradle at the end of
   # this job; the face jobs restore it read-only-in-spirit (same key, cache hit).
   warm-gradle:
+    if: needs.prepare.outputs.mode != 'promote'
     needs: prepare
     runs-on: ubuntu-24.04
     steps:
@@ -110,6 +139,7 @@ jobs:
           key: wff-tools-${{ runner.os }}-v2
 
   release:
+    if: needs.prepare.outputs.mode != 'promote'
     needs: [prepare, warm-gradle]
     runs-on: ubuntu-24.04
     strategy:
@@ -200,3 +230,61 @@ jobs:
           workflow_dispatch_track: ${{ github.event_name == 'workflow_dispatch' && format('wear:{0}', github.event.inputs.track) || '' }}
           workflow_dispatch_skip_review: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.changesNotSentForReview == 'true' && 'true' || 'false' }}
           default_track: wear:internal
+
+  # True promote: assign the versionCode already on from_track onto to_track (no bake / AAB).
+  # Uses the same Play SA secret as release. Production is not offered as to_track.
+  promote:
+    if: needs.prepare.outputs.mode == 'promote'
+    needs: [prepare]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    name: Promote ${{ matrix.slug }}
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON || secrets.SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Play API client
+        run: pip install --quiet 'google-api-python-client>=2.100' 'google-auth>=2.23'
+
+      - name: Write Play service account JSON
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ env.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          [ -n "${PLAY_SERVICE_ACCOUNT_JSON:-}" ] || {
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON secret missing"
+            exit 1
+          }
+          printf '%s\n' "$PLAY_SERVICE_ACCOUNT_JSON" > scripts/.play-service-account.json
+          chmod 600 scripts/.play-service-account.json
+
+      - name: Promote ${{ matrix.slug }} ${{ github.event.inputs.from_track }} → ${{ github.event.inputs.to_track }}
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/scripts/.play-service-account.json
+          FROM_TRACK: ${{ github.event.inputs.from_track }}
+          TO_TRACK: ${{ github.event.inputs.to_track }}
+          SKIP_REVIEW: ${{ github.event.inputs.changesNotSentForReview }}
+        run: |
+          set -euo pipefail
+          FROM="wear:${FROM_TRACK}"
+          TO="wear:${TO_TRACK}"
+          if [ "$TO" = "wear:production" ]; then
+            echo "::error::Refusing promote to production"
+            exit 1
+          fi
+          ARGS=(promote --slug "${{ matrix.slug }}" --from-track "$FROM" --to-track "$TO")
+          if [ "${SKIP_REVIEW}" = "true" ]; then
+            ARGS+=(--draft)
+          else
+            ARGS+=(--commit)
+          fi
+          python3 watchfaces/scripts/play_pipeline.py "${ARGS[@]}"

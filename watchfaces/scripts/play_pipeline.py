@@ -174,8 +174,101 @@ def upload_release(
         raise
 
 
+def track_version_codes(track_payload: dict[str, Any]) -> list[str]:
+    """Prefer completed releases; fall back to any release with versionCodes."""
+    releases = list(track_payload.get("releases") or [])
+    completed = [r for r in releases if r.get("status") == "completed"]
+    ordered = completed or releases
+    codes: list[str] = []
+    for release in ordered:
+        for code in release.get("versionCodes") or []:
+            text = str(code)
+            if text and text not in codes:
+                codes.append(text)
+    return codes
+
+
+def promote_release(
+    svc,
+    *,
+    package: str,
+    slug: str,
+    from_track: str,
+    to_track: str,
+    draft: bool,
+) -> str:
+    """Assign an already-uploaded version from from_track onto to_track (no AAB rebuild)."""
+    if from_track == to_track:
+        raise SystemExit(f"from_track and to_track are both {from_track}")
+    if to_track in {"wear:production", "production"}:
+        raise SystemExit(
+            "Refusing to promote to production via this helper "
+            "(use Play Console if that is intentional)."
+        )
+
+    print(f"\n⤴️  promote {slug} → {package}")
+    print(f"  {from_track} → {to_track}")
+    edit = svc.edits().insert(packageName=package, body={}).execute()
+    edit_id = edit["id"]
+    print(f"  edit {edit_id}")
+    try:
+        try:
+            source = svc.edits().tracks().get(
+                packageName=package, editId=edit_id, track=from_track
+            ).execute()
+        except HttpError as e:
+            raise SystemExit(f"Source track {from_track} unavailable for {package}: {e}") from e
+
+        version_codes = track_version_codes(source)
+        if not version_codes:
+            raise SystemExit(
+                f"No versionCodes on {from_track} for {package}; "
+                "upload to that track first."
+            )
+        print(f"  source versionCodes: {version_codes}")
+
+        svc.edits().tracks().update(
+            packageName=package,
+            editId=edit_id,
+            track=to_track,
+            body={
+                "releases": [
+                    {
+                        "versionCodes": version_codes,
+                        "status": "completed",
+                    }
+                ]
+            },
+        ).execute()
+        print(f"  ✓ track {to_track} updated")
+        try:
+            svc.edits().commit(
+                packageName=package,
+                editId=edit_id,
+                changesNotSentForReview=draft,
+            ).execute()
+        except HttpError as e:
+            body = e.content.decode("utf-8", errors="replace") if e.content else str(e)
+            if e.resp.status == 400 and "changesNotSentForReview" in body:
+                print("  ⚠️  Play refuses draft flag — plain commit")
+                svc.edits().commit(packageName=package, editId=edit_id).execute()
+            else:
+                raise
+        print(f"  ✅ promoted {version_codes} → {to_track}")
+        return version_codes[0]
+    except Exception:
+        try:
+            svc.edits().delete(packageName=package, editId=edit_id).execute()
+        except Exception:
+            pass
+        raise
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     svc = service()
+    tracks = [args.track]
+    if getattr(args, "also_beta", False) and args.track != "wear:beta":
+        tracks.append("wear:beta")
     for manifest in selected_manifests(args.slug):
         slug = str(manifest["slug"])
         package = str(manifest["package"])
@@ -189,19 +282,52 @@ def cmd_status(args: argparse.Namespace) -> int:
                 packageName=package, editId=edit_id
             ).execute().get("bundles", [])
             print(f"bundles: {[b.get('versionCode') for b in bundles]}")
-            try:
-                track = svc.edits().tracks().get(
-                    packageName=package, editId=edit_id, track=args.track
-                ).execute()
-                releases = track.get("releases", [])
-                print(
-                    f"{args.track}: "
-                    f"{[(r.get('status'), r.get('versionCodes')) for r in releases]}"
-                )
-            except HttpError as e:
-                print(f"{args.track}: {e}")
+            for track_name in tracks:
+                try:
+                    track = svc.edits().tracks().get(
+                        packageName=package, editId=edit_id, track=track_name
+                    ).execute()
+                    releases = track.get("releases", [])
+                    print(
+                        f"{track_name}: "
+                        f"{[(r.get('status'), r.get('versionCodes')) for r in releases]}"
+                    )
+                except HttpError as e:
+                    print(f"{track_name}: {e}")
         finally:
             svc.edits().delete(packageName=package, editId=edit_id).execute()
+    return 0
+
+
+def cmd_promote(args: argparse.Namespace) -> int:
+    from_track = str(args.from_track)
+    to_track = str(args.to_track)
+    if not from_track.startswith("wear:"):
+        from_track = f"wear:{from_track}"
+    if not to_track.startswith("wear:"):
+        to_track = f"wear:{to_track}"
+    svc = service()
+    failures: list[str] = []
+    for manifest in selected_manifests(args.slug):
+        slug = str(manifest["slug"])
+        package = str(manifest["package"])
+        try:
+            promote_release(
+                svc,
+                package=package,
+                slug=slug,
+                from_track=from_track,
+                to_track=to_track,
+                draft=bool(args.draft),
+            )
+        except Exception as e:
+            print(f"❌ promote failed for {slug}: {e}", file=sys.stderr)
+            failures.append(slug)
+        time.sleep(1)
+    if failures:
+        print(f"\n❌ failed: {', '.join(failures)}", file=sys.stderr)
+        return 1
+    print(f"\n✅ promoted to {to_track}")
     return 0
 
 
@@ -328,6 +454,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_status = sub.add_parser("status", help="Show Play bundle/track status")
     add_slug_arg(p_status)
     p_status.add_argument("--track", default="wear:internal")
+    p_status.add_argument(
+        "--also-beta",
+        action="store_true",
+        help="Also print wear:beta alongside --track",
+    )
     p_status.set_defaults(func=cmd_status)
 
     p_checklist = sub.add_parser(
@@ -357,16 +488,39 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--draft", action="store_true")
     mode.add_argument("--commit", action="store_true")
     p_publish.set_defaults(func=cmd_publish)
+
+    p_promote = sub.add_parser(
+        "promote",
+        help="Promote an existing Wear track release to another Wear track (no rebuild)",
+    )
+    add_slug_arg(p_promote)
+    p_promote.add_argument(
+        "--from-track",
+        default="wear:internal",
+        dest="from_track",
+        help="Source Wear track (wear:internal or internal)",
+    )
+    p_promote.add_argument(
+        "--to-track",
+        default="wear:beta",
+        dest="to_track",
+        help="Destination Wear track (wear:beta / open testing; not production)",
+    )
+    promote_mode = p_promote.add_mutually_exclusive_group()
+    promote_mode.add_argument("--draft", action="store_true")
+    promote_mode.add_argument("--commit", action="store_true")
+    p_promote.set_defaults(func=cmd_promote)
     return parser
 
 
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
-    if args.command == "publish" and not getattr(args, "draft", False) and not getattr(
-        args, "commit", False
-    ):
-        args.draft = True
+    if args.command in {"publish", "promote"} and not getattr(
+        args, "draft", False
+    ) and not getattr(args, "commit", False):
+        # promote defaults to a real commit (open testing); publish still drafts.
+        args.draft = args.command == "publish"
     return int(args.func(args))
 
 

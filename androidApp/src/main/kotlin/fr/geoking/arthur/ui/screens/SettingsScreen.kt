@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -69,6 +71,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -105,6 +108,13 @@ import fr.geoking.arthur.source.ArtworkImageCache
 import fr.geoking.arthur.source.HttpCacheController
 import fr.geoking.arthur.source.QuoteProvider
 import fr.geoking.arthur.source.RotationSettings
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.isTelevisionUi
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
+import fr.geoking.arthur.ui.components.tvFocusedContainerColor
+import fr.geoking.arthur.ui.components.tvFocusedContentColor
 import android.text.format.Formatter
 import org.koin.core.context.GlobalContext
 import java.text.SimpleDateFormat
@@ -420,6 +430,13 @@ private fun MainMenu(
     onOpenPairing: (() -> Unit)?,
     onNavigate: (SettingsScreenPage) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstItemFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstItemFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -474,6 +491,8 @@ private fun MainMenu(
                     value = stringResource(R.string.premium_ux_subtitle),
                     onClick = onOpenPaywall,
                     modifier = Modifier.testTag("settings_open_paywall"),
+                    focusRequester = firstItemFocus,
+                    screenshotTag = "settings_open_paywall",
                 )
             }
         }
@@ -488,6 +507,7 @@ private fun MainMenu(
                     value = stringResource(R.string.marketplace_subtitle),
                     onClick = { onOpenMarketplace(null) },
                     modifier = Modifier.testTag("settings_open_marketplace"),
+                    focusRequester = if (isPremium || onOpenPaywall == null) firstItemFocus else null,
                 )
             }
         }
@@ -538,6 +558,15 @@ private fun MainMenu(
                 label = stringResource(R.string.screen_rotation_interval),
                 value = "${stringResource(R.string.rotation_interval_phone)}: ${rotationIntervalLabel(phoneIntervalMs)}",
                 onClick = { onNavigate(SettingsScreenPage.RotationInterval) },
+                focusRequester = if (
+                    isPremium && onOpenMarketplace == null && onOpenPaywall == null
+                ) {
+                    firstItemFocus
+                } else if (!isPremium && onOpenPaywall == null && onOpenMarketplace == null) {
+                    firstItemFocus
+                } else {
+                    null
+                },
             )
             Row(
                 modifier = Modifier
@@ -729,11 +758,15 @@ private fun RotationIntervalSelectionMenu(
                 label = stringResource(R.string.rotation_interval_phone),
                 value = rotationIntervalLabel(phoneIntervalMs),
                 onClick = { onNavigate(SettingsScreenPage.PhoneRotationInterval) },
+                modifier = Modifier.testTag("settings_rotation_phone"),
+                screenshotTag = "settings_rotation_phone",
             )
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_tv),
                 value = rotationIntervalLabel(tvIntervalMs),
                 onClick = { onNavigate(SettingsScreenPage.TvRotationInterval) },
+                modifier = Modifier.testTag("settings_rotation_tv"),
+                screenshotTag = "settings_rotation_tv",
             )
             SettingsItem(
                 label = stringResource(R.string.settings_tv_target_fps),
@@ -817,6 +850,13 @@ private fun RotationIntervalContent(
     selectedMs: Long,
     onSelect: (Long) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstOptionFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstOptionFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -834,29 +874,64 @@ private fun RotationIntervalContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
-            RotationSettings.OPTIONS_MS.forEach { ms ->
-                val selected = ms == selectedMs
-                ListItem(
-                    modifier = Modifier
-                        .clickable { onSelect(ms) }
-                        .testTag("rotation_interval_$ms"),
-                    headlineContent = {
-                        Text(
-                            rotationIntervalLabel(ms),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    },
-                    trailingContent = {
-                        if (selected) {
-                            Icon(
-                                Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+            RotationSettings.OPTIONS_MS.forEachIndexed { index, ms ->
+                key(ms) {
+                    val selected = ms == selectedMs
+                    val intervalTag = "rotation_interval_$ms"
+                    val focusState = rememberTvFocusState(screenshotTag = intervalTag)
+                    val focused = focusState.isFocused()
+                    Surface(
+                        onClick = { onSelect(ms) },
+                        interactionSource = focusState.interactionSource,
+                        shape = RoundedCornerShape(12.dp),
+                        color = when {
+                            focused -> MaterialTheme.colorScheme.primaryContainer
+                            selected -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                            else -> Color.Transparent
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (isTelevision && index == 0) {
+                                    Modifier.focusRequester(firstOptionFocus)
+                                } else {
+                                    Modifier
+                                },
                             )
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+                            .observeTvFocus(focusState)
+                            .tvFocusHighlight(
+                                focused = focused,
+                                selected = selected && !focused,
+                                shape = RoundedCornerShape(12.dp),
+                                enableScale = false,
+                            )
+                            .testTag(intervalTag),
+                    ) {
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    rotationIntervalLabel(ms),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = tvFocusedContentColor(focused),
+                                )
+                            },
+                            trailingContent = {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = if (focused) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.primary
+                                        },
+                                    )
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    }
+                }
             }
         }
     }
@@ -1453,28 +1528,66 @@ private fun SettingsItem(
     value: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
+    /** Mirrors the row testTag for Roborazzi forced-focus chrome. */
+    screenshotTag: String? = null,
 ) {
-    ListItem(
-        modifier = modifier.clickable(onClick = onClick),
-        headlineContent = { Text(label, style = MaterialTheme.typography.titleSmall) },
-        supportingContent = {
-            if (value != null) {
+    val focusState = rememberTvFocusState(screenshotTag = screenshotTag)
+    val focused = focusState.isFocused()
+    Surface(
+        onClick = onClick,
+        interactionSource = focusState.interactionSource,
+        shape = RoundedCornerShape(12.dp),
+        color = if (focused) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                shape = RoundedCornerShape(12.dp),
+                enableScale = false,
+            ),
+    ) {
+        ListItem(
+            headlineContent = {
                 Text(
-                    value,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(focused),
                 )
-            }
-        },
-        trailingContent = {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+            },
+            supportingContent = {
+                if (value != null) {
+                    Text(
+                        value,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (focused) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            },
+            trailingContent = {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = if (focused) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
 }
 
 @Composable
@@ -1764,6 +1877,15 @@ private fun AmbientSoundContent(
         MusicStyle.ChipArp to R.string.settings_ambient_sound_style_chip_arp,
         MusicStyle.ArcadeGlow to R.string.settings_ambient_sound_style_arcade_glow,
     )
+    val isTelevision = isTelevisionUi()
+    val enableFocus = remember { FocusRequester() }
+    val enableFocusState = rememberTvFocusState(screenshotTag = "settings_ambient_sound_enable_row")
+    val enableFocused = enableFocusState.isFocused()
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { enableFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1777,23 +1899,45 @@ private fun AmbientSoundContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
+        Surface(
+            onClick = { onEnabledChange(!enabled) },
+            interactionSource = enableFocusState.interactionSource,
+            shape = RoundedCornerShape(12.dp),
+            color = if (enableFocused) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                Color.Transparent
+            },
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (isTelevision) Modifier.focusRequester(enableFocus) else Modifier)
+                .observeTvFocus(enableFocusState)
+                .tvFocusHighlight(
+                    focused = enableFocused,
+                    shape = RoundedCornerShape(12.dp),
+                    enableScale = false,
+                )
                 .testTag("settings_ambient_sound_enable_row"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.settings_ambient_sound_enable),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f).padding(end = 16.dp),
-            )
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-                modifier = Modifier.testTag("settings_ambient_sound_switch"),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_ambient_sound_enable),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(enableFocused),
+                    modifier = Modifier.weight(1f).padding(end = 16.dp),
+                )
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onEnabledChange,
+                    modifier = Modifier.testTag("settings_ambient_sound_switch"),
+                )
+            }
         }
 
         if (showVolume) {

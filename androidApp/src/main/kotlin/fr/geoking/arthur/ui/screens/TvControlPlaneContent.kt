@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import fr.geoking.arthur.R
 import fr.geoking.arthur.shared.domain.ArtUniverse
 import fr.geoking.arthur.shared.domain.Artwork
@@ -69,17 +70,21 @@ fun TvControlPlaneContent(
         onBackToHome()
     }
 
-    LaunchedEffect(openedFamily) {
-        val targetSelection = if (openedFamily == null) {
-            PackSelection(selection.family)
-        } else {
-            if (selection.family == openedFamily) selection else null
-        }
-
-        if (targetSelection != null) {
-            selectedTileFocus.requestFocus()
-        } else {
-            firstTileFocus.requestFocus()
+    LaunchedEffect(openedFamily, selection) {
+        // Wait until LazyVerticalGrid has attached FocusRequesters, then claim focus
+        // away from header chips so the first pack tile is the couch-visible target.
+        repeat(12) { attempt ->
+            kotlinx.coroutines.yield()
+            delay(24L * (attempt + 1).coerceAtMost(6))
+            val target = when {
+                openedFamily == null -> firstTileFocus
+                selection.family == openedFamily -> selectedTileFocus
+                else -> firstTileFocus
+            }
+            val ok = runCatching { target.requestFocus() }
+                .recoverCatching { firstTileFocus.requestFocus() }
+                .isSuccess
+            if (ok) return@LaunchedEffect
         }
     }
 

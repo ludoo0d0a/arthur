@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,17 +32,17 @@ internal fun UniverseSwitcher(
                 .testTag("universe_switcher"),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            UniverseChip(
                 selected = activeUniverse == ArtUniverse.Gallery,
+                label = stringResource(R.string.universe_gallery),
+                testTag = "universe_chip_gallery",
                 onClick = { onUniverseChange(ArtUniverse.Gallery) },
-                label = { Text(stringResource(R.string.universe_gallery)) },
-                modifier = Modifier.testTag("universe_chip_gallery"),
             )
-            FilterChip(
+            UniverseChip(
                 selected = activeUniverse == ArtUniverse.Generative,
+                label = stringResource(R.string.universe_generative),
+                testTag = "universe_chip_generative",
                 onClick = { onUniverseChange(ArtUniverse.Generative) },
-                label = { Text(stringResource(R.string.universe_generative)) },
-                modifier = Modifier.testTag("universe_chip_generative"),
             )
         }
         if (showSwitchHint) {
@@ -54,4 +56,36 @@ internal fun UniverseSwitcher(
             )
         }
     }
+}
+
+@Composable
+private fun UniverseChip(
+    selected: Boolean,
+    label: String,
+    testTag: String,
+    onClick: () -> Unit,
+) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    val scheme = MaterialTheme.colorScheme
+    // Selected uses purple container; teal dual-ring is reserved for focus (couch-visible).
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        interactionSource = focusState.interactionSource,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = scheme.primaryContainer,
+            selectedLabelColor = scheme.onPrimaryContainer,
+        ),
+        modifier = Modifier
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                selected = selected && !focused,
+                shape = RoundedCornerShape(8.dp),
+                enableScale = false,
+            )
+            .testTag(testTag),
+    )
 }

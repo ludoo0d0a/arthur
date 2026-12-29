@@ -280,6 +280,11 @@ val phoneFramedScreenshotOutputDir =
         .dir("screenshots/phone/framed")
         .asFile.absolutePath
 
+val tvScreenshotOutputDir =
+    rootProject.layout.projectDirectory
+        .dir("screenshots/tv")
+        .asFile.absolutePath
+
 val genartScreenshotOutputDir =
     rootProject.layout.projectDirectory
         .dir("screenshots")
@@ -323,6 +328,7 @@ afterEvaluate {
     val framedOnly = screenshotTasks.any { it.contains("generatePhoneScreenshotsFramed") }
     val screenOnly =
         !framedOnly && screenshotTasks.any { it.contains("generatePhoneScreenshots") }
+    val tvScreenOnly = screenshotTasks.any { it.contains("generateTvScreenshots") }
     val shaderCatalogOnly = screenshotTasks.any { it.contains("generateShaderCatalogPreviews") }
     val genartOnly =
         !shaderCatalogOnly && screenshotTasks.any { it.contains("generateGenartScreenshots") }
@@ -350,6 +356,21 @@ afterEvaluate {
             systemProperty("screenshot.outputDir", phoneScreenshotOutputDir)
             systemProperty("screenshot.locales", screenshotLocales)
             systemProperty("screenshot.baseQualifiers", "w411dp-h891dp-xxhdpi")
+            systemProperty("roborazzi.test.record", "true")
+            systemProperty("roborazzi.test.compare", "false")
+        }
+    }
+    if (tvScreenOnly) {
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.preview.TvPreviewScreenshotTest")
+            }
+            systemProperty("screenshot.outputDir", tvScreenshotOutputDir)
+            systemProperty("screenshot.locales", screenshotLocales)
+            systemProperty(
+                "screenshot.baseQualifiers",
+                "w1920dp-h1080dp-land-television-mdpi",
+            )
             systemProperty("roborazzi.test.record", "true")
             systemProperty("roborazzi.test.compare", "false")
         }
@@ -446,8 +467,8 @@ afterEvaluate {
             maxHeapSize = "4g"
         }
     }
-    if (!framedOnly && !screenOnly && !genartOnly && !shaderCatalogOnly && !fractalOnly &&
-        !genartFramesOnly && !measureTvPerf
+    if (!framedOnly && !screenOnly && !tvScreenOnly && !genartOnly && !shaderCatalogOnly &&
+        !fractalOnly && !genartFramesOnly && !measureTvPerf
     ) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
@@ -491,6 +512,14 @@ tasks.register("generatePhoneScreenshots") {
     description =
         "Renders phone key screens to screenshots/phone/{lang}/ " +
             "(screen-only; Robolectric + Roborazzi; -PscreenshotLocales=en,fr|all)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("generateTvScreenshots") {
+    group = "screenshots"
+    description =
+        "Renders Android TV screens to screenshots/tv/{lang}/ " +
+            "(1920x1080; Robolectric + Roborazzi; -PscreenshotLocales=en,fr|all)"
     dependsOn("testFullDebugUnitTest")
 }
 

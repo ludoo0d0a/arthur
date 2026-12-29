@@ -1,10 +1,7 @@
 package fr.geoking.arthur.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,8 +54,8 @@ internal fun ArtworkCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val visual = artwork.kind.visual()
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
     val currentOnClick by rememberUpdatedState(onClick)
 
     LaunchedEffect(focused, artwork.id) {
@@ -80,12 +77,6 @@ internal fun ArtworkCard(
         selected -> scheme.onSecondary.copy(alpha = 0.85f)
         else -> scheme.onSurfaceVariant
     }
-    val borderColor: Color? = when {
-        focused -> scheme.secondary
-        selected -> scheme.primary.copy(alpha = 0.9f)
-        else -> null
-    }
-
     val container by animateColorAsState(containerTarget, label = "card_container")
     val titleColor by animateColorAsState(titleTarget, label = "card_title")
     val metaColor by animateColorAsState(metaTarget, label = "card_meta")
@@ -95,12 +86,19 @@ internal fun ArtworkCard(
         modifier = modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                selected = selected && !focused,
+                shape = MaterialTheme.shapes.large,
+                enableScale = false,
+            )
             .testTag("artwork_${artwork.id}")
             .semantics {
                 this.selected = selected
                 role = Role.Button
             },
-        interactionSource = interactionSource,
+        interactionSource = focusState.interactionSource,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = container),
         elevation = CardDefaults.cardElevation(
@@ -110,7 +108,7 @@ internal fun ArtworkCard(
                 else -> 0.dp
             },
         ),
-        border = borderColor?.let { BorderStroke(if (focused) 3.dp else 2.dp, it) },
+        border = null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),

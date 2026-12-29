@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -64,7 +65,11 @@ import fr.geoking.arthur.ui.components.PackFamily
 import fr.geoking.arthur.ui.components.PackGrid
 import fr.geoking.arthur.ui.components.PackSelection
 import fr.geoking.arthur.ui.components.PackTile
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
 import fr.geoking.arthur.ui.components.resolvePackPool
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -92,7 +97,7 @@ fun MarketplaceScreen(
     onUniverseChange: ((ArtUniverse) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current as? Activity
     val isTelevision = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
         Configuration.UI_MODE_TYPE_TELEVISION
     val entitlements by purchases.activeEntitlementIds.collectAsState()
@@ -133,19 +138,28 @@ fun MarketplaceScreen(
     @Suppress("UNUSED_VARIABLE")
     val entitlementRevision = entitlements
 
+    var returnedFromPackBrowse by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         purchases.refresh()
-        if (isTelevision && browsingPackId == null) {
-            primaryFocus.requestFocus()
-        }
     }
 
-    LaunchedEffect(browsingPackId, isTelevision) {
+    LaunchedEffect(browsingPackId, isTelevision, isPremium) {
+        if (!isTelevision) return@LaunchedEffect
         val pack = browsingPack
-        if (isTelevision && pack != null && !ownership.owns(pack.id) && canPurchaseOnDevice) {
-            buyFocus.requestFocus()
-        } else if (isTelevision && browsingPackId == null) {
-            firstTileFocus.requestFocus()
+        when {
+            pack != null && !ownership.owns(pack.id) && canPurchaseOnDevice -> {
+                returnedFromPackBrowse = true
+                buyFocus.requestFocus()
+            }
+            browsingPackId == null && returnedFromPackBrowse -> {
+                // Back from pack preview: restore focus into the grid.
+                firstTileFocus.requestFocus()
+            }
+            browsingPackId == null -> {
+                // Fresh open: Premium CTA when shown, otherwise first pack tile.
+                primaryFocus.requestFocus()
+            }
         }
     }
 
@@ -221,12 +235,17 @@ fun MarketplaceScreen(
                 hPad = hPad,
                 buyFocus = buyFocus,
                 onBuy = {
+                    val host = activity
+                    if (host == null) {
+                        error = "Purchase unavailable"
+                        return@MarketplacePackPreview
+                    }
                     busy = true
                     error = null
                     scope.launch {
                         when (
                             val result = purchases.purchaseProduct(
-                                activity,
+                                host,
                                 browsingPack.productId,
                             )
                         ) {
@@ -413,12 +432,21 @@ private fun MarketplaceAccountHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!isPremium) {
+                    val buyFocusState = rememberTvFocusState(screenshotTag = "marketplace_buy_premium")
+                    val buyFocused = buyFocusState.isFocused()
                     Button(
                         onClick = onOpenPaywall,
+                        interactionSource = buyFocusState.interactionSource,
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
                                 if (isTelevision) Modifier.focusRequester(primaryFocus) else Modifier,
+                            )
+                            .observeTvFocus(buyFocusState)
+                            .tvFocusHighlight(
+                                focused = buyFocused,
+                                shape = RoundedCornerShape(24.dp),
+                                enableScale = false,
                             )
                             .testTag("marketplace_buy_premium"),
                     ) {
@@ -427,13 +455,22 @@ private fun MarketplaceAccountHeader(
                 }
             }
         }
+        val restoreFocusState = rememberTvFocusState()
+        val restoreFocused = restoreFocusState.isFocused()
         TextButton(
             onClick = onRestore,
             enabled = !restoreBusy,
+            interactionSource = restoreFocusState.interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
                     if (isTelevision && isPremium) Modifier.focusRequester(primaryFocus) else Modifier,
+                )
+                .observeTvFocus(restoreFocusState)
+                .tvFocusHighlight(
+                    focused = restoreFocused,
+                    shape = RoundedCornerShape(8.dp),
+                    enableScale = false,
                 )
                 .testTag("marketplace_restore"),
         ) {
@@ -505,14 +542,24 @@ private fun MarketplacePackPreview(
             )
         }
         if (!owned && canPurchaseOnDevice) {
+            val unlockTag = "marketplace_unlock_${pack.id}"
+            val unlockFocusState = rememberTvFocusState(screenshotTag = unlockTag)
+            val unlockFocused = unlockFocusState.isFocused()
             Button(
                 onClick = onBuy,
                 enabled = !busy,
+                interactionSource = unlockFocusState.interactionSource,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = hPad, vertical = 8.dp)
                     .then(if (isTelevision) Modifier.focusRequester(buyFocus) else Modifier)
-                    .testTag("marketplace_unlock_${pack.id}"),
+                    .observeTvFocus(unlockFocusState)
+                    .tvFocusHighlight(
+                        focused = unlockFocused,
+                        shape = RoundedCornerShape(24.dp),
+                        enableScale = false,
+                    )
+                    .testTag(unlockTag),
             ) {
                 if (busy) {
                     CircularProgressIndicator(

@@ -35,6 +35,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
@@ -48,6 +50,10 @@ import fr.geoking.arthur.R
 import fr.geoking.arthur.billing.PurchaseResult
 import fr.geoking.arthur.billing.PurchasesGateway
 import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 import kotlinx.coroutines.launch
 
 /**
@@ -63,7 +69,7 @@ fun PremiumPaywallScreen(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current as? Activity
     val isTelevision = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
         Configuration.UI_MODE_TYPE_TELEVISION
     val prices by purchases.productPrices.collectAsState()
@@ -72,6 +78,8 @@ fun PremiumPaywallScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val pendingMessage = stringResource(R.string.purchase_payment_pending)
     val buyFocus = remember { FocusRequester() }
+    val buyFocusState = rememberTvFocusState(screenshotTag = "premium_paywall_buy")
+    val buyFocused = buyFocusState.isFocused()
 
     LaunchedEffect(Unit) {
         purchases.refresh()
@@ -139,12 +147,17 @@ fun PremiumPaywallScreen(
 
             Button(
                 onClick = {
+                    val host = activity
+                    if (host == null) {
+                        error = "Purchase unavailable"
+                        return@Button
+                    }
                     busy = true
                     error = null
                     scope.launch {
                         when (
                             val result = purchases.purchaseProduct(
-                                activity,
+                                host,
                                 RevenueCatPremiumEntitlement.PRODUCT_ID,
                             )
                         ) {
@@ -162,9 +175,16 @@ fun PremiumPaywallScreen(
                     }
                 },
                 enabled = !busy,
+                interactionSource = buyFocusState.interactionSource,
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (isTelevision) Modifier.focusRequester(buyFocus) else Modifier)
+                    .observeTvFocus(buyFocusState)
+                    .tvFocusHighlight(
+                        focused = buyFocused,
+                        shape = RoundedCornerShape(24.dp),
+                        enableScale = false,
+                    )
                     .testTag("premium_paywall_buy"),
             ) {
                 if (busy) {

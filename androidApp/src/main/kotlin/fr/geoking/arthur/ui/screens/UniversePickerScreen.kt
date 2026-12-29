@@ -18,8 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -28,6 +33,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.geoking.arthur.R
 import fr.geoking.arthur.shared.domain.ArtUniverse
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.isTelevisionUi
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 
 /**
  * First-run preference for Gallery vs Generative. Does not lock the other universe —
@@ -38,6 +48,13 @@ fun UniversePickerScreen(
     onUniverseChosen: (ArtUniverse) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstCardFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstCardFocus.requestFocus() }
+        }
+    }
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -49,7 +66,7 @@ fun UniversePickerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = if (isTelevision) 48.dp else 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -74,6 +91,7 @@ fun UniversePickerScreen(
                 coverRes = R.drawable.pack_museum,
                 testTag = "universe_pick_gallery",
                 onClick = { onUniverseChosen(ArtUniverse.Gallery) },
+                focusRequester = firstCardFocus,
             )
             Spacer(Modifier.height(16.dp))
             UniversePickCard(
@@ -94,16 +112,27 @@ private fun UniversePickCard(
     coverRes: Int,
     testTag: String,
     onClick: () -> Unit,
+    focusRequester: FocusRequester? = null,
 ) {
+    val focusState = rememberTvFocusState(screenshotTag = testTag)
+    val focused = focusState.isFocused()
     Card(
         onClick = onClick,
+        interactionSource = focusState.interactionSource,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(focused = focused, shape = MaterialTheme.shapes.large)
             .testTag(testTag),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (focused) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (focused) 8.dp else 2.dp),
     ) {
         Column(
             modifier = Modifier

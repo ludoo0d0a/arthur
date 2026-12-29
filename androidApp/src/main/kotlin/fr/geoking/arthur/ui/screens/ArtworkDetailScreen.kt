@@ -30,10 +30,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -44,7 +50,12 @@ import fr.geoking.arthur.R
 import fr.geoking.arthur.shared.domain.Artwork
 import fr.geoking.arthur.ui.components.StillArtworkThumbnail
 import fr.geoking.arthur.ui.components.authorForDisplay
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.isTelevisionUi
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
 import fr.geoking.arthur.ui.components.sourceLabel
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 import fr.geoking.arthur.ui.components.visual
 
 /**
@@ -65,6 +76,15 @@ fun ArtworkDetailScreen(
     val author = artwork.authorForDisplay(sourceLabel)
     val kindLabel = stringResource(artwork.kind.visual().labelRes)
     val externalUrl = artwork.externalUrl?.takeIf { it.isNotBlank() }
+    val isTelevision = isTelevisionUi()
+    val backFocus = remember { FocusRequester() }
+    val backFocusState = rememberTvFocusState(screenshotTag = "artwork_detail_back")
+    val backFocused = backFocusState.isFocused()
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { backFocus.requestFocus() }
+        }
+    }
 
     Scaffold(
         modifier = modifier
@@ -76,7 +96,16 @@ fun ArtworkDetailScreen(
                 navigationIcon = {
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.testTag("artwork_detail_back"),
+                        interactionSource = backFocusState.interactionSource,
+                        modifier = Modifier
+                            .focusRequester(backFocus)
+                            .observeTvFocus(backFocusState)
+                            .tvFocusHighlight(
+                                focused = backFocused,
+                                shape = CircleShape,
+                                enableScale = false,
+                            )
+                            .testTag("artwork_detail_back"),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,

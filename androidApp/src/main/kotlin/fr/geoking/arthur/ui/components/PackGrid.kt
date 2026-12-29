@@ -3,13 +3,10 @@ package fr.geoking.arthur.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -178,8 +175,8 @@ fun PackCoverTile(
     loading: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusState = rememberTvFocusState(screenshotTag = "pack_tile_${tile.testTagSuffix}")
+    val focused = focusState.isFocused()
     val currentOnFocusSelect by rememberUpdatedState(onFocusSelect)
     val tileLocked = locked
 
@@ -189,32 +186,41 @@ fun PackCoverTile(
         }
     }
 
-    // Phone: chrome follows tap selection. TV: border follows D-pad focus.
-    val highlight = focused || selected
+    // Phone: chrome follows tap selection. TV: dual-ring focus ≠ selected accent.
     val showPlay = if (selectOnFocus) focused else selected
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { this.selected = selected || (selectOnFocus && focused) }
-            .testTag("pack_tile_${tile.testTagSuffix}"),
+            .padding(TvFocusStyle.ClipSafePadding / 2)
+            .semantics { this.selected = selected || (selectOnFocus && focused) },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Surface(
+            onClick = onClick,
             shape = PackCoverShape,
-            border = if (highlight) {
-                BorderStroke(3.dp, scheme.primary)
-            } else {
-                null
+            // Border drawn via tvFocusHighlight so focus/selected stay distinct.
+            border = null,
+            tonalElevation = when {
+                focused -> 6.dp
+                selected -> 2.dp
+                else -> 0.dp
             },
-            tonalElevation = if (highlight) 2.dp else 0.dp,
+            interactionSource = focusState.interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                    onLongClick = onLongClick,
+                .then(
+                    // Optional long-press (e.g. set default screensaver) without replacing Surface focus.
+                    if (onLongClick != null) {
+                        Modifier.combinedClickable(
+                            interactionSource = focusState.interactionSource,
+                            indication = null,
+                            onClick = onClick,
+                            onLongClick = onLongClick,
+                        )
+                    } else {
+                        Modifier
+                    },
                 )
                 .then(
                     if (maxCoverSize != Dp.Unspecified) {
@@ -225,7 +231,14 @@ fun PackCoverTile(
                 )
                 .then(
                     if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
-                ),
+                )
+                .observeTvFocus(focusState)
+                .tvFocusHighlight(
+                    focused = focused,
+                    selected = selected && !focused,
+                    shape = PackCoverShape,
+                )
+                .testTag("pack_tile_${tile.testTagSuffix}"),
         ) {
             Box(
                 modifier = Modifier
@@ -264,7 +277,11 @@ fun PackCoverTile(
         Text(
             text = displayTitle,
             style = MaterialTheme.typography.titleSmall,
-            color = if (highlight) scheme.primary else scheme.onBackground,
+            color = when {
+                focused -> scheme.secondary
+                selected -> scheme.primary
+                else -> scheme.onBackground
+            },
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),

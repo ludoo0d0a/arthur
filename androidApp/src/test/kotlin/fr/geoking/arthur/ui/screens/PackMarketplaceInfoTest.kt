@@ -28,6 +28,35 @@ class PackMarketplaceInfoTest {
     }
 
     @Test
+    fun water_usesBrightStillsNotDarkCaustics() {
+        val pack = MarketplaceCatalog.genartPack(GenartPackTopics.WATER)
+        val info = packMarketplaceInfo(pack)
+        assertEquals(
+            listOf(
+                "genart.oceanswell",
+                "genart.marblecaustics",
+                "genart.waveinterferencepool",
+            ),
+            info.previewSourceIds,
+        )
+        assertEquals(3, info.previewDrawables.size)
+        assertFalse(info.previewSourceIds.any { it.contains("caustics") && !it.contains("marble") })
+        assertFalse(info.previewSourceIds.any { it.contains("softtideripples") })
+    }
+
+    @Test
+    fun fire_usesBrightLavaAndEmbersOnly() {
+        val pack = MarketplaceCatalog.genartPack(GenartPackTopics.FIRE)
+        val info = packMarketplaceInfo(pack)
+        assertEquals(
+            listOf("genart.lavasun", "genart.fireembers"),
+            info.previewSourceIds,
+        )
+        assertEquals(2, info.previewDrawables.size)
+        assertFalse(info.previewSourceIds.any { it.contains("multiflames") || it.contains("hearth") })
+    }
+
+    @Test
     fun animals_usesDiverseSpeciesNotOnlyPandas() {
         val pack = MarketplaceCatalog.genartPack(GenartPackTopics.ANIMALS)
         val info = packMarketplaceInfo(pack)

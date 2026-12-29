@@ -52,16 +52,8 @@ class MarketplaceStillBakeTest {
                     it.id.removePrefix("genart.") == engineSlug ||
                     it.engine.name.equals(engineSlug, ignoreCase = true)
             } ?: error("Unknown genart engine for marketplace still: $engineSlug")
-            val generation = brightGeneration(written)
-            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val bitmap = pickBrightestStill(entry.engine, size, seedIndex = written)
             try {
-                GenartStillRenderer.draw(
-                    canvas = Canvas(bitmap),
-                    engineId = entry.engine,
-                    size = size,
-                    generation = generation,
-                    palette = AnimationPalettes.fromGeneration(generation),
-                )
                 writeStill(File(outDir, "$fileStem.webp"), bitmap)
             } finally {
                 bitmap.recycle()
@@ -89,6 +81,11 @@ class MarketplaceStillBakeTest {
     }
 
     private fun brightGeneration(index: Int): Long {
+        val bright = brightPaletteIndices()
+        return bright[index % bright.size].toLong()
+    }
+
+    private fun brightPaletteIndices(): List<Int> {
         // Prefer high-luma SoftBright / Vivid / Multicolor stops (Pastel, Citrus, Candy…).
         val preferredNames = setOf(
             "Pastel Bright", "Citrus Pop", "Candy", "Rainbow Soft", "Neon Spectrum",
@@ -103,7 +100,65 @@ class MarketplaceStillBakeTest {
             }
         }
         check(bright.isNotEmpty()) { "no bright palettes" }
-        return bright[index % bright.size].toLong()
+        return bright
+    }
+
+    /**
+     * Tries several bright palettes / capture times and keeps the highest mean-luma still.
+     * Store collages must stay readable; dark engines stay dark — report those, do not retouch.
+     */
+    private fun pickBrightestStill(
+        engineId: fr.geoking.arthur.genart.GenartEngineId,
+        size: Int,
+        seedIndex: Int,
+        attempts: Int = 8,
+    ): Bitmap {
+        val bright = brightPaletteIndices()
+        var best: Bitmap? = null
+        var bestLuma = -1.0
+        for (attempt in 0 until attempts) {
+            val generation = bright[(seedIndex + attempt * 3) % bright.size].toLong()
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            GenartStillRenderer.draw(
+                canvas = Canvas(bitmap),
+                engineId = engineId,
+                size = size,
+                generation = generation,
+                palette = AnimationPalettes.fromGeneration(generation),
+            )
+            val luma = meanLuma(bitmap)
+            if (luma > bestLuma) {
+                best?.recycle()
+                best = bitmap
+                bestLuma = luma
+            } else {
+                bitmap.recycle()
+            }
+        }
+        return checkNotNull(best) { "no still baked" }
+    }
+
+    private fun meanLuma(bitmap: Bitmap): Double {
+        val w = bitmap.width
+        val h = bitmap.height
+        val step = maxOf(1, minOf(w, h) / 64)
+        var sum = 0.0
+        var n = 0
+        var y = 0
+        while (y < h) {
+            var x = 0
+            while (x < w) {
+                val c = bitmap.getPixel(x, y)
+                val r = (c shr 16) and 0xff
+                val g = (c shr 8) and 0xff
+                val b = c and 0xff
+                sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+                n++
+                x += step
+            }
+            y += step
+        }
+        return if (n == 0) 0.0 else sum / n
     }
 
     private fun writeStill(file: File, bitmap: Bitmap) {
@@ -134,9 +189,8 @@ class MarketplaceStillBakeTest {
             "mkt_weather_drizzle" to "lightdrizzle",
             "mkt_weather_clouds" to "clouds",
             "mkt_weather_heathaze" to "heathaze",
-            "mkt_water_caustics" to "caustics",
             "mkt_water_ocean" to "oceanswell",
-            "mkt_water_tide" to "softtideripples",
+            "mkt_water_marble" to "marblecaustics",
             "mkt_water_pool" to "waveinterferencepool",
             "mkt_earth_canyonlight" to "canyonlight",
             "mkt_earth_continents" to "continents",
@@ -179,10 +233,8 @@ class MarketplaceStillBakeTest {
             "mkt_interior_stairwell" to "volumetricstairwell",
             "mkt_interior_dust" to "windowdustmotes",
             "mkt_interior_shadows" to "softshadows",
-            "mkt_fire_multi" to "multiflames",
             "mkt_fire_lava" to "lavasun",
             "mkt_fire_embers" to "fireembers",
-            "mkt_fire_hearth" to "hearthglow",
             "mkt_zen_enso" to "zenenso",
             "mkt_zen_stones" to "zenstoneripples",
             "mkt_zen_mandala" to "spiralmandala",
@@ -232,6 +284,16 @@ class MarketplaceStillBakeTest {
             "cand_water_air" to "airbubbles",
             "cand_water_marble" to "marblecaustics",
             "cand_water_lattice" to "causticlattice",
+            "cand_water_ocean" to "oceanswell",
+            "cand_water_caustics" to "caustics",
+            "cand_water_tide" to "softtideripples",
+            "cand_water_pool" to "waveinterferencepool",
+            "cand_fire_embers" to "fireembers",
+            "cand_fire_smoke" to "smoke",
+            "cand_fire_fire" to "fire",
+            "cand_fire_lava" to "lavasun",
+            "cand_fire_multi" to "multiflames",
+            "cand_fire_hearth" to "hearthglow",
             "cand_material_inkwater" to "inkinwater",
             "cand_material_crystal" to "crystalcavernglow",
             "cand_material_prismcave" to "prismcave",

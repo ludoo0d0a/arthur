@@ -103,16 +103,15 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         titleRes = R.string.genart_topic_water,
         blurbRes = R.string.marketplace_blurb_water,
         topic = GenartPackTopics.WATER,
+        // Soft caustics / tide / bubbles bake nearly empty — three clearer works, larger.
         drawables = listOf(
-            R.drawable.mkt_water_caustics,
             R.drawable.mkt_water_ocean,
-            R.drawable.mkt_water_tide,
+            R.drawable.mkt_water_marble,
             R.drawable.mkt_water_pool,
         ),
         sourceIds = listOf(
-            "genart.caustics",
             "genart.oceanswell",
-            "genart.softtideripples",
+            "genart.marblecaustics",
             "genart.waveinterferencepool",
         ),
     )
@@ -290,17 +289,14 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         titleRes = R.string.genart_topic_fire,
         blurbRes = R.string.marketplace_blurb_fire,
         topic = GenartPackTopics.FIRE,
+        // multiflames / fire / smoke bake nearly black — two bright works, larger.
         drawables = listOf(
-            R.drawable.mkt_fire_multi,
             R.drawable.mkt_fire_lava,
             R.drawable.mkt_fire_embers,
-            R.drawable.mkt_fire_hearth,
         ),
         sourceIds = listOf(
-            "genart.multiflames",
             "genart.lavasun",
             "genart.fireembers",
-            "genart.hearthglow",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.ZEN -> artworkPack(

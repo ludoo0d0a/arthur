@@ -76,9 +76,15 @@ jobs:
         if: ${{ github.event.inputs.copy_only != 'true' }}
         run: chmod +x ./gradlew
 
+      - name: Install Pillow (phone montage refresh)
+        if: ${{ github.event.inputs.copy_only != 'true' }}
+        run: python3 -m pip install --user pillow
+
       - name: Generate + sync website screenshots
         if: ${{ github.event.inputs.copy_only != 'true' }}
         run: ./gradlew generateWebsiteScreenshots -PscreenshotLocales=${{ steps.locales.outputs.value }} --stacktrace
+
+
 
       - name: Sync website screenshots (copy only)
         if: ${{ github.event.inputs.copy_only == 'true' }}

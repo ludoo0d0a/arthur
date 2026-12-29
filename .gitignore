@@ -5,6 +5,10 @@
 
 # Genart preview frame sequences (ffmpeg input; regenerated locally)
 /screenshots/genart-frames/
+# Portrait bake cache for website ambient Roborazzi (regenerated each run)
+/screenshots/ambient-portrait/
+/screenshots/phone/ambient-portrait/
+
 *.iml
 .idea/
 !.idea/vcs.xml

@@ -2,11 +2,8 @@ package fr.geoking.arthur.ui.components
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -143,9 +140,8 @@ fun GenartPreviewTile(
 ) {
     val scheme = MaterialTheme.colorScheme
     val visual = artwork.kind.visual()
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val highlight = focused
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
 
     var previewBitmap by remember(artwork.id) { mutableStateOf<Bitmap?>(null) }
     var loadDone by remember(artwork.id) { mutableStateOf(false) }
@@ -160,6 +156,7 @@ fun GenartPreviewTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(TvFocusStyle.ClipSafePadding)
             .semantics {
                 this.selected = focused
                 role = Role.Button
@@ -170,9 +167,9 @@ fun GenartPreviewTile(
         Surface(
             onClick = onClick,
             shape = PreviewCoverShape,
-            border = if (highlight) BorderStroke(3.dp, scheme.primary) else null,
-            tonalElevation = if (highlight) 2.dp else 0.dp,
-            interactionSource = interactionSource,
+            border = null,
+            tonalElevation = if (focused) 6.dp else 0.dp,
+            interactionSource = focusState.interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
@@ -184,7 +181,9 @@ fun GenartPreviewTile(
                 )
                 .then(
                     if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
-                ),
+                )
+                .observeTvFocus(focusState)
+                .tvFocusHighlight(focused = focused, shape = PreviewCoverShape),
         ) {
             Box(
                 modifier = Modifier
@@ -240,7 +239,7 @@ fun GenartPreviewTile(
         Text(
             text = artwork.title,
             style = MaterialTheme.typography.titleSmall,
-            color = if (highlight) scheme.primary else scheme.onBackground,
+            color = if (focused) scheme.secondary else scheme.onBackground,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),

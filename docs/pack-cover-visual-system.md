@@ -105,6 +105,7 @@ Random uses shared `pack_random`.
 | **Nature** | Forest green | `#0A2F1F` | `#2D6A4F` | `#A8E6C0` |
 | **Weather** | Storm slate | `#0E1A28` | `#4A6B8A` | `#B8D4F0` |
 | **Water** | Deep teal | `#021F2E` | `#1A7A8A` | `#A8E8F0` |
+| **Animals** | Warm amber | `#1A1208` | `#A67C3D` | `#F0D9A0` |
 | **Life** | Soft bio green | `#0F1F12` | `#3D7A4A` | `#B8E8C0` |
 | **Earth** | Terracotta | `#1A1008` | `#8B5A2B` | `#E8C8A0` |
 | **Planets** | Cosmic indigo | `#0A0A20` | `#4A4A9A` | `#C8C8F8` |
@@ -163,6 +164,7 @@ Wired via `PackCovers.genart()`. Each topic has its **own primary hue** (see tab
 | Nature | `pack_genart_nature.webp` | Layered tree | Forest green |
 | Weather | `pack_genart_weather.webp` | Storm cloud + rain + lightning | Storm slate |
 | Water | `pack_genart_water.webp` | Waves + horizon disk | Deep teal |
+| Animals | `pack_genart_animals.webp` | Sitting cat silhouette | Warm amber |
 | Life | `pack_genart_life.webp` | Sprout / seedling | Soft bio green |
 | Earth | `pack_genart_earth.webp` | Stylized globe | Terracotta |
 | Planets | `pack_genart_planets.webp` | Ringed planet + moons | Cosmic indigo |

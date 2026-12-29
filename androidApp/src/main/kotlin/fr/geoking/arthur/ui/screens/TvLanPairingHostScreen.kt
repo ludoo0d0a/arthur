@@ -36,8 +36,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -48,6 +51,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 import fr.geoking.arthur.R
 import fr.geoking.arthur.pairing.LanPairingServer
 import fr.geoking.arthur.pairing.PairingDeepLink
@@ -124,6 +131,13 @@ fun TvLanPairingHostScreen(
         }
     }
 
+    val backFocus = remember { FocusRequester() }
+    val backFocusState = rememberTvFocusState()
+    val backFocused = backFocusState.isFocused()
+    LaunchedEffect(Unit) {
+        runCatching { backFocus.requestFocus() }
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -132,7 +146,19 @@ fun TvLanPairingHostScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.pairing_tv_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("tv_lan_pairing_back")) {
+                    IconButton(
+                        onClick = onDismiss,
+                        interactionSource = backFocusState.interactionSource,
+                        modifier = Modifier
+                            .focusRequester(backFocus)
+                            .observeTvFocus(backFocusState)
+                            .tvFocusHighlight(
+                                focused = backFocused,
+                                shape = CircleShape,
+                                enableScale = false,
+                            )
+                            .testTag("tv_lan_pairing_back"),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.action_back),

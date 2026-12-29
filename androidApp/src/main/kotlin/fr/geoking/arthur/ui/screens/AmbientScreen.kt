@@ -5,12 +5,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +17,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
@@ -89,7 +85,11 @@ import fr.geoking.arthur.source.rememberQuoteSettings
 import fr.geoking.arthur.ui.components.ArtworkTransitionHost
 import fr.geoking.arthur.ui.components.StillArtworkPlaceholder
 import fr.geoking.arthur.ui.components.authorForDisplay
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
 import fr.geoking.arthur.ui.components.sourceLabel
+import fr.geoking.arthur.ui.components.tvIconFocusBorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -196,6 +196,7 @@ fun AmbientScreenContent(
     val progress = remember { Animatable(0f) }
     val rootFocusRequester = remember { FocusRequester() }
     val soundFocusRequester = remember { FocusRequester() }
+    val detailsFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val latestCurrent by rememberUpdatedState(current)
     val latestPool by rememberUpdatedState(rotatePool)
@@ -382,22 +383,21 @@ fun AmbientScreenContent(
         advanceLatest(+1, null)
     }
 
-    LaunchedEffect(tvUsesRootKeys, showDetails) {
-        if (tvUsesRootKeys && !showDetails) {
-            rootFocusRequester.requestFocus()
-        }
-    }
-    LaunchedEffect(isTelevision, showBottomChrome, shown?.id, showDetails) {
-        if (isTelevision && showBottomChrome && !showDetails) {
-            soundFocusRequester.requestFocus()
-        }
-    }
-
     val shownTitle = shown?.title ?: title
     val sourceLabel = shown?.sourceLabel().orEmpty()
     val authorLabel = shown?.authorForDisplay(sourceLabel).orEmpty()
     val canOpenDetails = shown?.hasDetailContent() == true
     val swipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
+
+    // TV focus: mute when audio chrome is present; otherwise details (or invisible root keys).
+    LaunchedEffect(isTelevision, showBottomChrome, showDetails, canOpenDetails, shown?.id) {
+        if (!isTelevision || showDetails) return@LaunchedEffect
+        when {
+            showBottomChrome -> soundFocusRequester.requestFocus()
+            canOpenDetails -> detailsFocusRequester.requestFocus()
+            tvUsesRootKeys -> rootFocusRequester.requestFocus()
+        }
+    }
 
     if (showDetails && shown != null) {
         ArtworkDetailScreen(
@@ -681,7 +681,13 @@ fun AmbientScreenContent(
         if (canOpenDetails) {
             AmbientDetailsButton(
                 onClick = { showDetails = true },
-                focusable = !isTelevision,
+                // TV: focusable when mute chrome is absent so the remote has a visible target.
+                focusable = !isTelevision || !showBottomChrome,
+                focusRequester = if (isTelevision && !showBottomChrome) {
+                    detailsFocusRequester
+                } else {
+                    null
+                },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
@@ -701,8 +707,8 @@ private fun AmbientPlayPauseButton(
     val description = stringResource(
         if (isPlaying) R.string.ambient_pause else R.string.ambient_play,
     )
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
     Box(
         modifier = modifier
             .size(44.dp)
@@ -712,12 +718,10 @@ private fun AmbientPlayPauseButton(
     ) {
         IconButton(
             onClick = onToggle,
-            interactionSource = interactionSource,
-            modifier = Modifier.border(
-                width = if (focused) 3.dp else 0.dp,
-                color = if (focused) Color.White else Color.Transparent,
-                shape = CircleShape,
-            ),
+            interactionSource = focusState.interactionSource,
+            modifier = Modifier
+                .observeTvFocus(focusState)
+                .tvIconFocusBorder(focused),
         ) {
             Icon(
                 painter = painterResource(
@@ -735,27 +739,26 @@ private fun AmbientDetailsButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusable: Boolean = true,
+    focusRequester: FocusRequester? = null,
 ) {
     val description = stringResource(R.string.ambient_artwork_details)
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
     Box(
         modifier = modifier
             .size(44.dp)
-            .semantics { contentDescription = description }
-            .testTag("ambient_details"),
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         IconButton(
             onClick = onClick,
-            interactionSource = interactionSource,
+            interactionSource = focusState.interactionSource,
             modifier = Modifier
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = focusable }
-                .border(
-                    width = if (focused) 3.dp else 0.dp,
-                    color = if (focused) Color.White else Color.Transparent,
-                    shape = CircleShape,
-                ),
+                .observeTvFocus(focusState)
+                .tvIconFocusBorder(focused)
+                .testTag("ambient_details"),
         ) {
             Icon(
                 imageVector = Icons.Filled.Info,
@@ -775,8 +778,8 @@ private fun AmbientSoundToggleButton(
     onTvKeyEvent: ((Key) -> Boolean)? = null,
 ) {
     val description = stringResource(R.string.car_ambient_mute)
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
     Box(
         modifier = modifier
             .size(44.dp)
@@ -786,7 +789,7 @@ private fun AmbientSoundToggleButton(
     ) {
         IconButton(
             onClick = onToggle,
-            interactionSource = interactionSource,
+            interactionSource = focusState.interactionSource,
             modifier = Modifier
                 .then(
                     if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
@@ -815,11 +818,8 @@ private fun AmbientSoundToggleButton(
                         Modifier
                     },
                 )
-                .border(
-                    width = if (focused) 3.dp else 0.dp,
-                    color = if (focused) Color.White else Color.Transparent,
-                    shape = CircleShape,
-                ),
+                .observeTvFocus(focusState)
+                .tvIconFocusBorder(focused),
         ) {
             Icon(
                 painter = painterResource(

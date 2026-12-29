@@ -1,14 +1,23 @@
 package fr.geoking.arthur.preview
 
 import android.app.Application
+import fr.geoking.arthur.billing.FakePurchasesGateway
+import fr.geoking.arthur.billing.MarketplaceFixturePrices
 import fr.geoking.arthur.phone.theme.ArthurTheme
+import fr.geoking.arthur.shared.domain.ArtUniverse
 import fr.geoking.arthur.shared.domain.Artwork
 import fr.geoking.arthur.shared.domain.ArtworkKind
+import fr.geoking.arthur.shared.engine.ContentEngine
+import fr.geoking.arthur.shared.marketplace.GenartPackTopics
+import fr.geoking.arthur.shared.marketplace.MarketplaceCatalog
+import fr.geoking.arthur.shared.marketplace.PackOwnership
+import fr.geoking.arthur.shared.domain.Source
 import fr.geoking.arthur.shared.source.BundledPackSource
 import fr.geoking.arthur.ui.components.PackFamily
 import fr.geoking.arthur.ui.components.PackSelection
 import fr.geoking.arthur.ui.screens.AmbientScreenContent
 import fr.geoking.arthur.ui.screens.ControlPlaneContent
+import fr.geoking.arthur.ui.screens.MarketplaceScreen
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -24,7 +33,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
-    sdk = [33],
+    sdk = [34],
     application = Application::class,
     qualifiers = "w411dp-h891dp-xxhdpi",
 )
@@ -88,6 +97,81 @@ class PhonePreviewScreenshotTest {
                 AmbientScreenContent(
                     title = ambientArtwork.title,
                     artwork = ambientArtwork,
+                )
+            }
+        }
+    }
+
+    /** Shared fake prices from [MarketplaceFixturePrices] / doc/revenuecat.md. */
+    private fun pricedGateway(): FakePurchasesGateway =
+        FakePurchasesGateway(premium = false).also { MarketplaceFixturePrices.applyTo(it) }
+
+    private fun emptyEngine(): ContentEngine = ContentEngine(
+        sources = listOf(
+            object : Source {
+                override val id = "bundled"
+                override val displayName = "Bundled"
+                override suspend fun load(): List<Artwork> = emptyList()
+            },
+        ),
+        packOwnership = PackOwnership.NONE,
+    )
+
+    @Test
+    fun marketplace() {
+        PhonePreviewScreenshotCapture.capture("marketplace.png") {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = pricedGateway(),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun marketplace_pack() {
+        val packId = MarketplaceCatalog.genartPackId(GenartPackTopics.NATURE)
+        PhonePreviewScreenshotCapture.capture("marketplace_pack.png") {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = pricedGateway(),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    highlightPackId = packId,
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun marketplace_all_packs() {
+        PhonePreviewScreenshotCapture.capture("marketplace_all_packs.png") {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = pricedGateway(),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                    initialShowAllPacks = true,
                 )
             }
         }

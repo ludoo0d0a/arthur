@@ -280,6 +280,11 @@ val phoneFramedScreenshotOutputDir =
         .dir("screenshots/phone/framed")
         .asFile.absolutePath
 
+val tvScreenshotOutputDir =
+    rootProject.layout.projectDirectory
+        .dir("screenshots/tv")
+        .asFile.absolutePath
+
 val genartScreenshotOutputDir =
     rootProject.layout.projectDirectory
         .dir("screenshots")
@@ -323,10 +328,13 @@ afterEvaluate {
     val framedOnly = screenshotTasks.any { it.contains("generatePhoneScreenshotsFramed") }
     val screenOnly =
         !framedOnly && screenshotTasks.any { it.contains("generatePhoneScreenshots") }
+    val tvScreenOnly = screenshotTasks.any { it.contains("generateTvScreenshots") }
     val shaderCatalogOnly = screenshotTasks.any { it.contains("generateShaderCatalogPreviews") }
     val genartOnly =
         !shaderCatalogOnly && screenshotTasks.any { it.contains("generateGenartScreenshots") }
     val fractalOnly = screenshotTasks.any { it.contains("generateFractalScreenshots") }
+    val marketplaceStillsOnly =
+        screenshotTasks.any { it.contains("generateMarketplaceStills") }
     val genartFramesOnly = screenshotTasks.any { it.contains("generateGenartPreviewFrames") }
     val measureTvPerf = screenshotTasks.any { it.contains("measureShaderTvPerf") }
 
@@ -350,6 +358,23 @@ afterEvaluate {
             systemProperty("screenshot.outputDir", phoneScreenshotOutputDir)
             systemProperty("screenshot.locales", screenshotLocales)
             systemProperty("screenshot.baseQualifiers", "w411dp-h891dp-xxhdpi")
+            systemProperty("roborazzi.test.record", "true")
+            systemProperty("roborazzi.test.compare", "false")
+        }
+    }
+    if (tvScreenOnly) {
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.preview.TvPreviewScreenshotTest")
+                includeTestsMatching("fr.geoking.arthur.preview.TvMarketplacePackPagesScreenshotTest")
+            }
+            systemProperty("screenshot.outputDir", tvScreenshotOutputDir)
+            systemProperty("screenshot.locales", screenshotLocales)
+            systemProperty(
+                "screenshot.baseQualifiers",
+                // Real 1080p TV: 960×540 dp @ xhdpi → 1920×1080 px
+                "w960dp-h540dp-land-television-xhdpi",
+            )
             systemProperty("roborazzi.test.record", "true")
             systemProperty("roborazzi.test.compare", "false")
         }
@@ -386,6 +411,21 @@ afterEvaluate {
                 "genart.screenshot.slugNames",
                 (findProperty("genartScreenshotSlugNames") as String?)
                     ?: if (shaderCatalogOnly) "true" else "false",
+            )
+        }
+    }
+    if (marketplaceStillsOnly) {
+        val marketplaceStillOutDir =
+            (findProperty("marketplaceStillOutDir") as String?)
+                ?: layout.projectDirectory.dir("src/main/res/drawable-nodpi").asFile.absolutePath
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.preview.MarketplaceStillBakeTest")
+            }
+            systemProperty("marketplace.still.outDir", marketplaceStillOutDir)
+            systemProperty(
+                "marketplace.still.candidatesOnly",
+                (findProperty("marketplaceStillCandidatesOnly") as String?) ?: "false",
             )
         }
     }
@@ -446,8 +486,8 @@ afterEvaluate {
             maxHeapSize = "4g"
         }
     }
-    if (!framedOnly && !screenOnly && !genartOnly && !shaderCatalogOnly && !fractalOnly &&
-        !genartFramesOnly && !measureTvPerf
+    if (!framedOnly && !screenOnly && !tvScreenOnly && !genartOnly && !shaderCatalogOnly &&
+        !fractalOnly && !marketplaceStillsOnly && !genartFramesOnly && !measureTvPerf
     ) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
@@ -494,6 +534,14 @@ tasks.register("generatePhoneScreenshots") {
     dependsOn("testFullDebugUnitTest")
 }
 
+tasks.register("generateTvScreenshots") {
+    group = "screenshots"
+    description =
+        "Renders Android TV screens to screenshots/tv/{lang}/ " +
+            "(1920x1080; Robolectric + Roborazzi; -PscreenshotLocales=en,fr|all)"
+    dependsOn("testFullDebugUnitTest")
+}
+
 tasks.register("generatePhoneScreenshotsFramed") {
     group = "screenshots"
     description =
@@ -525,6 +573,14 @@ tasks.register("generateFractalScreenshots") {
     description =
         "Bakes fractal still previews to screenshots/fractal/#N-Name.png " +
             "(-PfractalScreenshotSize=720, -PfractalScreenshotGeneration=7)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("generateMarketplaceStills") {
+    group = "screenshots"
+    description =
+        "Bakes bright 320² WebP marketplace pack stills into " +
+            "androidApp/src/main/res/drawable-nodpi/mkt_*.webp"
     dependsOn("testFullDebugUnitTest")
 }
 

@@ -72,9 +72,11 @@ import fr.geoking.arthur.ui.screens.neural.neuralPackIdOrNull
 import fr.geoking.arthur.shared.neural.NeuralMusicRoute
 import fr.geoking.arthur.update.InAppUpdateHelper
 import fr.geoking.arthur.update.PlayStoreUpdates
+import fr.geoking.arthur.update.TvManualCheckFeedback
 import fr.geoking.arthur.update.TvUpdateChecker
 import fr.geoking.tools.inappupdate.CheckFeedback
 import fr.geoking.tools.inappupdate.UpdateNotificationSpec
+import android.widget.Toast
 import com.google.firebase.analytics.FirebaseAnalytics
 import org.koin.android.ext.android.inject
 
@@ -143,7 +145,8 @@ class MainActivity : ComponentActivity() {
 
         if (BuildConfig.IS_PLAYSTORE_DISTRIBUTION) {
             if (isTelevision) {
-                tvUpdateChecker.check()
+                // Notice-only: never download/install; skip Ambient overlays.
+                tvUpdateChecker.checkAtStartup()
             } else {
                 inAppUpdateHelper?.consumeLaunchIntent(intent)
                 inAppUpdateHelper?.checkForUpdate()
@@ -156,7 +159,9 @@ class MainActivity : ComponentActivity() {
             ArthurTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val phoneHelper = inAppUpdateHelper
-                    val tvUpdateAvailable by tvUpdateChecker.available.collectAsState()
+                    val tvShowNotice by tvUpdateChecker.showNotice.collectAsState()
+                    val tvAvailability by tvUpdateChecker.availability.collectAsState()
+                    val tvManualFeedback by tvUpdateChecker.manualFeedback.collectAsState()
                     val phoneInstallFlow = remember(phoneHelper) {
                         phoneHelper?.installStatus
                             ?: kotlinx.coroutines.flow.MutableStateFlow(InstallStatus.UNKNOWN)
@@ -168,6 +173,29 @@ class MainActivity : ComponentActivity() {
                                 phoneInstallStatus == InstallStatus.DOWNLOADING ||
                                 phoneInstallStatus == InstallStatus.INSTALLING
                             )
+                    val tvUpdateSubtitle = remember(tvAvailability) {
+                        val info = tvAvailability
+                        when {
+                            info == null || !info.available -> null
+                            info.availableVersionCode > 0 ->
+                                getString(
+                                    R.string.settings_check_update_available_version,
+                                    info.availableVersionCode.toString(),
+                                )
+                            else -> getString(R.string.settings_check_update_available)
+                        }
+                    }
+                    val tvNoticeMessage = remember(tvAvailability) {
+                        val code = tvAvailability?.availableVersionCode ?: 0
+                        if (code > 0) {
+                            getString(
+                                R.string.update_available_tv_message_version,
+                                code.toString(),
+                            )
+                        } else {
+                            getString(R.string.update_available_tv_message)
+                        }
+                    }
 
                     if (phoneHelper != null) {
                         PhoneInAppUpdateEffects(
@@ -356,10 +384,15 @@ class MainActivity : ComponentActivity() {
                                     onDeviantArtPasswordChange = { stockPhotoSettings.deviantArtPassword = it },
                                     onCheckForUpdate = {
                                         if (isTelevision) {
-                                            PlayStoreUpdates.openAppListing(this@MainActivity)
+                                            tvUpdateChecker.checkManual()
                                         } else {
                                             inAppUpdateHelper?.checkForUpdate(manual = true)
                                         }
+                                    },
+                                    checkForUpdateSubtitle = if (isTelevision) {
+                                        tvUpdateSubtitle
+                                    } else {
+                                        null
                                     },
                                     onOpenMarketplace = { openMarketplace(it) },
                                     onOpenUniversePicker = {
@@ -459,16 +492,48 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    if (isTelevision && tvUpdateAvailable) {
+                    if (isTelevision && tvShowNotice) {
                         UpdateAvailableDialog(
-                            onCancel = { tvUpdateChecker.dismiss() },
+                            onCancel = { tvUpdateChecker.dismissNotice() },
                             onUpdate = {
-                                tvUpdateChecker.dismiss()
-                                PlayStoreUpdates.openAppListing(this@MainActivity)
+                                val opened = PlayStoreUpdates.openAppListing(this@MainActivity)
+                                if (!opened) {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        R.string.update_play_store_unavailable,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                                // Keep notice until OK / Back so dismiss persists only then.
                             },
-                            messageResId = R.string.update_available_tv_message,
-                            confirmLabelResId = R.string.action_open_play_store,
+                            messageText = tvNoticeMessage,
+                            dismissLabelResId = R.string.update_check_ok,
+                            tvNoticeOnly = true,
+                            showPlayStoreAction = true,
                         )
+                    }
+
+                    if (isTelevision) {
+                        when (val feedback = tvManualFeedback) {
+                            is TvManualCheckFeedback.UpToDate -> {
+                                UpdateCheckFeedbackDialog(
+                                    isError = false,
+                                    onDismiss = { tvUpdateChecker.clearManualFeedback() },
+                                )
+                            }
+                            is TvManualCheckFeedback.Failed -> {
+                                UpdateCheckFeedbackDialog(
+                                    isError = true,
+                                    errorMessage = feedback.message.ifBlank {
+                                        getString(R.string.update_check_error_message)
+                                    },
+                                    onDismiss = { tvUpdateChecker.clearManualFeedback() },
+                                )
+                            }
+                            is TvManualCheckFeedback.Available,
+                            TvManualCheckFeedback.None,
+                            -> Unit
+                        }
                     }
                 }
             }

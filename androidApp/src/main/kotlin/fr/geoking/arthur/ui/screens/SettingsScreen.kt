@@ -25,6 +25,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -43,6 +46,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -69,6 +73,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -105,6 +110,13 @@ import fr.geoking.arthur.source.ArtworkImageCache
 import fr.geoking.arthur.source.HttpCacheController
 import fr.geoking.arthur.source.QuoteProvider
 import fr.geoking.arthur.source.RotationSettings
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.isTelevisionUi
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
+import fr.geoking.arthur.ui.components.tvFocusedContainerColor
+import fr.geoking.arthur.ui.components.tvFocusedContentColor
 import android.text.format.Formatter
 import org.koin.core.context.GlobalContext
 import java.text.SimpleDateFormat
@@ -200,6 +212,8 @@ fun SettingsScreen(
     deviantArtPassword: String = "",
     onDeviantArtPasswordChange: (String) -> Unit = {},
     onCheckForUpdate: (() -> Unit)? = null,
+    /** TV: optional subtitle when a newer version is known (notice-only). */
+    checkForUpdateSubtitle: String? = null,
     onOpenMarketplace: ((highlightPackId: String?) -> Unit)? = null,
     onOpenUniversePicker: (() -> Unit)? = null,
     onOpenPaywall: (() -> Unit)? = null,
@@ -214,6 +228,10 @@ fun SettingsScreen(
     }
     var screenStack by remember { mutableStateOf(listOf(SettingsScreenPage.Main)) }
     val currentScreen = screenStack.last()
+    /** TV: restore focus to this main-menu row after Back from a sub-screen. */
+    var mainMenuRestoreFocusTag by remember { mutableStateOf<String?>(null) }
+    /** TV: restore focus inside RotationInterval menu after Back from phone/tv/auto. */
+    var rotationMenuRestoreFocusTag by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(initialScreenStack) {
         val stack = initialScreenStack
@@ -306,18 +324,29 @@ fun SettingsScreen(
                     quoteProvider = quoteProvider,
                     ambientSoundEnabled = ambientSoundEnabled,
                     onCheckForUpdate = onCheckForUpdate,
+                    checkForUpdateSubtitle = checkForUpdateSubtitle,
                     onOpenMarketplace = onOpenMarketplace,
                     onOpenUniversePicker = onOpenUniversePicker,
                     onOpenPaywall = onOpenPaywall,
                     onOpenPairing = onOpenPairing,
-                    onNavigate = { screenStack = screenStack + it },
+                    restoreFocusTag = mainMenuRestoreFocusTag,
+                    onRestoreFocusConsumed = { mainMenuRestoreFocusTag = null },
+                    onNavigate = { page, originTag ->
+                        mainMenuRestoreFocusTag = originTag
+                        screenStack = screenStack + page
+                    },
                 )
                 SettingsScreenPage.RotationInterval -> RotationIntervalSelectionMenu(
                     phoneIntervalMs = phoneIntervalMs,
                     tvIntervalMs = tvIntervalMs,
                     autoIntervalMs = autoIntervalMs,
                     tvTargetFps = tvTargetFps,
-                    onNavigate = { screenStack = screenStack + it },
+                    restoreFocusTag = rotationMenuRestoreFocusTag,
+                    onRestoreFocusConsumed = { rotationMenuRestoreFocusTag = null },
+                    onNavigate = { page, originTag ->
+                        rotationMenuRestoreFocusTag = originTag
+                        screenStack = screenStack + page
+                    },
                 )
                 SettingsScreenPage.PhoneRotationInterval -> RotationIntervalContent(
                     selectedMs = phoneIntervalMs,
@@ -414,17 +443,49 @@ private fun MainMenu(
     quoteProvider: QuoteProvider,
     ambientSoundEnabled: Boolean,
     onCheckForUpdate: (() -> Unit)?,
+    checkForUpdateSubtitle: String? = null,
     onOpenMarketplace: ((highlightPackId: String?) -> Unit)?,
     onOpenUniversePicker: (() -> Unit)?,
     onOpenPaywall: (() -> Unit)?,
     onOpenPairing: (() -> Unit)?,
-    onNavigate: (SettingsScreenPage) -> Unit,
+    restoreFocusTag: String? = null,
+    onRestoreFocusConsumed: () -> Unit = {},
+    onNavigate: (SettingsScreenPage, originTag: String) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstItemFocus = remember { FocusRequester() }
+    val restoreFocus = remember { FocusRequester() }
+    fun rowFocus(tag: String): FocusRequester? = when {
+        restoreFocusTag == tag -> restoreFocus
+        else -> null
+    }
+    val inputModeManager = androidx.compose.ui.platform.LocalInputModeManager.current
+    // Runs once per MainMenu composition. Do NOT key on restoreFocusTag: clearing it
+    // after a successful restore must not re-focus the first row.
+    LaunchedEffect(Unit) {
+        if (!isTelevision) return@LaunchedEffect
+        inputModeManager.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard)
+        kotlinx.coroutines.delay(48)
+        val restoreTag = restoreFocusTag
+        if (restoreTag != null) {
+            var restored = false
+            repeat(8) {
+                if (restored) return@repeat
+                restored = runCatching { restoreFocus.requestFocus() }.getOrDefault(false)
+                if (!restored) kotlinx.coroutines.delay(40)
+            }
+            onRestoreFocusConsumed()
+            if (!restored) runCatching { firstItemFocus.requestFocus() }
+        } else {
+            runCatching { firstItemFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            // TV: slightly larger gutters for overscan + focus rings.
+            .padding(if (isTelevision) 24.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (isPremium) {
@@ -474,6 +535,7 @@ private fun MainMenu(
                     value = stringResource(R.string.premium_ux_subtitle),
                     onClick = onOpenPaywall,
                     modifier = Modifier.testTag("settings_open_paywall"),
+                    focusRequester = firstItemFocus,
                 )
             }
         }
@@ -488,6 +550,7 @@ private fun MainMenu(
                     value = stringResource(R.string.marketplace_subtitle),
                     onClick = { onOpenMarketplace(null) },
                     modifier = Modifier.testTag("settings_open_marketplace"),
+                    focusRequester = if (isPremium || onOpenPaywall == null) firstItemFocus else null,
                 )
             }
         }
@@ -537,64 +600,138 @@ private fun MainMenu(
             SettingsItem(
                 label = stringResource(R.string.screen_rotation_interval),
                 value = "${stringResource(R.string.rotation_interval_phone)}: ${rotationIntervalLabel(phoneIntervalMs)}",
-                onClick = { onNavigate(SettingsScreenPage.RotationInterval) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.RotationInterval, "settings_rotation_interval_row")
+                },
+                modifier = Modifier.testTag("settings_rotation_interval_row"),
+                focusRequester = rowFocus("settings_rotation_interval_row")
+                    ?: if (
+                        isPremium && onOpenMarketplace == null && onOpenPaywall == null
+                    ) {
+                        firstItemFocus
+                    } else if (!isPremium && onOpenPaywall == null && onOpenMarketplace == null) {
+                        firstItemFocus
+                    } else {
+                        null
+                    },
             )
-            Row(
+            // TV: whole row is D-pad focusable (not only the tiny switch).
+            val wifiFocus = rememberTvFocusState()
+            val wifiFocused = wifiFocus.isFocused()
+            Surface(
+                onClick = { onWifiOnlyRemoteStillsChange(!wifiOnlyRemoteStills) },
+                interactionSource = wifiFocus.interactionSource,
+                shape = RoundedCornerShape(12.dp),
+                color = if (wifiFocused) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    Color.Transparent
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("settings_wifi_only_stills"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_wifi_only_stills),
-                        style = MaterialTheme.typography.titleSmall,
+                    .observeTvFocus(wifiFocus)
+                    .tvFocusHighlight(
+                        focused = wifiFocused,
+                        shape = RoundedCornerShape(12.dp),
+                        enableScale = false,
                     )
-                    Text(
-                        text = stringResource(R.string.settings_wifi_only_stills_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .testTag("settings_wifi_only_stills"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_wifi_only_stills),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = tvFocusedContentColor(wifiFocused),
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_wifi_only_stills_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (wifiFocused) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    Switch(
+                        checked = wifiOnlyRemoteStills,
+                        onCheckedChange = onWifiOnlyRemoteStillsChange,
+                        // TV: row Surface owns focus; nested Switch must not trap D-pad.
+                        modifier = Modifier
+                            .focusProperties { canFocus = false }
+                            .testTag("settings_wifi_only_stills_switch"),
                     )
                 }
-                Switch(
-                    checked = wifiOnlyRemoteStills,
-                    onCheckedChange = onWifiOnlyRemoteStillsChange,
-                    modifier = Modifier.testTag("settings_wifi_only_stills_switch"),
-                )
             }
             ImageCacheSettingsRow()
-            Row(
+            val quotesFocus = rememberTvFocusState()
+            val quotesFocused = quotesFocus.isFocused()
+            Surface(
+                onClick = { onShowQuotesChange(!showQuotes) },
+                interactionSource = quotesFocus.interactionSource,
+                shape = RoundedCornerShape(12.dp),
+                color = if (quotesFocused) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    Color.Transparent
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("settings_show_quotes"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_show_quotes),
-                        style = MaterialTheme.typography.titleSmall,
+                    .observeTvFocus(quotesFocus)
+                    .tvFocusHighlight(
+                        focused = quotesFocused,
+                        shape = RoundedCornerShape(12.dp),
+                        enableScale = false,
                     )
-                    Text(
-                        text = stringResource(R.string.settings_show_quotes_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .testTag("settings_show_quotes"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_show_quotes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = tvFocusedContentColor(quotesFocused),
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_show_quotes_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (quotesFocused) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    Switch(
+                        checked = showQuotes,
+                        onCheckedChange = onShowQuotesChange,
+                        modifier = Modifier
+                            .focusProperties { canFocus = false }
+                            .testTag("settings_show_quotes_switch"),
                     )
                 }
-                Switch(
-                    checked = showQuotes,
-                    onCheckedChange = onShowQuotesChange,
-                    modifier = Modifier.testTag("settings_show_quotes_switch"),
-                )
             }
             SettingsItem(
                 label = stringResource(R.string.settings_quote_provider),
                 value = quoteProviderLabel(quoteProvider),
-                onClick = { onNavigate(SettingsScreenPage.QuoteProvider) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.QuoteProvider, "settings_quote_provider")
+                },
                 modifier = Modifier.testTag("settings_quote_provider"),
+                focusRequester = rowFocus("settings_quote_provider"),
             )
             if (FeatureFlag.musicEnabled) {
                 SettingsItem(
@@ -604,36 +741,58 @@ private fun MainMenu(
                     } else {
                         stringResource(R.string.settings_ambient_sound_subtitle)
                     },
-                    onClick = { onNavigate(SettingsScreenPage.AmbientSound) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.AmbientSound, "settings_ambient_sound")
+                    },
                     modifier = Modifier.testTag("settings_ambient_sound"),
+                    focusRequester = rowFocus("settings_ambient_sound"),
                 )
                 SettingsItem(
                     label = stringResource(R.string.settings_neural_models),
                     value = stringResource(R.string.settings_neural_models_subtitle),
-                    onClick = { onNavigate(SettingsScreenPage.NeuralModels) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.NeuralModels, "settings_neural_models")
+                    },
                     modifier = Modifier.testTag("settings_neural_models"),
+                    focusRequester = rowFocus("settings_neural_models"),
                 )
             }
             SettingsItem(
                 label = "DeviantArt Credentials",
-                onClick = { onNavigate(SettingsScreenPage.DeviantArtCredentials) },
+                onClick = {
+                    onNavigate(
+                        SettingsScreenPage.DeviantArtCredentials,
+                        "settings_deviantart",
+                    )
+                },
+                modifier = Modifier.testTag("settings_deviantart"),
+                focusRequester = rowFocus("settings_deviantart"),
             )
             if (onCheckForUpdate != null) {
                 SettingsItem(
                     label = stringResource(R.string.settings_check_update),
+                    value = checkForUpdateSubtitle,
                     onClick = onCheckForUpdate,
+                    modifier = Modifier.testTag("settings_check_update"),
+                    focusRequester = rowFocus("settings_check_update"),
                 )
             }
             SettingsItem(
                 label = stringResource(R.string.screen_about),
                 value = stringResource(R.string.settings_about_subtitle),
-                onClick = { onNavigate(SettingsScreenPage.About) },
+                onClick = { onNavigate(SettingsScreenPage.About, "settings_about") },
+                modifier = Modifier.testTag("settings_about"),
+                focusRequester = rowFocus("settings_about"),
             )
             if (showDeveloper) {
                 SettingsItem(
                     label = stringResource(R.string.screen_developer),
                     value = stringResource(R.string.settings_developer_subtitle),
-                    onClick = { onNavigate(SettingsScreenPage.Developer) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.Developer, "settings_developer")
+                    },
+                    modifier = Modifier.testTag("settings_developer"),
+                    focusRequester = rowFocus("settings_developer"),
                 )
             }
         }
@@ -657,45 +816,110 @@ private fun ImageCacheSettingsRow() {
     val sizeLabel = remember(totalBytes) {
         Formatter.formatShortFileSize(context, totalBytes)
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag("settings_image_cache"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = stringResource(R.string.settings_image_cache),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(
-                    R.string.settings_image_cache_subtitle,
-                    sizeLabel,
-                    entryCount,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("settings_image_cache_stats"),
-            )
-        }
-        TextButton(
-            onClick = {
-                imageCache?.clearAll()
-                httpCache?.clear()
-                revision++
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_image_cache_cleared),
-                    Toast.LENGTH_SHORT,
-                ).show()
+    val isTelevision = isTelevisionUi()
+    val cacheFocus = rememberTvFocusState()
+    val cacheFocused = cacheFocus.isFocused()
+    val clearAction = {
+        imageCache?.clearAll()
+        httpCache?.clear()
+        revision++
+        Toast.makeText(
+            context,
+            context.getString(R.string.settings_image_cache_cleared),
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+    // TV: whole row is one focus target (Clear via OK); phone keeps a separate button.
+    if (isTelevision) {
+        Surface(
+            // Keep focusable even when cache is unavailable (unit tests / cold start)
+            // so D-pad Down never skips this row.
+            onClick = { if (imageCache != null || httpCache != null) clearAction() },
+            interactionSource = cacheFocus.interactionSource,
+            shape = RoundedCornerShape(12.dp),
+            color = if (cacheFocused) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                Color.Transparent
             },
-            enabled = imageCache != null,
-            modifier = Modifier.testTag("settings_image_cache_clear"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .observeTvFocus(cacheFocus)
+                .tvFocusHighlight(
+                    focused = cacheFocused,
+                    shape = RoundedCornerShape(12.dp),
+                    enableScale = false,
+                )
+                .testTag("settings_image_cache"),
         ) {
-            Text(stringResource(R.string.settings_image_cache_clear))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_image_cache),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = tvFocusedContentColor(cacheFocused),
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.settings_image_cache_subtitle,
+                            sizeLabel,
+                            entryCount,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (cacheFocused) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.testTag("settings_image_cache_stats"),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.settings_image_cache_clear),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = tvFocusedContentColor(cacheFocused),
+                    modifier = Modifier.testTag("settings_image_cache_clear"),
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("settings_image_cache"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_image_cache),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.settings_image_cache_subtitle,
+                        sizeLabel,
+                        entryCount,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("settings_image_cache_stats"),
+                )
+            }
+            TextButton(
+                onClick = clearAction,
+                enabled = imageCache != null,
+                modifier = Modifier.testTag("settings_image_cache_clear"),
+            ) {
+                Text(stringResource(R.string.settings_image_cache_clear))
+            }
         }
     }
 }
@@ -706,13 +930,38 @@ private fun RotationIntervalSelectionMenu(
     tvIntervalMs: Long,
     autoIntervalMs: Long,
     tvTargetFps: Int,
-    onNavigate: (SettingsScreenPage) -> Unit,
+    restoreFocusTag: String? = null,
+    onRestoreFocusConsumed: () -> Unit = {},
+    onNavigate: (SettingsScreenPage, originTag: String) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstItemFocus = remember { FocusRequester() }
+    val restoreFocus = remember { FocusRequester() }
+    fun rowFocus(tag: String): FocusRequester? =
+        if (restoreFocusTag == tag) restoreFocus else null
+    // Once per composition — see MainMenu note about not keying on restoreFocusTag.
+    LaunchedEffect(Unit) {
+        if (!isTelevision) return@LaunchedEffect
+        kotlinx.coroutines.delay(48)
+        val restoreTag = restoreFocusTag
+        if (restoreTag != null) {
+            var restored = false
+            repeat(8) {
+                if (restored) return@repeat
+                restored = runCatching { restoreFocus.requestFocus() }.getOrDefault(false)
+                if (!restored) kotlinx.coroutines.delay(40)
+            }
+            onRestoreFocusConsumed()
+            if (!restored) runCatching { firstItemFocus.requestFocus() }
+        } else {
+            runCatching { firstItemFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(if (isTelevision) 24.dp else 16.dp)
             .testTag("settings_rotation_interval_menu"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -728,24 +977,46 @@ private fun RotationIntervalSelectionMenu(
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_phone),
                 value = rotationIntervalLabel(phoneIntervalMs),
-                onClick = { onNavigate(SettingsScreenPage.PhoneRotationInterval) },
+                onClick = {
+                    onNavigate(
+                        SettingsScreenPage.PhoneRotationInterval,
+                        "settings_rotation_phone",
+                    )
+                },
+                modifier = Modifier.testTag("settings_rotation_phone"),
+                focusRequester = rowFocus("settings_rotation_phone")
+                    ?: if (isTelevision) firstItemFocus else null,
             )
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_tv),
                 value = rotationIntervalLabel(tvIntervalMs),
-                onClick = { onNavigate(SettingsScreenPage.TvRotationInterval) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.TvRotationInterval, "settings_rotation_tv")
+                },
+                modifier = Modifier.testTag("settings_rotation_tv"),
+                focusRequester = rowFocus("settings_rotation_tv"),
             )
             SettingsItem(
                 label = stringResource(R.string.settings_tv_target_fps),
                 value = stringResource(R.string.settings_tv_target_fps_value, tvTargetFps),
-                onClick = { onNavigate(SettingsScreenPage.TvTargetFps) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.TvTargetFps, "settings_tv_target_fps")
+                },
                 modifier = Modifier.testTag("settings_tv_target_fps"),
+                focusRequester = rowFocus("settings_tv_target_fps"),
             )
             if (FeatureFlag.androidAutoEnabled) {
                 SettingsItem(
                     label = stringResource(R.string.rotation_interval_auto),
                     value = rotationIntervalLabel(autoIntervalMs),
-                    onClick = { onNavigate(SettingsScreenPage.AutoRotationInterval) },
+                    onClick = {
+                        onNavigate(
+                            SettingsScreenPage.AutoRotationInterval,
+                            "settings_rotation_auto",
+                        )
+                    },
+                    modifier = Modifier.testTag("settings_rotation_auto"),
+                    focusRequester = rowFocus("settings_rotation_auto"),
                 )
             }
         }
@@ -817,6 +1088,13 @@ private fun RotationIntervalContent(
     selectedMs: Long,
     onSelect: (Long) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstOptionFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstOptionFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -834,29 +1112,64 @@ private fun RotationIntervalContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
-            RotationSettings.OPTIONS_MS.forEach { ms ->
-                val selected = ms == selectedMs
-                ListItem(
-                    modifier = Modifier
-                        .clickable { onSelect(ms) }
-                        .testTag("rotation_interval_$ms"),
-                    headlineContent = {
-                        Text(
-                            rotationIntervalLabel(ms),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                    },
-                    trailingContent = {
-                        if (selected) {
-                            Icon(
-                                Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+            RotationSettings.OPTIONS_MS.forEachIndexed { index, ms ->
+                key(ms) {
+                    val selected = ms == selectedMs
+                    val intervalTag = "rotation_interval_$ms"
+                    val focusState = rememberTvFocusState()
+                    val focused = focusState.isFocused()
+                    Surface(
+                        onClick = { onSelect(ms) },
+                        interactionSource = focusState.interactionSource,
+                        shape = RoundedCornerShape(12.dp),
+                        color = when {
+                            focused -> MaterialTheme.colorScheme.primaryContainer
+                            selected -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f)
+                            else -> Color.Transparent
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (isTelevision && index == 0) {
+                                    Modifier.focusRequester(firstOptionFocus)
+                                } else {
+                                    Modifier
+                                },
                             )
-                        }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+                            .observeTvFocus(focusState)
+                            .tvFocusHighlight(
+                                focused = focused,
+                                selected = selected && !focused,
+                                shape = RoundedCornerShape(12.dp),
+                                enableScale = false,
+                            )
+                            .testTag(intervalTag),
+                    ) {
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    rotationIntervalLabel(ms),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = tvFocusedContentColor(focused),
+                                )
+                            },
+                            trailingContent = {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = if (focused) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.primary
+                                        },
+                                    )
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    }
+                }
             }
         }
     }
@@ -883,92 +1196,51 @@ private fun DeveloperContent(
     onOpenSandbox: () -> Unit = {},
     onOpenRoyaltyFreeMusic: () -> Unit = {},
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstSwitchFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstSwitchFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
-            .testTag("settings_developer"),
+            .testTag("settings_developer_page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_simulate_premium),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_simulate_premium_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = simulatePremium,
-                    onCheckedChange = onSimulatePremiumChange,
-                    modifier = Modifier.testTag("dev_simulate_premium"),
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_simulate_all_packs),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_simulate_all_packs_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = simulateAllPacks,
-                    onCheckedChange = onSimulateAllPacksChange,
-                    modifier = Modifier.testTag("dev_simulate_all_packs"),
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_verbose),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_verbose_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = verbose,
-                    onCheckedChange = onVerboseChange,
-                    modifier = Modifier.testTag("dev_verbose"),
-                )
-            }
+            // TV: whole row is D-pad focusable (nested Switch must not trap focus).
+            DeveloperSwitchRow(
+                checked = simulatePremium,
+                onCheckedChange = onSimulatePremiumChange,
+                title = stringResource(R.string.dev_simulate_premium),
+                subtitle = stringResource(R.string.dev_simulate_premium_subtitle),
+                rowTestTag = "dev_simulate_premium",
+                switchTestTag = "dev_simulate_premium_switch",
+                focusRequester = if (isTelevision) firstSwitchFocus else null,
+            )
+            DeveloperSwitchRow(
+                checked = simulateAllPacks,
+                onCheckedChange = onSimulateAllPacksChange,
+                title = stringResource(R.string.dev_simulate_all_packs),
+                subtitle = stringResource(R.string.dev_simulate_all_packs_subtitle),
+                rowTestTag = "dev_simulate_all_packs",
+                switchTestTag = "dev_simulate_all_packs_switch",
+            )
+            DeveloperSwitchRow(
+                checked = verbose,
+                onCheckedChange = onVerboseChange,
+                title = stringResource(R.string.dev_verbose),
+                subtitle = stringResource(R.string.dev_verbose_subtitle),
+                rowTestTag = "dev_verbose",
+                switchTestTag = "dev_verbose_switch",
+            )
 
             SettingsItem(
                 label = stringResource(R.string.dev_errors_list),
@@ -991,6 +1263,75 @@ private fun DeveloperContent(
                     modifier = Modifier.testTag("dev_open_royalty_free_music"),
                 )
             }
+        }
+    }
+}
+
+/** TV-row-wrapped switch: Surface owns focus; Switch is not a D-pad target. */
+@Composable
+private fun DeveloperSwitchRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    title: String,
+    subtitle: String,
+    rowTestTag: String,
+    switchTestTag: String,
+    focusRequester: FocusRequester? = null,
+) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        interactionSource = focusState.interactionSource,
+        shape = RoundedCornerShape(12.dp),
+        color = if (focused) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
+            )
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                shape = RoundedCornerShape(12.dp),
+                enableScale = false,
+            )
+            .testTag(rowTestTag),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(focused),
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (focused) {
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier
+                    .focusProperties { canFocus = false }
+                    .testTag(switchTestTag),
+            )
         }
     }
 }
@@ -1307,7 +1648,7 @@ private fun AboutContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
-            .testTag("settings_about"),
+            .testTag("settings_about_page"),
     ) {
         Text(
             text = stringResource(R.string.app_name),
@@ -1321,14 +1662,27 @@ private fun AboutContent(
         AboutRow(stringResource(R.string.about_build_date), BuildConfig.BUILD_DATE)
 
         Spacer(modifier = Modifier.height(16.dp))
-        AboutRowClickable(stringResource(R.string.about_privacy)) {
+        AboutRowClickable(
+            stringResource(R.string.about_privacy),
+            testTag = "settings_about_privacy",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PrivacyUrl)))
         }
-        AboutRowClickable(stringResource(R.string.about_terms)) {
+        AboutRowClickable(
+            stringResource(R.string.about_terms),
+            testTag = "settings_about_terms",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TermsUrl)))
         }
-        AboutRowClickable(stringResource(R.string.about_licenses), onClick = onOpenLicenses)
-        AboutRowClickable(stringResource(R.string.about_website)) {
+        AboutRowClickable(
+            stringResource(R.string.about_licenses),
+            testTag = "settings_about_licenses",
+            onClick = onOpenLicenses,
+        )
+        AboutRowClickable(
+            stringResource(R.string.about_website),
+            testTag = "settings_about_website",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WebsiteUrl)))
         }
 
@@ -1402,11 +1756,16 @@ private fun AboutApiRow(
 }
 
 @Composable
-private fun AboutRowClickable(label: String, onClick: () -> Unit) {
+private fun AboutRowClickable(
+    label: String,
+    testTag: String? = null,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -1453,28 +1812,64 @@ private fun SettingsItem(
     value: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
 ) {
-    ListItem(
-        modifier = modifier.clickable(onClick = onClick),
-        headlineContent = { Text(label, style = MaterialTheme.typography.titleSmall) },
-        supportingContent = {
-            if (value != null) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    Surface(
+        onClick = onClick,
+        interactionSource = focusState.interactionSource,
+        shape = RoundedCornerShape(12.dp),
+        color = if (focused) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                shape = RoundedCornerShape(12.dp),
+                enableScale = false,
+            ),
+    ) {
+        ListItem(
+            headlineContent = {
                 Text(
-                    value,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    label,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(focused),
                 )
-            }
-        },
-        trailingContent = {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+            },
+            supportingContent = {
+                if (value != null) {
+                    Text(
+                        value,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (focused) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            },
+            trailingContent = {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = if (focused) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+    }
 }
 
 @Composable
@@ -1764,6 +2159,15 @@ private fun AmbientSoundContent(
         MusicStyle.ChipArp to R.string.settings_ambient_sound_style_chip_arp,
         MusicStyle.ArcadeGlow to R.string.settings_ambient_sound_style_arcade_glow,
     )
+    val isTelevision = isTelevisionUi()
+    val enableFocus = remember { FocusRequester() }
+    val enableFocusState = rememberTvFocusState()
+    val enableFocused = enableFocusState.isFocused()
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { enableFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1777,23 +2181,47 @@ private fun AmbientSoundContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
+        Surface(
+            onClick = { onEnabledChange(!enabled) },
+            interactionSource = enableFocusState.interactionSource,
+            shape = RoundedCornerShape(12.dp),
+            color = if (enableFocused) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                Color.Transparent
+            },
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (isTelevision) Modifier.focusRequester(enableFocus) else Modifier)
+                .observeTvFocus(enableFocusState)
+                .tvFocusHighlight(
+                    focused = enableFocused,
+                    shape = RoundedCornerShape(12.dp),
+                    enableScale = false,
+                )
                 .testTag("settings_ambient_sound_enable_row"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.settings_ambient_sound_enable),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f).padding(end = 16.dp),
-            )
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabledChange,
-                modifier = Modifier.testTag("settings_ambient_sound_switch"),
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_ambient_sound_enable),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(enableFocused),
+                    modifier = Modifier.weight(1f).padding(end = 16.dp),
+                )
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = onEnabledChange,
+                    modifier = Modifier
+                        .focusProperties { canFocus = false }
+                        .testTag("settings_ambient_sound_switch"),
+                )
+            }
         }
 
         if (showVolume) {
@@ -1822,26 +2250,26 @@ private fun AmbientSoundContent(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Melody,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Melody) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_melody)) },
-                modifier = Modifier.testTag("settings_ambient_character_melody"),
+                label = stringResource(R.string.settings_ambient_sound_character_melody),
+                testTag = "settings_ambient_character_melody",
             )
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Balanced,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Balanced) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_balanced)) },
-                modifier = Modifier.testTag("settings_ambient_character_balanced"),
+                label = stringResource(R.string.settings_ambient_sound_character_balanced),
+                testTag = "settings_ambient_character_balanced",
             )
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Atmosphere,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Atmosphere) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_atmosphere)) },
-                modifier = Modifier.testTag("settings_ambient_character_atmosphere"),
+                label = stringResource(R.string.settings_ambient_sound_character_atmosphere),
+                testTag = "settings_ambient_character_atmosphere",
             )
         }
 
@@ -1860,7 +2288,7 @@ private fun AmbientSoundContent(
                     !packOwnership.allowsMusicStyle(
                         fr.geoking.arthur.audio.MusicStyleIds.toSuffix(style),
                     )
-                FilterChip(
+                TvSettingsFilterChip(
                     selected = stylePreference == style,
                     onClick = {
                         // [locked] already implies style != null (Auto chip is never locked).
@@ -1879,18 +2307,12 @@ private fun AmbientSoundContent(
                         }
                     },
                     enabled = enabled,
-                    label = {
-                        Text(
-                            if (locked) {
-                                "${stringResource(labelRes)} · ${stringResource(R.string.pack_locked)}"
-                            } else {
-                                stringResource(labelRes)
-                            },
-                        )
+                    label = if (locked) {
+                        "${stringResource(labelRes)} · ${stringResource(R.string.pack_locked)}"
+                    } else {
+                        stringResource(labelRes)
                     },
-                    modifier = Modifier.testTag(
-                        "settings_ambient_style_${style?.name ?: "auto"}",
-                    ),
+                    testTag = "settings_ambient_style_${style?.name ?: "auto"}",
                 )
             }
         }
@@ -1913,12 +2335,12 @@ private fun AmbientSoundContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AmbientComplexityLevels.forEach { level ->
-                    FilterChip(
+                    TvSettingsFilterChip(
                         selected = selectedLevel == level.value,
                         onClick = { onComplexityChange(level.value) },
                         enabled = enabled,
-                        label = { Text(stringResource(level.labelRes)) },
-                        modifier = Modifier.testTag(level.testTag),
+                        label = stringResource(level.labelRes),
+                        testTag = level.testTag,
                     )
                 }
             }
@@ -1934,6 +2356,47 @@ private fun AmbientSoundContent(
             )
         }
     }
+}
+
+
+@Composable
+private fun TvSettingsFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    testTag: String,
+    enabled: Boolean = true,
+) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    val scheme = MaterialTheme.colorScheme
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(label) },
+        interactionSource = focusState.interactionSource,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = scheme.primaryContainer,
+            selectedLabelColor = scheme.onPrimaryContainer,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = enabled,
+            selected = selected,
+            selectedBorderColor = Color.Transparent,
+            selectedBorderWidth = 0.dp,
+        ),
+        modifier = Modifier
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                // Selection = filled chip; TV never outlines unfocused selection.
+                selected = selected && !focused,
+                shape = RoundedCornerShape(8.dp),
+                enableScale = false,
+            )
+            .testTag(testTag),
+    )
 }
 
 private data class AmbientComplexityLevel(
@@ -1981,7 +2444,8 @@ private fun DeviantArtCredentialsContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(16.dp)
+            .testTag("settings_deviantart_page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -1999,14 +2463,18 @@ private fun DeviantArtCredentialsContent(
             value = username,
             onValueChange = onUsernameChange,
             label = { Text("Username") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_deviantart_username"),
             singleLine = true,
         )
         OutlinedTextField(
             value = password,
             onValueChange = onPasswordChange,
             label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_deviantart_password"),
             singleLine = true,
         )
     }

@@ -6,9 +6,10 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Play In-App Updates (AppUpdateManager) are **not** supported on Android TV.
- * Always-on ambient / Dream also blocks silent Play auto-install while the app
- * stays in the foreground — open the store listing so the user can update.
+ * Opens the app's Play Store listing. Does **not** download or install an update.
+ *
+ * Play In-App Updates (AppUpdateManager flows) are unsupported on Android TV.
+ * Callers must treat a `false` return as "store unavailable" and must not crash.
  */
 object PlayStoreUpdates {
     fun openAppListing(context: Context): Boolean {
@@ -29,6 +30,11 @@ object PlayStoreUpdates {
                 context.startActivity(web)
                 true
             }.getOrDefault(false)
+        } catch (_: SecurityException) {
+            // Some TV builds refuse market/web intents without a handler.
+            false
+        } catch (_: RuntimeException) {
+            false
         }
     }
 }

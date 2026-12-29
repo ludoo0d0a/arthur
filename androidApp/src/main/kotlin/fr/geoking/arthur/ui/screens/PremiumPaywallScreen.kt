@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,6 +36,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
@@ -43,11 +46,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.geoking.arthur.R
 import fr.geoking.arthur.billing.PurchaseResult
 import fr.geoking.arthur.billing.PurchasesGateway
 import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
+import fr.geoking.arthur.ui.components.isFocused
+import fr.geoking.arthur.ui.components.observeTvFocus
+import fr.geoking.arthur.ui.components.rememberTvFocusState
+import fr.geoking.arthur.ui.components.tvFocusHighlight
 import kotlinx.coroutines.launch
 
 /**
@@ -63,7 +71,7 @@ fun PremiumPaywallScreen(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    val activity = LocalContext.current as Activity
+    val activity = LocalContext.current as? Activity
     val isTelevision = LocalConfiguration.current.uiMode and Configuration.UI_MODE_TYPE_MASK ==
         Configuration.UI_MODE_TYPE_TELEVISION
     val prices by purchases.productPrices.collectAsState()
@@ -71,7 +79,10 @@ fun PremiumPaywallScreen(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val pendingMessage = stringResource(R.string.purchase_payment_pending)
+    val billingUnavailable = stringResource(R.string.marketplace_billing_unavailable)
     val buyFocus = remember { FocusRequester() }
+    val buyFocusState = rememberTvFocusState()
+    val buyFocused = buyFocusState.isFocused()
 
     LaunchedEffect(Unit) {
         purchases.refresh()
@@ -139,12 +150,17 @@ fun PremiumPaywallScreen(
 
             Button(
                 onClick = {
+                    val host = activity
+                    if (host == null) {
+                        error = billingUnavailable
+                        return@Button
+                    }
                     busy = true
                     error = null
                     scope.launch {
                         when (
                             val result = purchases.purchaseProduct(
-                                activity,
+                                host,
                                 RevenueCatPremiumEntitlement.PRODUCT_ID,
                             )
                         ) {
@@ -162,9 +178,17 @@ fun PremiumPaywallScreen(
                     }
                 },
                 enabled = !busy,
+                interactionSource = buyFocusState.interactionSource,
                 modifier = Modifier
+                    .widthIn(max = if (isTelevision) 360.dp else Dp.Unspecified)
                     .fillMaxWidth()
                     .then(if (isTelevision) Modifier.focusRequester(buyFocus) else Modifier)
+                    .observeTvFocus(buyFocusState)
+                    .tvFocusHighlight(
+                        focused = buyFocused,
+                        shape = RoundedCornerShape(24.dp),
+                        enableScale = false,
+                    )
                     .testTag("premium_paywall_buy"),
             ) {
                 if (busy) {
@@ -177,7 +201,7 @@ fun PremiumPaywallScreen(
                     val label = if (priceLabel != null) {
                         stringResource(R.string.premium_paywall_buy_priced, priceLabel)
                     } else {
-                        stringResource(R.string.premium_paywall_buy)
+                        stringResource(R.string.marketplace_price_unavailable)
                     }
                     Text(label)
                 }
@@ -203,9 +227,7 @@ fun PremiumPaywallScreen(
                     }
                 },
                 enabled = !busy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("premium_paywall_restore"),
+                modifier = Modifier.testTag("premium_paywall_restore"),
             ) {
                 Text(stringResource(R.string.action_restore_purchases))
             }
@@ -213,9 +235,7 @@ fun PremiumPaywallScreen(
             TextButton(
                 onClick = onDismiss,
                 enabled = !busy,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("premium_paywall_later"),
+                modifier = Modifier.testTag("premium_paywall_later"),
             ) {
                 Text(stringResource(R.string.action_maybe_later))
             }

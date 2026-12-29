@@ -122,8 +122,8 @@
     <string name="marketplace_blurb_illusions">Formes impossibles, triangles creux et tours d’œil classiques.</string>
     <string name="marketplace_blurb_animals">Un chat à la fenêtre, un panda assis et un panda dans les bambous.</string>
     <string name="marketplace_blurb_light">Soleil, fenêtres givrées à l’aube, lanternes en papier et clair de lune sur l’eau.</string>
-    <string name="marketplace_blurb_material">Lavis d’encre, tissus qui ondulent, orbes de verre et cristaux de givre.</string>
-    <string name="marketplace_blurb_interior">Bibliothèques, lumière d’escalier, poussière dans un rayon et ombres douces.</string>
+    <string name="marketplace_blurb_material">Traits d’encre, tissus qui ondulent, orbes de verre et cristaux de givre.</string>
+    <string name="marketplace_blurb_interior">Bibliothèques, lumière d’escalier, poussière au soleil et ombres douces.</string>
     <string name="marketplace_blurb_fire">Flammes, lave, braises et feu de cheminée.</string>
     <string name="marketplace_blurb_zen">Cercles enso, rides sur pierre, mandalas et motifs imbriqués.</string>
     <string name="marketplace_blurb_dream">Aurores douces, orbes flottantes, voiles de rêve et dérive nocturne.</string>
@@ -131,7 +131,7 @@
     <string name="marketplace_blurb_physarum">Labyrinthes vivants, vagues douces, formes de corail et motifs de division.</string>
     <string name="marketplace_blurb_fractal">Vues fractales classiques : Mandelbrot, Julia, Burning Ship, Tricorn et plus.</string>
     <string name="marketplace_blurb_custom">Débloque l’éditeur de fractales pour créer vos propres images.</string>
-    <string name="marketplace_blurb_diamond">Débloque tous les packs de contenu d’un coup. Premium (sans pubs) se vend à part.</string>
+    <string name="marketplace_blurb_diamond">Débloque tous les packs de contenu d’un coup. Premium (sans pubs) se vend séparément.</string>
     <string name="marketplace_blurb_personal">Affiche vos propres photos en Ambient — rien d’autre n’est inclus.</string>
     <string name="marketplace_blurb_genart_generic">Un ensemble thématique d’œuvres génératives pour Ambient.</string>
     <string name="marketplace_blurb_audio">Débloque des ambiances musicales pour ce thème — pas d’images.</string>

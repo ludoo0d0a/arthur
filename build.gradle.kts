@@ -101,6 +101,7 @@ tasks.register<Exec>("generateWebsiteScreenshots") {
         set -euo pipefail
         ./gradlew :androidApp:generatePhoneScreenshots -PscreenshotLocales=$locales
         ./gradlew :androidApp:generatePhoneScreenshotsFramed -PscreenshotLocales=$locales
+        python3 ./scripts/refresh_phone_montages.py --locales=$locales
         ./scripts/fill_website_screenshots.py
         """.trimIndent(),
     )

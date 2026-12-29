@@ -683,38 +683,71 @@ class TvDpadNavigationTest {
     }
 
     @Test
-    fun updateDialog_confirmFocused_cancelViaDpad_andBackDismisses() {
-        var cancelled = false
+    fun updateDialog_okFocused_playStoreViaDpad_andBackDismisses() {
+        var dismissed = false
+        var openedPlayStore = false
         composeTestRule.setContent {
             ArthurTheme {
                 // No sibling focusables — TV overlay competes with control-plane tiles
                 // otherwise. Listing shot keeps the plane behind; D-pad asserts the dialog.
                 UpdateAvailableDialog(
-                    onCancel = { cancelled = true },
-                    onUpdate = {},
+                    onCancel = { dismissed = true },
+                    onUpdate = { openedPlayStore = true },
+                    messageText = "A newer version (42) is available on the Play Store.",
+                    dismissLabelResId = fr.geoking.arthur.R.string.update_check_ok,
+                    tvNoticeOnly = true,
+                    showPlayStoreAction = true,
                 )
             }
         }
         composeTestRule.waitForIdle()
         settleFocusEffects()
-        awaitFocused("update_available_confirm")
-        // Inject on the dialog button itself — background roots also report focus.
-        composeTestRule.onNodeWithTag("update_available_confirm", useUnmergedTree = true)
+        awaitFocused("update_available_ok")
+        composeTestRule.onNodeWithTag("update_available_ok", useUnmergedTree = true)
             .performKeyInput { pressKey(Key.DirectionLeft) }
         composeTestRule.waitForIdle()
         settleFocusEffects()
-        awaitFocused("update_available_cancel")
-        composeTestRule.onNodeWithTag("update_available_cancel", useUnmergedTree = true)
+        awaitFocused("update_available_play_store")
+        composeTestRule.onNodeWithTag("update_available_play_store", useUnmergedTree = true)
+            .performKeyInput { pressKey(Key.DirectionCenter) }
+        composeTestRule.waitForIdle()
+        check(openedPlayStore) { "OK/Center on Play Store should invoke open listing only" }
+        check(!dismissed) { "Opening Play Store must not dismiss/persist by itself" }
+        composeTestRule.onNodeWithTag("update_available_play_store", useUnmergedTree = true)
             .performKeyInput { pressKey(Key.DirectionRight) }
         composeTestRule.waitForIdle()
         settleFocusEffects()
-        awaitFocused("update_available_confirm")
+        awaitFocused("update_available_ok")
         pressSystemBack()
         composeTestRule.waitForIdle()
-        check(cancelled) {
-            "Expected update dialog dismiss after system Back (cancelled=$cancelled); " +
+        check(dismissed) {
+            "Expected update notice dismiss after system Back (dismissed=$dismissed); " +
                 "focused=${dumpFocusedTags()}"
         }
+    }
+
+    @Test
+    fun updateDialog_okWithCenter_dismissesWithoutPlayStore() {
+        var dismissed = false
+        var openedPlayStore = false
+        composeTestRule.setContent {
+            ArthurTheme {
+                UpdateAvailableDialog(
+                    onCancel = { dismissed = true },
+                    onUpdate = { openedPlayStore = true },
+                    tvNoticeOnly = true,
+                    showPlayStoreAction = true,
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        settleFocusEffects()
+        awaitFocused("update_available_ok")
+        composeTestRule.onNodeWithTag("update_available_ok", useUnmergedTree = true)
+            .performKeyInput { pressKey(Key.DirectionCenter) }
+        composeTestRule.waitForIdle()
+        check(dismissed)
+        check(!openedPlayStore) { "OK must not open Play Store or start an install" }
     }
 
     @Test

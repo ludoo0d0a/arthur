@@ -212,6 +212,8 @@ fun SettingsScreen(
     deviantArtPassword: String = "",
     onDeviantArtPasswordChange: (String) -> Unit = {},
     onCheckForUpdate: (() -> Unit)? = null,
+    /** TV: optional subtitle when a newer version is known (notice-only). */
+    checkForUpdateSubtitle: String? = null,
     onOpenMarketplace: ((highlightPackId: String?) -> Unit)? = null,
     onOpenUniversePicker: (() -> Unit)? = null,
     onOpenPaywall: (() -> Unit)? = null,
@@ -322,6 +324,7 @@ fun SettingsScreen(
                     quoteProvider = quoteProvider,
                     ambientSoundEnabled = ambientSoundEnabled,
                     onCheckForUpdate = onCheckForUpdate,
+                    checkForUpdateSubtitle = checkForUpdateSubtitle,
                     onOpenMarketplace = onOpenMarketplace,
                     onOpenUniversePicker = onOpenUniversePicker,
                     onOpenPaywall = onOpenPaywall,
@@ -440,6 +443,7 @@ private fun MainMenu(
     quoteProvider: QuoteProvider,
     ambientSoundEnabled: Boolean,
     onCheckForUpdate: (() -> Unit)?,
+    checkForUpdateSubtitle: String? = null,
     onOpenMarketplace: ((highlightPackId: String?) -> Unit)?,
     onOpenUniversePicker: (() -> Unit)?,
     onOpenPaywall: (() -> Unit)?,
@@ -767,6 +771,7 @@ private fun MainMenu(
             if (onCheckForUpdate != null) {
                 SettingsItem(
                     label = stringResource(R.string.settings_check_update),
+                    value = checkForUpdateSubtitle,
                     onClick = onCheckForUpdate,
                     modifier = Modifier.testTag("settings_check_update"),
                     focusRequester = rowFocus("settings_check_update"),

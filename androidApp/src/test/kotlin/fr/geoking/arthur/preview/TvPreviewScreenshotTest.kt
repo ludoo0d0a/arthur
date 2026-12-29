@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import fr.geoking.arthur.billing.FakePurchasesGateway
 import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
@@ -451,7 +452,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "14_update_dialog.png",
-            expectFocusedTag = "update_available_confirm",
+            expectFocusedTag = "update_available_ok",
             settleMs = 1_200,
         ) {
             ArthurTheme {
@@ -464,8 +465,13 @@ class TvPreviewScreenshotTest {
                 UpdateAvailableDialog(
                     onCancel = {},
                     onUpdate = {},
-                    messageResId = fr.geoking.arthur.R.string.update_available_tv_message,
-                    confirmLabelResId = fr.geoking.arthur.R.string.action_open_play_store,
+                    messageText = stringResource(
+                        fr.geoking.arthur.R.string.update_available_tv_message_version,
+                        "42",
+                    ),
+                    dismissLabelResId = fr.geoking.arthur.R.string.update_check_ok,
+                    tvNoticeOnly = true,
+                    showPlayStoreAction = true,
                 )
             }
         }
@@ -493,13 +499,14 @@ class TvPreviewScreenshotTest {
 
     @Test
     fun tv_16_settings_scrolled() {
-        // Long settings list: navigate Down so lower rows (and focus ring) are on-screen.
+        // Scroll to Check for updates so the TV notice-only availability subtitle is visible.
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "16_settings_scrolled.png",
-            expectFocusedTag = "settings_quote_provider",
+            expectFocusedTag = "settings_check_update",
             // paywall→marketplace→universe→pairing→rotation→wifi→cache→quotes→provider
-            dpadKeys = List(8) { androidx.compose.ui.input.key.Key.DirectionDown },
+            // →ambient(optional)→deviantart→check_update  (music rows hidden when flag off)
+            dpadKeys = List(10) { androidx.compose.ui.input.key.Key.DirectionDown },
         ) {
             ArthurTheme {
                 SettingsScreen(
@@ -510,6 +517,10 @@ class TvPreviewScreenshotTest {
                     onOpenUniversePicker = {},
                     onOpenPairing = {},
                     onCheckForUpdate = {},
+                    checkForUpdateSubtitle = stringResource(
+                        fr.geoking.arthur.R.string.settings_check_update_available_version,
+                        "42",
+                    ),
                 )
             }
         }

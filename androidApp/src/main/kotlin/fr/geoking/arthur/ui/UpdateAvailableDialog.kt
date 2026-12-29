@@ -39,36 +39,50 @@ import fr.geoking.arthur.ui.components.observeTvFocus
 import fr.geoking.arthur.ui.components.rememberTvFocusState
 import fr.geoking.arthur.ui.components.tvFocusHighlight
 
+/**
+ * Update notice / confirm dialog.
+ *
+ * On TV ([tvNoticeOnly] = true): informational only — dismiss with OK / Back.
+ * An optional "Open Play Store" action may open the listing; it never installs.
+ * On phone: classic confirm that starts the Play flexible update flow.
+ */
 @Composable
 fun UpdateAvailableDialog(
     onCancel: () -> Unit,
     onUpdate: () -> Unit,
     messageResId: Int = R.string.update_available_message,
+    messageText: String? = null,
     confirmLabelResId: Int = R.string.action_update,
+    dismissLabelResId: Int = R.string.action_cancel,
+    /** TV notice: OK dismisses; Play Store button is optional and does not install. */
+    tvNoticeOnly: Boolean = false,
+    showPlayStoreAction: Boolean = true,
 ) {
     val isTelevision = isTelevisionUi()
-    val confirmFocus = remember { FocusRequester() }
-    val confirmFocusState = rememberTvFocusState()
-    val confirmFocused = confirmFocusState.isFocused()
-    val cancelFocusState = rememberTvFocusState()
-    val cancelFocused = cancelFocusState.isFocused()
+    val message = messageText ?: stringResource(messageResId)
+    val primaryFocus = remember { FocusRequester() }
+    val okFocusState = rememberTvFocusState()
+    val okFocused = okFocusState.isFocused()
+    val playFocusState = rememberTvFocusState()
+    val playFocused = playFocusState.isFocused()
+    val phoneConfirmFocusState = rememberTvFocusState()
+    val phoneConfirmFocused = phoneConfirmFocusState.isFocused()
+    val phoneCancelFocusState = rememberTvFocusState()
+    val phoneCancelFocused = phoneCancelFocusState.isFocused()
 
     BackHandler(onBack = onCancel)
 
     LaunchedEffect(Unit) {
         if (!isTelevision) return@LaunchedEffect
-        // Prefer overlay focus over any sibling control-plane tiles.
         repeat(12) {
-            val ok = runCatching { confirmFocus.requestFocus() }.getOrDefault(false)
+            val ok = runCatching { primaryFocus.requestFocus() }.getOrDefault(false)
             if (ok) return@LaunchedEffect
             kotlinx.coroutines.delay(40)
         }
     }
 
     if (isTelevision) {
-        // In-composition overlay (not a separate Dialog/AlertDialog window): FocusRequester
-        // works under Robolectric NATIVE. Call sites should avoid competing focusables
-        // underneath when possible; LaunchedEffect retries steal focus onto Confirm.
+        // In-composition overlay (not a separate Dialog/AlertDialog window).
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -97,7 +111,7 @@ fun UpdateAvailableDialog(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = stringResource(messageResId),
+                        text = message,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -105,34 +119,68 @@ fun UpdateAvailableDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        TextButton(
-                            onClick = onCancel,
-                            interactionSource = cancelFocusState.interactionSource,
-                            modifier = Modifier
-                                .observeTvFocus(cancelFocusState)
-                                .tvFocusHighlight(
-                                    focused = cancelFocused,
-                                    shape = RoundedCornerShape(8.dp),
-                                    enableScale = false,
-                                )
-                                .testTag("update_available_cancel"),
-                        ) {
-                            Text(stringResource(R.string.action_cancel))
-                        }
-                        TextButton(
-                            onClick = onUpdate,
-                            interactionSource = confirmFocusState.interactionSource,
-                            modifier = Modifier
-                                .focusRequester(confirmFocus)
-                                .observeTvFocus(confirmFocusState)
-                                .tvFocusHighlight(
-                                    focused = confirmFocused,
-                                    shape = RoundedCornerShape(8.dp),
-                                    enableScale = false,
-                                )
-                                .testTag("update_available_confirm"),
-                        ) {
-                            Text(stringResource(confirmLabelResId))
+                        if (tvNoticeOnly) {
+                            if (showPlayStoreAction) {
+                                TextButton(
+                                    onClick = onUpdate,
+                                    interactionSource = playFocusState.interactionSource,
+                                    modifier = Modifier
+                                        .observeTvFocus(playFocusState)
+                                        .tvFocusHighlight(
+                                            focused = playFocused,
+                                            shape = RoundedCornerShape(8.dp),
+                                            enableScale = false,
+                                        )
+                                        .testTag("update_available_play_store"),
+                                ) {
+                                    Text(stringResource(R.string.action_open_play_store))
+                                }
+                            }
+                            TextButton(
+                                onClick = onCancel,
+                                interactionSource = okFocusState.interactionSource,
+                                modifier = Modifier
+                                    .focusRequester(primaryFocus)
+                                    .observeTvFocus(okFocusState)
+                                    .tvFocusHighlight(
+                                        focused = okFocused,
+                                        shape = RoundedCornerShape(8.dp),
+                                        enableScale = false,
+                                    )
+                                    .testTag("update_available_ok"),
+                            ) {
+                                Text(stringResource(dismissLabelResId))
+                            }
+                        } else {
+                            TextButton(
+                                onClick = onCancel,
+                                interactionSource = phoneCancelFocusState.interactionSource,
+                                modifier = Modifier
+                                    .observeTvFocus(phoneCancelFocusState)
+                                    .tvFocusHighlight(
+                                        focused = phoneCancelFocused,
+                                        shape = RoundedCornerShape(8.dp),
+                                        enableScale = false,
+                                    )
+                                    .testTag("update_available_cancel"),
+                            ) {
+                                Text(stringResource(dismissLabelResId))
+                            }
+                            TextButton(
+                                onClick = onUpdate,
+                                interactionSource = phoneConfirmFocusState.interactionSource,
+                                modifier = Modifier
+                                    .focusRequester(primaryFocus)
+                                    .observeTvFocus(phoneConfirmFocusState)
+                                    .tvFocusHighlight(
+                                        focused = phoneConfirmFocused,
+                                        shape = RoundedCornerShape(8.dp),
+                                        enableScale = false,
+                                    )
+                                    .testTag("update_available_confirm"),
+                            ) {
+                                Text(stringResource(confirmLabelResId))
+                            }
                         }
                     }
                 }
@@ -148,15 +196,15 @@ fun UpdateAvailableDialog(
             ),
             modifier = Modifier.testTag("update_available_dialog"),
             title = { Text(stringResource(R.string.update_available_title)) },
-            text = { Text(stringResource(messageResId)) },
+            text = { Text(message) },
             confirmButton = {
                 TextButton(
                     onClick = onUpdate,
-                    interactionSource = confirmFocusState.interactionSource,
+                    interactionSource = phoneConfirmFocusState.interactionSource,
                     modifier = Modifier
-                        .observeTvFocus(confirmFocusState)
+                        .observeTvFocus(phoneConfirmFocusState)
                         .tvFocusHighlight(
-                            focused = confirmFocused,
+                            focused = phoneConfirmFocused,
                             shape = RoundedCornerShape(8.dp),
                             enableScale = false,
                         )
@@ -168,17 +216,17 @@ fun UpdateAvailableDialog(
             dismissButton = {
                 TextButton(
                     onClick = onCancel,
-                    interactionSource = cancelFocusState.interactionSource,
+                    interactionSource = phoneCancelFocusState.interactionSource,
                     modifier = Modifier
-                        .observeTvFocus(cancelFocusState)
+                        .observeTvFocus(phoneCancelFocusState)
                         .tvFocusHighlight(
-                            focused = cancelFocused,
+                            focused = phoneCancelFocused,
                             shape = RoundedCornerShape(8.dp),
                             enableScale = false,
                         )
                         .testTag("update_available_cancel"),
                 ) {
-                    Text(stringResource(R.string.action_cancel))
+                    Text(stringResource(dismissLabelResId))
                 }
             },
         )

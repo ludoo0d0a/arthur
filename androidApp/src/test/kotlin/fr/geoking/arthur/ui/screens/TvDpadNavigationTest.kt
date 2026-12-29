@@ -473,7 +473,8 @@ class TvDpadNavigationTest {
     fun marketplace_buyPremium_reachesBrowseAllAndSeeOther_strict() {
         var universe = ArtUniverse.Generative
         val purchases = FakePurchasesGateway(premium = false).apply {
-            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "9,99 €")
+            // Fixture only — catalogue Premium lifetime (doc/revenuecat.md).
+            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
         }
         composeTestRule.setContent {
             ArthurTheme {
@@ -616,7 +617,7 @@ class TvDpadNavigationTest {
             ArthurTheme {
                 PremiumPaywallScreen(
                     purchases = FakePurchasesGateway(premium = false).apply {
-                        setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "9,99 €")
+                        setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
                     },
                     onDismiss = { dismissed = true },
                 )
@@ -799,6 +800,70 @@ class TvDpadNavigationTest {
         }
         check(landed != null) {
             "Expected a complexity chip; focused=${dumpFocusedTags()}"
+        }
+    }
+
+    @Test
+    fun developer_switches_focusableAndToggleWithOk() {
+        var simulatePremium = false
+        var simulateAllPacks = true
+        var verbose = false
+        composeTestRule.setContent {
+            ArthurTheme {
+                var premium by remember { mutableStateOf(false) }
+                var allPacks by remember { mutableStateOf(true) }
+                var verboseOn by remember { mutableStateOf(false) }
+                SettingsScreen(
+                    onDismiss = {},
+                    isPremium = false,
+                    showDeveloper = true,
+                    simulatePremium = premium,
+                    onSimulatePremiumChange = {
+                        premium = it
+                        simulatePremium = it
+                    },
+                    simulateAllPacks = allPacks,
+                    onSimulateAllPacksChange = {
+                        allPacks = it
+                        simulateAllPacks = it
+                    },
+                    verbose = verboseOn,
+                    onVerboseChange = {
+                        verboseOn = it
+                        verbose = it
+                    },
+                    initialScreenStack = listOf(
+                        SettingsScreenPage.Main,
+                        SettingsScreenPage.Developer,
+                    ),
+                )
+            }
+        }
+        settleFocusEffects()
+        awaitFocused("dev_simulate_premium")
+        check(!simulatePremium)
+        press(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        check(simulatePremium) {
+            "OK on Simulate Premium row should toggle; focused=${dumpFocusedTags()}"
+        }
+        press(Key.DirectionDown)
+        settleFocusEffects()
+        awaitFocused("dev_simulate_all_packs")
+        check(simulateAllPacks)
+        press(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        check(!simulateAllPacks) {
+            "OK on Simulate All Packs should toggle; focused=${dumpFocusedTags()}"
+        }
+        press(Key.DirectionDown)
+        settleFocusEffects()
+        awaitFocused("dev_verbose")
+        check(!verbose)
+        press(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        check(verbose) {
+            "OK on Verbose row should toggle; focused=${dumpFocusedTags()}"
         }
     }
 }

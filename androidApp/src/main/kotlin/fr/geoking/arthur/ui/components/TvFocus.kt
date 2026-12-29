@@ -33,8 +33,10 @@ import androidx.compose.ui.unit.dp
  *
  * Focused = dual high-contrast outline (dark underlay + teal ring) + slight scale,
  * readable from a couch over light or dark artwork.
- * Selected (not focused) = thinner teal accent — never identical to focus.
- * Phone / Auto callers pass [focused]=false unless they want the same chrome.
+ * Selected (not focused) on TV = **no outline** — only one ring may be visible
+ * (the focused element). Callers show selection via fill and/or check mark.
+ * Phone / Auto callers pass [focused]=false unless they want the same chrome;
+ * non-TV may still draw a thin selected accent for touch UIs.
  *
  * Tuned for real 1080p TV density (960×540 dp @ xhdpi): scale stays modest so
  * full-width rows and grid tiles keep their labels and are not clipped by parents.
@@ -43,6 +45,7 @@ object TvFocusStyle {
     val FocusBorderWidth: Dp = 4.dp
     /** Drawn under the teal ring so focus stays visible on bright artwork. */
     val FocusUnderlayWidth: Dp = 7.dp
+    /** Phone/Auto only — TV never outlines selection (looks like a second focus ring). */
     val SelectedBorderWidth: Dp = 2.dp
     /** Keep ≤1.06 so fillMaxWidth cards / edge tiles are not clipped. */
     val FocusScale: Float = 1.05f
@@ -55,6 +58,13 @@ object TvFocusStyle {
     /** Teal brand ring — high contrast on dark UI and most artwork. */
     val FocusBorderColor: Color = Color(0xFF5EEAD4)
     val FocusUnderlayColor: Color = Color.Black.copy(alpha = 0.9f)
+
+    /**
+     * TV policy: selection must never draw a focus-like outline.
+     * True only when a ring should be painted for [focused]/[selected] on the
+     * current UI mode (tests assert this).
+     */
+    fun drawsSelectionOutline(isTelevision: Boolean): Boolean = !isTelevision
 }
 
 /**
@@ -95,7 +105,8 @@ fun isTelevisionUi(): Boolean {
 }
 
 /**
- * Applies the shared TV focus chrome when [focused] (and optionally a selected ring).
+ * Applies the shared TV focus chrome when [focused].
+ * On TV, [selected] never draws an outline (selection = fill / check elsewhere).
  * Safe to call on phone: with both flags false this is a no-op visually.
  *
  * Rings are drawn with [drawWithContent] so Roborazzi rasterizes them reliably.
@@ -112,6 +123,7 @@ fun Modifier.tvFocusHighlight(
     val scale by animateFloatAsState(targetScale, label = "tv_focus_scale")
     val corner = shapeCornerRadiusDp(shape)
     val density = LocalDensity.current
+    val television = isTelevisionUi()
     var result = this.then(if (scale != 1f) Modifier.scale(scale) else Modifier)
     when {
         focused -> {
@@ -139,7 +151,8 @@ fun Modifier.tvFocusHighlight(
                 )
             }
         }
-        selected -> {
+        selected && TvFocusStyle.drawsSelectionOutline(isTelevision = television) -> {
+            // Phone/Auto only: thin selected accent. TV: never — looks like a second focus ring.
             val strokePx = with(density) { TvFocusStyle.SelectedBorderWidth.toPx() }
             val cornerPx = with(density) { corner.toPx() }
             result = result.drawWithContent {

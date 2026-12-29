@@ -79,6 +79,13 @@ class TvPreviewScreenshotTest {
         RuntimeEnvironment.setQualifiers(qualifiers)
     }
 
+    private fun screenshotLocale(): String =
+        (System.getProperty("screenshot.locales") ?: "en")
+            .split(",")
+            .map { it.trim().lowercase() }
+            .firstOrNull { it.isNotEmpty() }
+            ?: "en"
+
     private fun still(fileCandidates: List<String>, title: String, id: String): Artwork {
         val still = fileCandidates
             .map { File(it) }
@@ -87,6 +94,12 @@ class TvPreviewScreenshotTest {
         check(still != null) {
             "Missing still for $title — tried: ${fileCandidates.joinToString()}"
         }
+        // Realistic localized description (not the old placeholder).
+        val description = if (screenshotLocale() == "fr") {
+            "Art génératif d'ambiance aux teintes douces et palettes dynamiques."
+        } else {
+            "Ambient generative art with soft tones and dynamic colour palettes."
+        }
         return Artwork(
             id = id,
             title = title,
@@ -94,35 +107,41 @@ class TvPreviewScreenshotTest {
             sourceId = "bundled",
             kind = ArtworkKind.Painting,
             localPath = still.absolutePath,
-            description = "Ambient still for TV screenshots.",
+            description = description,
         )
     }
 
-    /** Bright, colourful still — Cherry Blossom / Soft Rainbow preferred. */
+    /**
+     * Smooth bright multicolour still for ambient shots (05/06).
+     * Prefer Flower Bloom / Soft Rainbow / Cherry Blossom — avoid gridded Interference Wash.
+     */
     private val ambientArtwork: Artwork by lazy {
         still(
             listOf(
-                "screenshots/#106-Interference Wash.png",
-                "../screenshots/#106-Interference Wash.png",
-                "screenshots/#139-Shaderlay Synthwave Neon Grid.png",
-                "../screenshots/#139-Shaderlay Synthwave Neon Grid.png",
                 "screenshots/#76-Flower Bloom.png",
                 "../screenshots/#76-Flower Bloom.png",
+                "screenshots/#41-Soft Rainbow.png",
+                "../screenshots/#41-Soft Rainbow.png",
+                "screenshots/#28-Cherry Blossom Petals.png",
+                "../screenshots/#28-Cherry Blossom Petals.png",
             ),
-            title = "Interference Wash",
+            title = "Flower Bloom",
             id = "bundled-tv-ambient",
         )
     }
 
     private val nebulaArtwork: Artwork by lazy {
+        // Bright smooth still for listing variety (Soft Rainbow is dark/banded — avoid).
         still(
             listOf(
-                "screenshots/#139-Shaderlay Synthwave Neon Grid.png",
-                "../screenshots/#139-Shaderlay Synthwave Neon Grid.png",
-                "screenshots/#30-Nebula Drift.png",
-                "../screenshots/#30-Nebula Drift.png",
+                "screenshots/#45-Soft Sunshine.png",
+                "../screenshots/#45-Soft Sunshine.png",
+                "screenshots/#45-Soleil doux.png",
+                "../screenshots/#45-Soleil doux.png",
+                "screenshots/#74-Rivers.png",
+                "../screenshots/#74-Rivers.png",
             ),
-            title = "Synthwave Neon Grid",
+            title = "Soft Sunshine",
             id = "bundled-tv-nebula",
         )
     }
@@ -131,6 +150,8 @@ class TvPreviewScreenshotTest {
         sources = listOf(
             object : Source {
                 override val id = "bundled"
+                // AmbientScreen uses Artwork.sourceLabel() → R.string.source_bundled
+                // ("Pack" FR / "Bundled" EN). displayName is unused for that chrome.
                 override val displayName = "Bundled"
                 override suspend fun load(): List<Artwork> = emptyList()
             },
@@ -138,11 +159,25 @@ class TvPreviewScreenshotTest {
         packOwnership = PackOwnership.NONE,
     )
 
+    /**
+     * Fake Play prices matching [doc/revenuecat.md] catalogue (FR EUR TTC).
+     * Test fixtures only — does not change SKUs or production prices.
+     */
     private fun pricedGateway(): FakePurchasesGateway =
         FakePurchasesGateway(premium = false).apply {
-            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "9,99 €")
+            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
             MarketplaceCatalog.all().forEach { pack ->
-                setProductPrice(pack.productId, "2,99 €")
+                val price = when {
+                    pack.id == MarketplaceCatalog.DIAMOND_ID -> "29,99 €"
+                    pack.id == MarketplaceCatalog.PERSONAL_PHOTOS_ID -> "2,99 €"
+                    pack.genartTopicSuffix == fr.geoking.arthur.shared.marketplace.GenartPackTopics.FRACTAL ||
+                        pack.genartTopicSuffix == fr.geoking.arthur.shared.marketplace.GenartPackTopics.CUSTOM ->
+                        "2,99 €"
+                    pack.genartTopicSuffix != null -> "1,99 €"
+                    pack.audioPackSuffix != null -> "1,99 €"
+                    else -> "1,99 €"
+                }
+                setProductPrice(pack.productId, price)
             }
         }
 
@@ -438,11 +473,13 @@ class TvPreviewScreenshotTest {
 
     @Test
     fun tv_15_ambient_nebula() {
-        // Extra bright canvas still for Play listing variety (no chrome required).
+        // Extra bright canvas still for Play listing variety.
+        // Must stay localized so FR shows "Pack" (R.string.source_bundled), not EN "Bundled".
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "15_ambient_nebula.png",
-            localized = false,
+            expectFocusedTag = "ambient_details",
+            settleMs = 1500,
         ) {
             ArthurTheme {
                 AmbientScreenContent(

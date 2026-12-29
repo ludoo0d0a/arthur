@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,7 @@ private fun UniverseChip(
     val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
     val scheme = MaterialTheme.colorScheme
-    // Selected uses purple container; teal dual-ring is reserved for focus (couch-visible).
+    // Selected = filled primaryContainer (+ label); teal dual-ring is focus-only on TV.
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -77,6 +78,13 @@ private fun UniverseChip(
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = scheme.primaryContainer,
             selectedLabelColor = scheme.onPrimaryContainer,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            // Unfocused selected must not keep a Material outline that reads as focus.
+            selectedBorderColor = Color.Transparent,
+            selectedBorderWidth = 0.dp,
         ),
         modifier = Modifier
             .observeTvFocus(focusState)

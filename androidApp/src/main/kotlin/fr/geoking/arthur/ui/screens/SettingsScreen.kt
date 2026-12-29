@@ -46,6 +46,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -1190,6 +1191,13 @@ private fun DeveloperContent(
     onOpenSandbox: () -> Unit = {},
     onOpenRoyaltyFreeMusic: () -> Unit = {},
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstSwitchFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstSwitchFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1202,80 +1210,32 @@ private fun DeveloperContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_simulate_premium),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_simulate_premium_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = simulatePremium,
-                    onCheckedChange = onSimulatePremiumChange,
-                    modifier = Modifier.testTag("dev_simulate_premium"),
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_simulate_all_packs),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_simulate_all_packs_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = simulateAllPacks,
-                    onCheckedChange = onSimulateAllPacksChange,
-                    modifier = Modifier.testTag("dev_simulate_all_packs"),
-                )
-            }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.dev_verbose),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = stringResource(R.string.dev_verbose_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = verbose,
-                    onCheckedChange = onVerboseChange,
-                    modifier = Modifier.testTag("dev_verbose"),
-                )
-            }
+            // TV: whole row is D-pad focusable (nested Switch must not trap focus).
+            DeveloperSwitchRow(
+                checked = simulatePremium,
+                onCheckedChange = onSimulatePremiumChange,
+                title = stringResource(R.string.dev_simulate_premium),
+                subtitle = stringResource(R.string.dev_simulate_premium_subtitle),
+                rowTestTag = "dev_simulate_premium",
+                switchTestTag = "dev_simulate_premium_switch",
+                focusRequester = if (isTelevision) firstSwitchFocus else null,
+            )
+            DeveloperSwitchRow(
+                checked = simulateAllPacks,
+                onCheckedChange = onSimulateAllPacksChange,
+                title = stringResource(R.string.dev_simulate_all_packs),
+                subtitle = stringResource(R.string.dev_simulate_all_packs_subtitle),
+                rowTestTag = "dev_simulate_all_packs",
+                switchTestTag = "dev_simulate_all_packs_switch",
+            )
+            DeveloperSwitchRow(
+                checked = verbose,
+                onCheckedChange = onVerboseChange,
+                title = stringResource(R.string.dev_verbose),
+                subtitle = stringResource(R.string.dev_verbose_subtitle),
+                rowTestTag = "dev_verbose",
+                switchTestTag = "dev_verbose_switch",
+            )
 
             SettingsItem(
                 label = stringResource(R.string.dev_errors_list),
@@ -1298,6 +1258,75 @@ private fun DeveloperContent(
                     modifier = Modifier.testTag("dev_open_royalty_free_music"),
                 )
             }
+        }
+    }
+}
+
+/** TV-row-wrapped switch: Surface owns focus; Switch is not a D-pad target. */
+@Composable
+private fun DeveloperSwitchRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    title: String,
+    subtitle: String,
+    rowTestTag: String,
+    switchTestTag: String,
+    focusRequester: FocusRequester? = null,
+) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        interactionSource = focusState.interactionSource,
+        shape = RoundedCornerShape(12.dp),
+        color = if (focused) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(
+                if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier,
+            )
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                shape = RoundedCornerShape(12.dp),
+                enableScale = false,
+            )
+            .testTag(rowTestTag),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = tvFocusedContentColor(focused),
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (focused) {
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier
+                    .focusProperties { canFocus = false }
+                    .testTag(switchTestTag),
+            )
         }
     }
 }
@@ -2335,16 +2364,28 @@ private fun TvSettingsFilterChip(
 ) {
     val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
+    val scheme = MaterialTheme.colorScheme
     FilterChip(
         selected = selected,
         onClick = onClick,
         enabled = enabled,
         label = { Text(label) },
         interactionSource = focusState.interactionSource,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = scheme.primaryContainer,
+            selectedLabelColor = scheme.onPrimaryContainer,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = enabled,
+            selected = selected,
+            selectedBorderColor = Color.Transparent,
+            selectedBorderWidth = 0.dp,
+        ),
         modifier = Modifier
             .observeTvFocus(focusState)
             .tvFocusHighlight(
                 focused = focused,
+                // Selection = filled chip; TV never outlines unfocused selection.
                 selected = selected && !focused,
                 shape = RoundedCornerShape(8.dp),
                 enableScale = false,

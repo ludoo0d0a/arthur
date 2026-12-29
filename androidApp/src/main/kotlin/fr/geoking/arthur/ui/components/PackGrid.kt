@@ -51,6 +51,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,10 +63,14 @@ private val PackCoverShape = RoundedCornerShape(8.dp)
 private val PackGridHSpacing = 12.dp
 private val PackGridVSpacing = 16.dp
 /** Space reserved under each cover for the 1–2 line title. */
-private val PackTileLabelReserve = 40.dp
+private val PackTileLabelReserve = 56.dp
 private val PackCoverMinSize = 72.dp
-/** Target first viewport: at least two rows of tiles are visible. */
+/** TV covers stay compact so title under the art stays in the first viewport. */
+private val PackCoverMaxSizeTv = 120.dp
+/** Target first viewport: at least two rows of tiles are visible (phone). */
 private const val PackGridVisibleRows = 2
+/** TV: one full row with labels must fit — denser columns clipped titles. */
+private const val PackGridVisibleRowsTv = 1
 private const val PackGridMinColumns = 3
 
 /**
@@ -84,9 +89,11 @@ internal fun packGridLayout(
     horizontalPadding: Dp,
     verticalPadding: Dp,
     columnsOverride: Int? = null,
+    visibleRows: Int = PackGridVisibleRows,
 ): PackGridLayout {
     val availableWidth = (maxWidth - horizontalPadding).coerceAtLeast(PackCoverMinSize)
     val availableHeight = (maxHeight - verticalPadding).coerceAtLeast(PackCoverMinSize)
+    val rows = visibleRows.coerceAtLeast(1)
 
     // Prefer width breakpoints (Material adaptive guidance) over device type checks.
     val widthClassColumns = when {
@@ -95,12 +102,12 @@ internal fun packGridLayout(
         else -> PackGridMinColumns
     }
 
-    // Cap cover height so [PackGridVisibleRows] fit in the first viewport (landscape / TV chrome).
+    // Cap cover height so [visibleRows] fit in the first viewport (labels included).
     val heightBudgetCover = (
         availableHeight -
-            PackGridVSpacing * (PackGridVisibleRows - 1) -
-            PackTileLabelReserve * PackGridVisibleRows
-        ) / PackGridVisibleRows
+            PackGridVSpacing * (rows - 1) -
+            PackTileLabelReserve * rows
+        ) / rows
     val maxCoverFromHeight = heightBudgetCover.coerceAtLeast(PackCoverMinSize)
 
     val columnsForHeight = max(
@@ -111,7 +118,10 @@ internal fun packGridLayout(
         .coerceAtLeast(PackGridMinColumns)
 
     val cellWidth = (availableWidth - PackGridHSpacing * (columns - 1)) / columns
-    val maxCoverSize = minOf(cellWidth, maxCoverFromHeight).coerceAtLeast(PackCoverMinSize)
+    var maxCoverSize = minOf(cellWidth, maxCoverFromHeight).coerceAtLeast(PackCoverMinSize)
+    if (visibleRows == PackGridVisibleRowsTv) {
+        maxCoverSize = minOf(maxCoverSize, PackCoverMaxSizeTv)
+    }
 
     return PackGridLayout(
         columns = columns,
@@ -287,9 +297,12 @@ fun PackCoverTile(
                 selected -> scheme.primary
                 else -> scheme.onBackground
             },
-            maxLines = 2,
+            maxLines = if (isTelevision) 1 else 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, start = 2.dp, end = 2.dp),
         )
     }
 }
@@ -327,6 +340,9 @@ fun PackGrid(
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
     firstTileFocusRequester: FocusRequester? = null,
     selectedTileFocusRequester: FocusRequester? = null,
+    /** When set, [focusSellablePackRequester] is attached to that sellable pack's tile. */
+    focusSellablePackId: String? = null,
+    focusSellablePackRequester: FocusRequester? = null,
     selectOnFocus: Boolean = false,
     onTileFocused: ((PackTile) -> Unit)? = null,
     isLocked: (PackTile) -> Boolean = { false },
@@ -335,7 +351,10 @@ fun PackGrid(
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val layoutDirection = LocalLayoutDirection.current
 
+    val isTelevision = isTelevisionUi()
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        // TV: keep width-class columns (readable labels). Height-driven denser columns
+        // made marketplace tiles too narrow ("Dia / mo..." mid-word wraps).
         val layout = packGridLayout(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
@@ -344,7 +363,20 @@ fun PackGrid(
                 contentPadding.calculateEndPadding(layoutDirection),
             verticalPadding = contentPadding.calculateTopPadding() +
                 contentPadding.calculateBottomPadding(),
-            columnsOverride = columns,
+            columnsOverride = columns ?: if (isTelevision) {
+                when {
+                    windowSizeClass.isWidthAtLeastBreakpoint(
+                        WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND,
+                    ) -> 5
+                    windowSizeClass.isWidthAtLeastBreakpoint(
+                        WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+                    ) -> 4
+                    else -> 3
+                }
+            } else {
+                null
+            },
+            visibleRows = if (isTelevision) PackGridVisibleRowsTv else PackGridVisibleRows,
         )
 
         LazyVerticalGrid(
@@ -363,6 +395,9 @@ fun PackGrid(
                     onClick = { onTileClick(tile) },
                     onLongClick = onTileLongClick?.let { longClick -> { longClick(tile) } },
                     focusRequester = when {
+                        focusSellablePackId != null &&
+                            tile.sellablePackId == focusSellablePackId &&
+                            focusSellablePackRequester != null -> focusSellablePackRequester
                         tile == tiles.firstOrNull() -> firstTileFocusRequester
                         selected != null && tile.selection == selected -> selectedTileFocusRequester
                         else -> null

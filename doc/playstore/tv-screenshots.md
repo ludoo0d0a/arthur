@@ -6,14 +6,15 @@ Play Store TV listing shots and docs live under `screenshots/tv/{en,fr}/`.
 
 | Property | Value |
 |----------|-------|
-| Size | **1920×1080** landscape PNG |
+| Size | **1920×1080** landscape PNG (native pixels) |
 | Layout density | **960×540 dp @ xhdpi** (real 1080p TV) |
 | Locales | `fr` (primary) + `en` |
-| Method | Robolectric + Roborazzi (`:androidApp:generateTvScreenshots`) |
+| Method | Robolectric `@GraphicsMode(NATIVE)` + Roborazzi `CaptureType.Screenshot` |
 | Qualifiers | `w960dp-h540dp-land-television-xhdpi` |
+| Guard | `TvScreenshotDumpGuard` rejects semantics-tree Dump images |
 
 Emulator capture is preferred when `/dev/kvm` is available; this repo’s repeatable
-path is the Roborazzi task above (same stack as phone screenshots).
+path is `:androidApp:generateTvScreenshots` (same stack as phone screenshots).
 
 ## Regenerate
 
@@ -27,10 +28,12 @@ Activity focus). Example:
 
 Outputs overwrite `screenshots/tv/{lang}/01_….png` … `17_….png`.
 
-PNGs are laid out in a fixed **960×540 dp** box (real TV dp), then scaled to
-**1920×1080 px** for the store asset size. Focus rings come from **genuine
-Compose focus** (asserted before capture); D-pad navigation is covered by
-`TvDpadNavigationTest`.
+Layout is a fixed **960×540 dp** box at **xhdpi** so Roborazzi records **native
+1920×1080 px** — no post-scale / ImageMagick upscale. Focus rings come from
+Compose focus (Keyboard `InputMode` + production `FocusRequester` / D-pad; a
+**test-only** `requestFocus` last resort is disclosed via
+`TvPreviewScreenshotCapture.lastFocusSource`). D-pad reachability is covered by
+`TvDpadNavigationTest` (non-NATIVE, key events only).
 
 ## Notes / limitations
 
@@ -43,8 +46,9 @@ Compose focus** (asserted before capture); D-pad navigation is covered by
   controls are hidden; the details (info) button is the focused TV chrome.
 - **Focus chrome**: dual teal ring via `drawWithContent` + real FocusRequester /
   D-pad. No production `LocalTvScreenshotFocusedTag` override.
-- **Robolectric NATIVE**: `GraphicsMode.NATIVE` breaks FocusRequester in this
-  harness, so captures use non-NATIVE + post-scale to 1920×1080.
+- **NATIVE vs D-pad tests**: captures require `GraphicsMode.NATIVE` for real
+  pixels; key-driven navigation tests stay non-NATIVE so FocusRequester /
+  geometric focus stay stable under Robolectric.
 - Physical TV / remote verification is still recommended for 3 m readability.
   Emulator/`/dev/kvm` was unavailable on the capture VM.
 

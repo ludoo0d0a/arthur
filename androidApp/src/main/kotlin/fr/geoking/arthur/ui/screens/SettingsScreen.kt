@@ -225,6 +225,10 @@ fun SettingsScreen(
     }
     var screenStack by remember { mutableStateOf(listOf(SettingsScreenPage.Main)) }
     val currentScreen = screenStack.last()
+    /** TV: restore focus to this main-menu row after Back from a sub-screen. */
+    var mainMenuRestoreFocusTag by remember { mutableStateOf<String?>(null) }
+    /** TV: restore focus inside RotationInterval menu after Back from phone/tv/auto. */
+    var rotationMenuRestoreFocusTag by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(initialScreenStack) {
         val stack = initialScreenStack
@@ -321,14 +325,24 @@ fun SettingsScreen(
                     onOpenUniversePicker = onOpenUniversePicker,
                     onOpenPaywall = onOpenPaywall,
                     onOpenPairing = onOpenPairing,
-                    onNavigate = { screenStack = screenStack + it },
+                    restoreFocusTag = mainMenuRestoreFocusTag,
+                    onRestoreFocusConsumed = { mainMenuRestoreFocusTag = null },
+                    onNavigate = { page, originTag ->
+                        mainMenuRestoreFocusTag = originTag
+                        screenStack = screenStack + page
+                    },
                 )
                 SettingsScreenPage.RotationInterval -> RotationIntervalSelectionMenu(
                     phoneIntervalMs = phoneIntervalMs,
                     tvIntervalMs = tvIntervalMs,
                     autoIntervalMs = autoIntervalMs,
                     tvTargetFps = tvTargetFps,
-                    onNavigate = { screenStack = screenStack + it },
+                    restoreFocusTag = rotationMenuRestoreFocusTag,
+                    onRestoreFocusConsumed = { rotationMenuRestoreFocusTag = null },
+                    onNavigate = { page, originTag ->
+                        rotationMenuRestoreFocusTag = originTag
+                        screenStack = screenStack + page
+                    },
                 )
                 SettingsScreenPage.PhoneRotationInterval -> RotationIntervalContent(
                     selectedMs = phoneIntervalMs,
@@ -429,12 +443,35 @@ private fun MainMenu(
     onOpenUniversePicker: (() -> Unit)?,
     onOpenPaywall: (() -> Unit)?,
     onOpenPairing: (() -> Unit)?,
-    onNavigate: (SettingsScreenPage) -> Unit,
+    restoreFocusTag: String? = null,
+    onRestoreFocusConsumed: () -> Unit = {},
+    onNavigate: (SettingsScreenPage, originTag: String) -> Unit,
 ) {
     val isTelevision = isTelevisionUi()
     val firstItemFocus = remember { FocusRequester() }
+    val restoreFocus = remember { FocusRequester() }
+    fun rowFocus(tag: String): FocusRequester? = when {
+        restoreFocusTag == tag -> restoreFocus
+        else -> null
+    }
+    val inputModeManager = androidx.compose.ui.platform.LocalInputModeManager.current
+    // Runs once per MainMenu composition. Do NOT key on restoreFocusTag: clearing it
+    // after a successful restore must not re-focus the first row.
     LaunchedEffect(Unit) {
-        if (isTelevision) {
+        if (!isTelevision) return@LaunchedEffect
+        inputModeManager.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard)
+        kotlinx.coroutines.delay(48)
+        val restoreTag = restoreFocusTag
+        if (restoreTag != null) {
+            var restored = false
+            repeat(8) {
+                if (restored) return@repeat
+                restored = runCatching { restoreFocus.requestFocus() }.getOrDefault(false)
+                if (!restored) kotlinx.coroutines.delay(40)
+            }
+            onRestoreFocusConsumed()
+            if (!restored) runCatching { firstItemFocus.requestFocus() }
+        } else {
             runCatching { firstItemFocus.requestFocus() }
         }
     }
@@ -558,17 +595,20 @@ private fun MainMenu(
             SettingsItem(
                 label = stringResource(R.string.screen_rotation_interval),
                 value = "${stringResource(R.string.rotation_interval_phone)}: ${rotationIntervalLabel(phoneIntervalMs)}",
-                onClick = { onNavigate(SettingsScreenPage.RotationInterval) },
-                modifier = Modifier.testTag("settings_rotation_interval_row"),
-                focusRequester = if (
-                    isPremium && onOpenMarketplace == null && onOpenPaywall == null
-                ) {
-                    firstItemFocus
-                } else if (!isPremium && onOpenPaywall == null && onOpenMarketplace == null) {
-                    firstItemFocus
-                } else {
-                    null
+                onClick = {
+                    onNavigate(SettingsScreenPage.RotationInterval, "settings_rotation_interval_row")
                 },
+                modifier = Modifier.testTag("settings_rotation_interval_row"),
+                focusRequester = rowFocus("settings_rotation_interval_row")
+                    ?: if (
+                        isPremium && onOpenMarketplace == null && onOpenPaywall == null
+                    ) {
+                        firstItemFocus
+                    } else if (!isPremium && onOpenPaywall == null && onOpenMarketplace == null) {
+                        firstItemFocus
+                    } else {
+                        null
+                    },
             )
             // TV: whole row is D-pad focusable (not only the tiny switch).
             val wifiFocus = rememberTvFocusState()
@@ -682,8 +722,11 @@ private fun MainMenu(
             SettingsItem(
                 label = stringResource(R.string.settings_quote_provider),
                 value = quoteProviderLabel(quoteProvider),
-                onClick = { onNavigate(SettingsScreenPage.QuoteProvider) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.QuoteProvider, "settings_quote_provider")
+                },
                 modifier = Modifier.testTag("settings_quote_provider"),
+                focusRequester = rowFocus("settings_quote_provider"),
             )
             if (FeatureFlag.musicEnabled) {
                 SettingsItem(
@@ -693,37 +736,57 @@ private fun MainMenu(
                     } else {
                         stringResource(R.string.settings_ambient_sound_subtitle)
                     },
-                    onClick = { onNavigate(SettingsScreenPage.AmbientSound) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.AmbientSound, "settings_ambient_sound")
+                    },
                     modifier = Modifier.testTag("settings_ambient_sound"),
+                    focusRequester = rowFocus("settings_ambient_sound"),
                 )
                 SettingsItem(
                     label = stringResource(R.string.settings_neural_models),
                     value = stringResource(R.string.settings_neural_models_subtitle),
-                    onClick = { onNavigate(SettingsScreenPage.NeuralModels) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.NeuralModels, "settings_neural_models")
+                    },
                     modifier = Modifier.testTag("settings_neural_models"),
+                    focusRequester = rowFocus("settings_neural_models"),
                 )
             }
             SettingsItem(
                 label = "DeviantArt Credentials",
-                onClick = { onNavigate(SettingsScreenPage.DeviantArtCredentials) },
+                onClick = {
+                    onNavigate(
+                        SettingsScreenPage.DeviantArtCredentials,
+                        "settings_deviantart",
+                    )
+                },
+                modifier = Modifier.testTag("settings_deviantart"),
+                focusRequester = rowFocus("settings_deviantart"),
             )
             if (onCheckForUpdate != null) {
                 SettingsItem(
                     label = stringResource(R.string.settings_check_update),
                     onClick = onCheckForUpdate,
+                    modifier = Modifier.testTag("settings_check_update"),
+                    focusRequester = rowFocus("settings_check_update"),
                 )
             }
             SettingsItem(
                 label = stringResource(R.string.screen_about),
                 value = stringResource(R.string.settings_about_subtitle),
-                onClick = { onNavigate(SettingsScreenPage.About) },
+                onClick = { onNavigate(SettingsScreenPage.About, "settings_about") },
                 modifier = Modifier.testTag("settings_about"),
+                focusRequester = rowFocus("settings_about"),
             )
             if (showDeveloper) {
                 SettingsItem(
                     label = stringResource(R.string.screen_developer),
                     value = stringResource(R.string.settings_developer_subtitle),
-                    onClick = { onNavigate(SettingsScreenPage.Developer) },
+                    onClick = {
+                        onNavigate(SettingsScreenPage.Developer, "settings_developer")
+                    },
+                    modifier = Modifier.testTag("settings_developer"),
+                    focusRequester = rowFocus("settings_developer"),
                 )
             }
         }
@@ -861,12 +924,30 @@ private fun RotationIntervalSelectionMenu(
     tvIntervalMs: Long,
     autoIntervalMs: Long,
     tvTargetFps: Int,
-    onNavigate: (SettingsScreenPage) -> Unit,
+    restoreFocusTag: String? = null,
+    onRestoreFocusConsumed: () -> Unit = {},
+    onNavigate: (SettingsScreenPage, originTag: String) -> Unit,
 ) {
     val isTelevision = isTelevisionUi()
     val firstItemFocus = remember { FocusRequester() }
+    val restoreFocus = remember { FocusRequester() }
+    fun rowFocus(tag: String): FocusRequester? =
+        if (restoreFocusTag == tag) restoreFocus else null
+    // Once per composition — see MainMenu note about not keying on restoreFocusTag.
     LaunchedEffect(Unit) {
-        if (isTelevision) {
+        if (!isTelevision) return@LaunchedEffect
+        kotlinx.coroutines.delay(48)
+        val restoreTag = restoreFocusTag
+        if (restoreTag != null) {
+            var restored = false
+            repeat(8) {
+                if (restored) return@repeat
+                restored = runCatching { restoreFocus.requestFocus() }.getOrDefault(false)
+                if (!restored) kotlinx.coroutines.delay(40)
+            }
+            onRestoreFocusConsumed()
+            if (!restored) runCatching { firstItemFocus.requestFocus() }
+        } else {
             runCatching { firstItemFocus.requestFocus() }
         }
     }
@@ -890,27 +971,46 @@ private fun RotationIntervalSelectionMenu(
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_phone),
                 value = rotationIntervalLabel(phoneIntervalMs),
-                onClick = { onNavigate(SettingsScreenPage.PhoneRotationInterval) },
+                onClick = {
+                    onNavigate(
+                        SettingsScreenPage.PhoneRotationInterval,
+                        "settings_rotation_phone",
+                    )
+                },
                 modifier = Modifier.testTag("settings_rotation_phone"),
-                focusRequester = if (isTelevision) firstItemFocus else null,
+                focusRequester = rowFocus("settings_rotation_phone")
+                    ?: if (isTelevision) firstItemFocus else null,
             )
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_tv),
                 value = rotationIntervalLabel(tvIntervalMs),
-                onClick = { onNavigate(SettingsScreenPage.TvRotationInterval) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.TvRotationInterval, "settings_rotation_tv")
+                },
                 modifier = Modifier.testTag("settings_rotation_tv"),
+                focusRequester = rowFocus("settings_rotation_tv"),
             )
             SettingsItem(
                 label = stringResource(R.string.settings_tv_target_fps),
                 value = stringResource(R.string.settings_tv_target_fps_value, tvTargetFps),
-                onClick = { onNavigate(SettingsScreenPage.TvTargetFps) },
+                onClick = {
+                    onNavigate(SettingsScreenPage.TvTargetFps, "settings_tv_target_fps")
+                },
                 modifier = Modifier.testTag("settings_tv_target_fps"),
+                focusRequester = rowFocus("settings_tv_target_fps"),
             )
             if (FeatureFlag.androidAutoEnabled) {
                 SettingsItem(
                     label = stringResource(R.string.rotation_interval_auto),
                     value = rotationIntervalLabel(autoIntervalMs),
-                    onClick = { onNavigate(SettingsScreenPage.AutoRotationInterval) },
+                    onClick = {
+                        onNavigate(
+                            SettingsScreenPage.AutoRotationInterval,
+                            "settings_rotation_auto",
+                        )
+                    },
+                    modifier = Modifier.testTag("settings_rotation_auto"),
+                    focusRequester = rowFocus("settings_rotation_auto"),
                 )
             }
         }
@@ -1095,7 +1195,7 @@ private fun DeveloperContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
-            .testTag("settings_developer"),
+            .testTag("settings_developer_page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Card(
@@ -1514,7 +1614,7 @@ private fun AboutContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
-            .testTag("settings_about"),
+            .testTag("settings_about_page"),
     ) {
         Text(
             text = stringResource(R.string.app_name),
@@ -1528,14 +1628,27 @@ private fun AboutContent(
         AboutRow(stringResource(R.string.about_build_date), BuildConfig.BUILD_DATE)
 
         Spacer(modifier = Modifier.height(16.dp))
-        AboutRowClickable(stringResource(R.string.about_privacy)) {
+        AboutRowClickable(
+            stringResource(R.string.about_privacy),
+            testTag = "settings_about_privacy",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PrivacyUrl)))
         }
-        AboutRowClickable(stringResource(R.string.about_terms)) {
+        AboutRowClickable(
+            stringResource(R.string.about_terms),
+            testTag = "settings_about_terms",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TermsUrl)))
         }
-        AboutRowClickable(stringResource(R.string.about_licenses), onClick = onOpenLicenses)
-        AboutRowClickable(stringResource(R.string.about_website)) {
+        AboutRowClickable(
+            stringResource(R.string.about_licenses),
+            testTag = "settings_about_licenses",
+            onClick = onOpenLicenses,
+        )
+        AboutRowClickable(
+            stringResource(R.string.about_website),
+            testTag = "settings_about_website",
+        ) {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WebsiteUrl)))
         }
 
@@ -1609,11 +1722,16 @@ private fun AboutApiRow(
 }
 
 @Composable
-private fun AboutRowClickable(label: String, onClick: () -> Unit) {
+private fun AboutRowClickable(
+    label: String,
+    testTag: String? = null,
+    onClick: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -2098,26 +2216,26 @@ private fun AmbientSoundContent(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Melody,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Melody) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_melody)) },
-                modifier = Modifier.testTag("settings_ambient_character_melody"),
+                label = stringResource(R.string.settings_ambient_sound_character_melody),
+                testTag = "settings_ambient_character_melody",
             )
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Balanced,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Balanced) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_balanced)) },
-                modifier = Modifier.testTag("settings_ambient_character_balanced"),
+                label = stringResource(R.string.settings_ambient_sound_character_balanced),
+                testTag = "settings_ambient_character_balanced",
             )
-            FilterChip(
+            TvSettingsFilterChip(
                 selected = character == AmbientAudioCharacter.Atmosphere,
                 onClick = { onCharacterChange(AmbientAudioCharacter.Atmosphere) },
                 enabled = enabled,
-                label = { Text(stringResource(R.string.settings_ambient_sound_character_atmosphere)) },
-                modifier = Modifier.testTag("settings_ambient_character_atmosphere"),
+                label = stringResource(R.string.settings_ambient_sound_character_atmosphere),
+                testTag = "settings_ambient_character_atmosphere",
             )
         }
 
@@ -2136,7 +2254,7 @@ private fun AmbientSoundContent(
                     !packOwnership.allowsMusicStyle(
                         fr.geoking.arthur.audio.MusicStyleIds.toSuffix(style),
                     )
-                FilterChip(
+                TvSettingsFilterChip(
                     selected = stylePreference == style,
                     onClick = {
                         // [locked] already implies style != null (Auto chip is never locked).
@@ -2155,18 +2273,12 @@ private fun AmbientSoundContent(
                         }
                     },
                     enabled = enabled,
-                    label = {
-                        Text(
-                            if (locked) {
-                                "${stringResource(labelRes)} · ${stringResource(R.string.pack_locked)}"
-                            } else {
-                                stringResource(labelRes)
-                            },
-                        )
+                    label = if (locked) {
+                        "${stringResource(labelRes)} · ${stringResource(R.string.pack_locked)}"
+                    } else {
+                        stringResource(labelRes)
                     },
-                    modifier = Modifier.testTag(
-                        "settings_ambient_style_${style?.name ?: "auto"}",
-                    ),
+                    testTag = "settings_ambient_style_${style?.name ?: "auto"}",
                 )
             }
         }
@@ -2189,12 +2301,12 @@ private fun AmbientSoundContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 AmbientComplexityLevels.forEach { level ->
-                    FilterChip(
+                    TvSettingsFilterChip(
                         selected = selectedLevel == level.value,
                         onClick = { onComplexityChange(level.value) },
                         enabled = enabled,
-                        label = { Text(stringResource(level.labelRes)) },
-                        modifier = Modifier.testTag(level.testTag),
+                        label = stringResource(level.labelRes),
+                        testTag = level.testTag,
                     )
                 }
             }
@@ -2210,6 +2322,35 @@ private fun AmbientSoundContent(
             )
         }
     }
+}
+
+
+@Composable
+private fun TvSettingsFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    testTag: String,
+    enabled: Boolean = true,
+) {
+    val focusState = rememberTvFocusState()
+    val focused = focusState.isFocused()
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(label) },
+        interactionSource = focusState.interactionSource,
+        modifier = Modifier
+            .observeTvFocus(focusState)
+            .tvFocusHighlight(
+                focused = focused,
+                selected = selected && !focused,
+                shape = RoundedCornerShape(8.dp),
+                enableScale = false,
+            )
+            .testTag(testTag),
+    )
 }
 
 private data class AmbientComplexityLevel(
@@ -2257,7 +2398,8 @@ private fun DeviantArtCredentialsContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(16.dp)
+            .testTag("settings_deviantart_page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -2275,14 +2417,18 @@ private fun DeviantArtCredentialsContent(
             value = username,
             onValueChange = onUsernameChange,
             label = { Text("Username") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_deviantart_username"),
             singleLine = true,
         )
         OutlinedTextField(
             value = password,
             onValueChange = onPasswordChange,
             label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_deviantart_password"),
             singleLine = true,
         )
     }

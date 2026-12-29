@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -131,6 +134,7 @@ fun MarketplaceScreen(
         ArtUniverse.Generative -> R.string.universe_marketplace_see_other_generative
     }
     val firstTileFocus = remember { FocusRequester() }
+    val returnPackFocus = remember { FocusRequester() }
     val buyFocus = remember { FocusRequester() }
     val primaryFocus = remember { FocusRequester() }
     val hPad = if (isTelevision) 48.dp else 16.dp
@@ -139,22 +143,26 @@ fun MarketplaceScreen(
     val entitlementRevision = entitlements
 
     var returnedFromPackBrowse by remember { mutableStateOf(false) }
+    var returnFocusPackId by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         purchases.refresh()
     }
 
-    LaunchedEffect(browsingPackId, isTelevision, isPremium) {
+    LaunchedEffect(browsingPackId, isTelevision, isPremium, returnFocusPackId) {
         if (!isTelevision) return@LaunchedEffect
         val pack = browsingPack
         when {
             pack != null && !ownership.owns(pack.id) && canPurchaseOnDevice -> {
                 returnedFromPackBrowse = true
+                returnFocusPackId = pack.id
                 buyFocus.requestFocus()
             }
             browsingPackId == null && returnedFromPackBrowse -> {
-                // Back from pack preview: restore focus into the grid.
-                firstTileFocus.requestFocus()
+                // Back from pack preview: restore focus to the same pack tile.
+                kotlinx.coroutines.delay(48)
+                val ok = runCatching { returnPackFocus.requestFocus() }.getOrDefault(false)
+                if (!ok) runCatching { firstTileFocus.requestFocus() }
             }
             browsingPackId == null -> {
                 // Fresh open: Premium CTA when shown, otherwise first pack tile.
@@ -277,7 +285,14 @@ fun MarketplaceScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding)
+                    .then(
+                        if (isTelevision) {
+                            Modifier.verticalScroll(rememberScrollState())
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
                 MarketplaceAccountHeader(
                     isPremium = isPremium,
@@ -327,7 +342,7 @@ fun MarketplaceScreen(
                             .testTag("marketplace_featured_label"),
                     )
                 }
-                PackGrid(
+                    PackGrid(
                     tiles = tiles,
                     selected = null,
                     onTileClick = { tile ->
@@ -342,13 +357,22 @@ fun MarketplaceScreen(
                     },
                     isLocked = { it.isLocked(ownership) },
                     modifier = Modifier
-                        .weight(1f)
+                        .then(
+                            // TV: wrap one labelled row instead of weight(1f) which clipped titles.
+                            if (isTelevision) {
+                                Modifier.heightIn(min = 160.dp, max = 220.dp)
+                            } else {
+                                Modifier.weight(1f)
+                            },
+                        )
                         .testTag("marketplace_pack_grid"),
                     contentPadding = PaddingValues(
                         horizontal = hPad,
-                        vertical = 16.dp,
+                        vertical = if (isTelevision) 8.dp else 16.dp,
                     ),
                     firstTileFocusRequester = firstTileFocus,
+                    focusSellablePackId = returnFocusPackId,
+                    focusSellablePackRequester = returnPackFocus,
                     selectOnFocus = isTelevision,
                 )
                 if (allTiles.size > featuredTiles.size) {

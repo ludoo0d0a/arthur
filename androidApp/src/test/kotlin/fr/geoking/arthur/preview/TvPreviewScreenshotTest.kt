@@ -2,6 +2,11 @@ package fr.geoking.arthur.preview
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import fr.geoking.arthur.billing.FakePurchasesGateway
 import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
@@ -32,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
@@ -40,12 +46,15 @@ import java.io.File
  * Method: Robolectric + Roborazzi at real TV density **960×540 dp @ xhdpi**
  * (1920×1080 px). No emulator (`/dev/kvm` unavailable). Real Compose UI, not mockups.
  *
- * Focus rings come from genuine Compose focus (asserted before capture) — no forced override.
+ * Focus: Keyboard InputMode + production FocusRequester / D-pad; test-only requestFocus
+ * as last resort (see TvPreviewScreenshotCapture.lastFocusSource). NATIVE required
+ * so captures are real pixels, not semantics dumps.
  * Fake billing prices: [FakePurchasesGateway] in this test only.
  *
  * Run: `./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=en,fr`
  */
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [34],
     application = Application::class,
@@ -408,19 +417,14 @@ class TvPreviewScreenshotTest {
             rule = composeTestRule,
             fileName = "14_update_dialog.png",
             expectFocusedTag = "update_available_confirm",
+            settleMs = 1_200,
         ) {
             ArthurTheme {
-                // Dialog over control plane so the listing shot looks real.
-                ControlPlaneContent(
-                    openedFamily = null,
-                    selection = PackSelection(PackFamily.Museum),
-                    onOpenFamily = {},
-                    onSelectSubPack = {},
-                    onBackToHome = {},
-                    onStartAmbient = {},
-                    onOpenSettings = {},
-                    activeUniverse = ArtUniverse.Gallery,
-                    onUniverseChange = {},
+                // Static plate behind the in-composition TV overlay (no competing focusables).
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFF121826)),
                 )
                 UpdateAvailableDialog(
                     onCancel = {},

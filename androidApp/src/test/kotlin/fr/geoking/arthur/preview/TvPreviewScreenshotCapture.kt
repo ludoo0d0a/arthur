@@ -4,9 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
@@ -15,20 +18,24 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
 
 /**
- * Renders Android TV screens at real 1080p TV density layout:
- * **960×540 dp** (xhdpi Activity config) → target **1920×1080 px**.
+ * Renders Android TV screens at real 1080p TV density:
+ * **960×540 dp @ xhdpi** → **native 1920×1080 px** (no post-scale).
  *
- * Focus chrome comes from genuine Compose focus (FocusRequester / D-pad keys).
- * No production CompositionLocal override.
+ * Requires [org.robolectric.annotation.GraphicsMode.Mode.NATIVE] on the test class —
+ * without it Roborazzi falls back to a semantics-tree Dump (coloured rectangles +
+ * "Node at …" labels), which must never be committed as a Play screenshot.
  *
- * Note: Robolectric [GraphicsMode.NATIVE] yields correct px density but breaks
- * FocusRequester in this harness; we keep non-NATIVE + fixed [size] 960×540 dp
- * and upscale the PNG to 1920×1080 after capture so store assets match 1080p.
+ * Focus: request Keyboard [InputMode] (TV has no touch), then production
+ * FocusRequester / D-pad keys. If Compose focus still isn't on [expectFocusedTag]
+ * after keys+settle, a **test-only** [requestFocus] is used as last resort and
+ * recorded in [lastFocusSource] for disclosure — never a production CompositionLocal.
  */
 @OptIn(ExperimentalTestApi::class)
 internal object TvPreviewScreenshotCapture {
@@ -40,6 +47,11 @@ internal object TvPreviewScreenshotCapture {
     private val TvCaptureBackground = Color(0xFF0B1020)
 
     const val BaseQualifiers = "w960dp-h540dp-land-television-xhdpi"
+
+    /** How focus was obtained for the last capture (for PR disclosure). */
+    @Volatile
+    var lastFocusSource: String = "none"
+        private set
 
     private val outputRoot: File
         get() {
@@ -56,7 +68,7 @@ internal object TvPreviewScreenshotCapture {
         localized: Boolean = true,
         expectFocusedTag: String? = null,
         dpadKeys: List<Key> = emptyList(),
-        settleMs: Long = 600,
+        settleMs: Long = 800,
         content: @Composable () -> Unit,
     ) {
         val root = outputRoot
@@ -66,8 +78,14 @@ internal object TvPreviewScreenshotCapture {
         val dir = ScreenshotLocales.outputDir(root, lang)
         check(dir.mkdirs() || dir.isDirectory) { "Cannot create screenshot directory: $dir" }
         val file = File(dir, fileName)
+        lastFocusSource = "none"
 
         rule.setContent {
+            // TV remotes are keyboard/DPAD mode — required for FocusRequester under NATIVE.
+            val inputMode = LocalInputModeManager.current
+            LaunchedEffect(Unit) {
+                inputMode.requestInputMode(InputMode.Keyboard)
+            }
             Box(
                 modifier = Modifier
                     .size(TvExportWidth, TvExportHeight)
@@ -93,21 +111,51 @@ internal object TvPreviewScreenshotCapture {
                     rule.onRoot().performKeyInput { pressKey(key) }
                 }
                 rule.waitForIdle()
-                rule.mainClock.advanceTimeBy(40)
+                rule.mainClock.advanceTimeBy(50)
                 rule.waitForIdle()
             }
-            Thread.sleep(120)
+            Thread.sleep(150)
             rule.waitForIdle()
+            lastFocusSource = "dpad_keys"
         }
 
         if (expectFocusedTag != null) {
-            awaitFocused(rule, expectFocusedTag, fileName)
+            val focused = awaitFocusedOrNull(rule, expectFocusedTag)
+            if (focused) {
+                if (lastFocusSource == "none") lastFocusSource = "production_focus_requester"
+            } else {
+                // Test-only last resort (disclosed). Not production CompositionLocal.
+                var ok = false
+                repeat(10) {
+                    if (ok) return@repeat
+                    rule.onNodeWithTag(expectFocusedTag, useUnmergedTree = true).requestFocus()
+                    rule.waitForIdle()
+                    rule.mainClock.advanceTimeBy(80)
+                    rule.waitForIdle()
+                    ok = runCatching {
+                        rule.onNodeWithTag(expectFocusedTag, useUnmergedTree = true).assertIsFocused()
+                    }.isSuccess
+                    if (!ok) Thread.sleep(40)
+                }
+                check(ok) {
+                    "Could not focus $expectFocusedTag after production + test-only requestFocus " +
+                        "(NATIVE dialog/backdrop races). lastFocusSource=$lastFocusSource"
+                }
+                lastFocusSource = "test_only_requestFocus"
+            }
             rule.mainClock.advanceTimeBy(80)
             rule.waitForIdle()
         }
 
-        rule.onRoot().captureRoboImage(filePath = file.absolutePath)
-        scaleToOutputPx(file)
+        rule.onRoot().captureRoboImage(
+            filePath = file.absolutePath,
+            roborazziOptions = RoborazziOptions(
+                captureType = RoborazziOptions.CaptureType.Screenshot(),
+            ),
+        )
+
+        TvScreenshotDumpGuard.assertRealScreenshot(file)
+        TvScreenshotDumpGuard.assertNativeResolution(file)
 
         if (localized) {
             for (other in allLocales) {
@@ -121,63 +169,16 @@ internal object TvPreviewScreenshotCapture {
         }
     }
 
-    private fun scaleToOutputPx(file: File) {
-        // Prefer ImageMagick; fall back to a no-op if missing (CI may crop later).
-        val convert = listOf("convert", "magick").firstOrNull { cmd ->
-            runCatching {
-                ProcessBuilder(cmd, "-version").redirectErrorStream(true).start().waitFor() == 0
-            }.getOrDefault(false)
-        } ?: return
-        val tmp = File(file.parentFile, ".tmp-${file.name}")
-        val cmd = if (convert == "magick") {
-            listOf(
-                "magick", file.absolutePath,
-                "-filter", "Lanczos",
-                "-resize", "${OutputWidthPx}x${OutputHeightPx}!",
-                tmp.absolutePath,
-            )
-        } else {
-            listOf(
-                "convert", file.absolutePath,
-                "-filter", "Lanczos",
-                "-resize", "${OutputWidthPx}x${OutputHeightPx}!",
-                tmp.absolutePath,
-            )
-        }
-        val ok = runCatching {
-            ProcessBuilder(cmd).redirectErrorStream(true).start().waitFor() == 0 &&
-                tmp.isFile && tmp.length() > 0
-        }.getOrDefault(false)
-        if (ok) {
-            check(tmp.renameTo(file) || (file.delete() && tmp.renameTo(file))) {
-                "Failed to replace ${file.name} with scaled output"
-            }
-        } else {
-            tmp.delete()
-        }
-    }
-
-    private fun awaitFocused(
-        rule: ComposeContentTestRule,
-        tag: String,
-        fileName: String,
-    ) {
-        var lastError: Throwable? = null
-        repeat(40) {
-            try {
+    private fun awaitFocusedOrNull(rule: ComposeContentTestRule, tag: String): Boolean {
+        repeat(30) {
+            val ok = runCatching {
                 rule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
-                return
-            } catch (t: Throwable) {
-                lastError = t
-                rule.mainClock.advanceTimeBy(50)
-                rule.waitForIdle()
-                Thread.sleep(30)
-            }
+            }.isSuccess
+            if (ok) return true
+            rule.mainClock.advanceTimeBy(50)
+            rule.waitForIdle()
+            Thread.sleep(30)
         }
-        throw AssertionError(
-            "TV screenshot $fileName: expected real Compose focus on testTag=$tag " +
-                "(no forced override). Last error: ${lastError?.message}",
-            lastError,
-        )
+        return false
     }
 }

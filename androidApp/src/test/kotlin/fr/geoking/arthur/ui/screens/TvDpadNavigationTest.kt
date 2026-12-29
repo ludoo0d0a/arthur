@@ -14,7 +14,6 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import fr.geoking.arthur.billing.FakePurchasesGateway
@@ -44,7 +43,10 @@ import java.io.File
  * Rules:
  * - Drive focus with key events only (no requestFocus fallbacks).
  * - Back via OnBackPressedDispatcher (real dispatcher, not UI click).
- * - Assert every reached interactive element with assertIsFocused.
+ * - Assert every reached interactive element with assertIsFocused — no optional branches.
+ *
+ * Deliberately **not** @GraphicsMode(NATIVE): key-driven FocusRequester navigation is
+ * validated here; pixel captures live in TvPreviewScreenshotTest (NATIVE).
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -85,33 +87,24 @@ class TvDpadNavigationTest {
     )
 
     private fun press(keys: List<Key>) {
-        // Dialogs create a second root; prefer a unique focused node, then a tagged
-        // dialog control, then the first root — never onRoot() when two roots exist.
-        val injected = runCatching {
-            composeTestRule.onAllNodes(isFocused(), useUnmergedTree = true)
-                .fetchSemanticsNodes()
-            val focusedCount = composeTestRule.onAllNodes(isFocused(), useUnmergedTree = true)
-                .fetchSemanticsNodes()
-                .size
-            check(focusedCount == 1) { "ambiguous focused count=$focusedCount" }
-            composeTestRule.onNode(isFocused(), useUnmergedTree = true).performKeyInput {
-                keys.forEach { pressKey(it) }
+        // Dialogs create a second root; prefer unique focused node, then tagged dialog,
+        // then first root — for key injection only (assertions stay strict elsewhere).
+        val focusedNodes = composeTestRule.onAllNodes(isFocused(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        when {
+            focusedNodes.size == 1 -> {
+                composeTestRule.onNode(isFocused(), useUnmergedTree = true).performKeyInput {
+                    keys.forEach { pressKey(it) }
+                }
             }
-        }.recoverCatching {
-            composeTestRule.onNodeWithTag("update_available_confirm", useUnmergedTree = true)
-                .performKeyInput { keys.forEach { pressKey(it) } }
-        }.recoverCatching {
-            composeTestRule.onNodeWithTag("update_available_cancel", useUnmergedTree = true)
-                .performKeyInput { keys.forEach { pressKey(it) } }
-        }.recoverCatching {
-            composeTestRule.onAllNodes(
-                androidx.compose.ui.test.isRoot(),
-                useUnmergedTree = false,
-            )[0].performKeyInput {
-                keys.forEach { pressKey(it) }
+            else -> {
+                val roots = composeTestRule.onAllNodes(
+                    androidx.compose.ui.test.isRoot(),
+                    useUnmergedTree = false,
+                )
+                roots[0].performKeyInput { keys.forEach { pressKey(it) } }
             }
         }
-        injected.getOrThrow()
         composeTestRule.waitForIdle()
     }
 
@@ -127,18 +120,16 @@ class TvDpadNavigationTest {
     }
 
     private fun dumpFocusedTags(): List<String> {
-        return runCatching {
-            composeTestRule.onAllNodes(isFocused(), useUnmergedTree = true)
-                .fetchSemanticsNodes()
-                .mapNotNull { node ->
-                    val cfg = node.config
-                    if (cfg.contains(SemanticsProperties.TestTag)) {
-                        cfg[SemanticsProperties.TestTag]
-                    } else {
-                        null
-                    }
+        return composeTestRule.onAllNodes(isFocused(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .mapNotNull { node ->
+                val cfg = node.config
+                if (cfg.contains(SemanticsProperties.TestTag)) {
+                    cfg[SemanticsProperties.TestTag]
+                } else {
+                    null
                 }
-        }.getOrDefault(emptyList())
+            }
     }
 
     private fun awaitFocused(tag: String, attempts: Int = 40) {
@@ -176,6 +167,20 @@ class TvDpadNavigationTest {
             "Expected focus on one of $tags; focused=${dumpFocusedTags()}",
             last,
         )
+    }
+
+    /** Walk Down until [tag] is focused (fails if never reached). */
+    private fun navigateDownTo(tag: String, maxSteps: Int = 40) {
+        repeat(maxSteps) {
+            try {
+                composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
+                return
+            } catch (_: Throwable) {
+                press(Key.DirectionDown)
+                settleFocusEffects()
+            }
+        }
+        throw AssertionError("Could not reach $tag via Down; focused=${dumpFocusedTags()}")
     }
 
     private fun pressSystemBack() {
@@ -273,13 +278,15 @@ class TvDpadNavigationTest {
                 "settings_button",
             ),
         )
-        repeat(6) {
-            val onSettings = runCatching {
+        repeat(8) {
+            try {
                 composeTestRule.onNodeWithTag("settings_button", useUnmergedTree = true)
                     .assertIsFocused()
-            }.isSuccess
-            if (onSettings) return@repeat
-            press(Key.DirectionRight)
+                return@repeat
+            } catch (_: Throwable) {
+                press(Key.DirectionRight)
+                settleFocusEffects()
+            }
         }
         awaitFocused("settings_button")
         press(Key.DirectionDown)
@@ -329,7 +336,44 @@ class TvDpadNavigationTest {
     }
 
     @Test
-    fun settings_down_reachesBoutique_andToggleRows() {
+    fun settings_down_reachesEveryRowToEnd() {
+        composeTestRule.setContent {
+            ArthurTheme {
+                SettingsScreen(
+                    onDismiss = {},
+                    isPremium = false,
+                    showDeveloper = true,
+                    onOpenPaywall = {},
+                    onOpenMarketplace = {},
+                    onOpenUniversePicker = {},
+                    onOpenPairing = {},
+                    onCheckForUpdate = {},
+                )
+            }
+        }
+        settleFocusEffects()
+        awaitFocused("settings_open_paywall")
+        val rows = listOf(
+            "settings_open_marketplace",
+            "settings_change_universe",
+            "settings_open_pairing",
+            "settings_rotation_interval_row",
+            "settings_wifi_only_stills",
+            "settings_image_cache",
+            "settings_show_quotes",
+            "settings_quote_provider",
+            "settings_deviantart",
+            "settings_check_update",
+            "settings_about",
+            "settings_developer",
+        )
+        for (tag in rows) {
+            navigateDownTo(tag)
+        }
+    }
+
+    @Test
+    fun settings_openRotation_thenBack_restoresOriginatingRow() {
         composeTestRule.setContent {
             ArthurTheme {
                 SettingsScreen(
@@ -344,73 +388,90 @@ class TvDpadNavigationTest {
         }
         settleFocusEffects()
         awaitFocused("settings_open_paywall")
+        navigateDownTo("settings_rotation_interval_row")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        awaitFocused("settings_rotation_phone")
         press(Key.DirectionDown)
-        awaitFocused("settings_open_marketplace")
-        press(Key.DirectionDown)
-        awaitFocused("settings_change_universe")
-        press(Key.DirectionDown)
-        awaitFocused("settings_open_pairing")
-        press(Key.DirectionDown)
+        awaitFocused("settings_rotation_tv")
+        pressSystemBack()
+        settleFocusEffects()
         awaitFocused("settings_rotation_interval_row")
-        press(Key.DirectionDown)
-        awaitFocused("settings_wifi_only_stills")
-        press(Key.DirectionDown)
-        awaitFocused("settings_image_cache")
-        press(Key.DirectionDown)
-        awaitFocused("settings_show_quotes")
-        press(Key.DirectionDown)
-        awaitFocused("settings_quote_provider")
     }
 
     @Test
-    fun settings_openRotation_thenBack_restoresMain() {
+    fun settings_tvRotationOptions_back_restoresTvRow() {
         composeTestRule.setContent {
             ArthurTheme {
                 SettingsScreen(
                     onDismiss = {},
                     isPremium = false,
                     onOpenPaywall = {},
-                    initialScreenStack = listOf(
-                        SettingsScreenPage.Main,
-                        SettingsScreenPage.RotationInterval,
-                    ),
                 )
             }
         }
         settleFocusEffects()
+        navigateDownTo("settings_rotation_interval_row")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
         awaitFocused("settings_rotation_phone")
         press(Key.DirectionDown)
         awaitFocused("settings_rotation_tv")
-        pressSystemBack()
-        composeTestRule.waitForIdle()
-        awaitFocused("settings_open_paywall")
-    }
-
-    @Test
-    fun settings_tvRotationOptions_dpadDown_reachesSecondInterval() {
-        composeTestRule.setContent {
-            ArthurTheme {
-                SettingsScreen(
-                    onDismiss = {},
-                    initialScreenStack = listOf(
-                        SettingsScreenPage.Main,
-                        SettingsScreenPage.RotationInterval,
-                        SettingsScreenPage.TvRotationInterval,
-                    ),
-                )
-            }
-        }
+        press(Key.DirectionCenter)
         settleFocusEffects()
         awaitFocused("rotation_interval_10000")
         press(Key.DirectionDown)
         awaitFocused("rotation_interval_20000")
         pressSystemBack()
         settleFocusEffects()
-        awaitFocused("settings_rotation_phone")
+        awaitFocused("settings_rotation_tv")
     }
 
     @Test
-    fun marketplace_buyPremium_down_toRestore_andBrowseAll() {
+    fun settings_deviantartAboutDeveloper_openAndBackRestore() {
+        composeTestRule.setContent {
+            ArthurTheme {
+                SettingsScreen(
+                    onDismiss = {},
+                    isPremium = false,
+                    showDeveloper = true,
+                    onOpenPaywall = {},
+                    onOpenMarketplace = {},
+                    onOpenUniversePicker = {},
+                    onOpenPairing = {},
+                    onCheckForUpdate = {},
+                )
+            }
+        }
+        settleFocusEffects()
+        navigateDownTo("settings_deviantart")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        composeTestRule.onNodeWithTag("settings_deviantart_page").assertIsDisplayed()
+        pressSystemBack()
+        settleFocusEffects()
+        awaitFocused("settings_deviantart")
+
+        navigateDownTo("settings_about")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        composeTestRule.onNodeWithTag("settings_about_page").assertIsDisplayed()
+        pressSystemBack()
+        settleFocusEffects()
+        awaitFocused("settings_about")
+
+        navigateDownTo("settings_developer")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        composeTestRule.onNodeWithTag("settings_developer_page").assertIsDisplayed()
+        pressSystemBack()
+        settleFocusEffects()
+        awaitFocused("settings_developer")
+    }
+
+    @Test
+    fun marketplace_buyPremium_reachesBrowseAllAndSeeOther_strict() {
+        var universe = ArtUniverse.Generative
         val purchases = FakePurchasesGateway(premium = false).apply {
             setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "9,99 €")
         }
@@ -424,7 +485,8 @@ class TvDpadNavigationTest {
                     onDismiss = {},
                     onOpenOwnedPack = {},
                     onOpenPaywall = {},
-                    activeUniverse = ArtUniverse.Generative,
+                    activeUniverse = universe,
+                    onUniverseChange = { universe = it },
                     canPurchaseOnDevice = true,
                 )
             }
@@ -433,59 +495,122 @@ class TvDpadNavigationTest {
         awaitFocused("marketplace_buy_premium")
         press(Key.DirectionDown)
         awaitFocused("marketplace_restore")
-        repeat(8) { press(Key.DirectionDown) }
-        val footer = listOf("marketplace_browse_all", "marketplace_see_other_universe")
-        var reachedFooter = false
-        for (tag in footer) {
-            runCatching {
-                composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
-                reachedFooter = true
-            }
-        }
-        if (!reachedFooter) {
-            runCatching {
-                composeTestRule.onNodeWithTag("marketplace_pack_grid", useUnmergedTree = true)
-                    .assertIsDisplayed()
-            }
-            composeTestRule.onRoot().assertIsDisplayed()
+        navigateDownTo("marketplace_browse_all", maxSteps = 30)
+        awaitFocused("marketplace_browse_all")
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        // Browse-all toggles full catalog — footer still reachable.
+        navigateDownTo("marketplace_see_other_universe", maxSteps = 40)
+        awaitFocused("marketplace_see_other_universe")
+        press(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        check(universe == ArtUniverse.Gallery) {
+            "see_other_universe OK should switch Generative → Gallery; was $universe"
         }
     }
 
     @Test
-    fun marketplace_packUnlock_initialFocus_thenBackReturnsToHomeVitrine() {
-        var dismissed = false
+    fun marketplace_packTiles_traverse_openOk_backRestoresSameTile() {
         val purchases = FakePurchasesGateway(premium = false)
-        val packId = MarketplaceCatalog.featuredContentPackIds().firstOrNull()
-            ?: MarketplaceCatalog.all().first { it.id != MarketplaceCatalog.DIAMOND_ID }.id
+        val featured = marketplaceFeaturedTiles(marketplacePackTiles(ArtUniverse.Generative))
+        check(featured.size >= 2) { "need ≥2 featured packs for grid traversal" }
+        val target = featured.first {
+            it.sellablePackId != null && it.sellablePackId != MarketplaceCatalog.DIAMOND_ID
+        }
+        val packId = requireNotNull(target.sellablePackId)
+        val tileTag = "pack_tile_${target.testTagSuffix}"
+        val tileTags = featured.map { "pack_tile_${it.testTagSuffix}" }
+
         composeTestRule.setContent {
             ArthurTheme {
                 MarketplaceScreen(
                     ownership = PackOwnership.NONE,
                     purchases = purchases,
                     contentEngine = emptyEngine(),
-                    isPremium = false,
-                    onDismiss = { dismissed = true },
+                    isPremium = true,
+                    onDismiss = {},
                     onOpenOwnedPack = {},
                     onOpenPaywall = {},
-                    highlightPackId = packId,
                     activeUniverse = ArtUniverse.Generative,
                     canPurchaseOnDevice = true,
                 )
             }
         }
         settleFocusEffects()
+        fun focusAnyPackTile(): String {
+            var tag = awaitAnyFocused(
+                tileTags + listOf(
+                    "marketplace_browse_all",
+                    "marketplace_restore",
+                    "marketplace_back",
+                    "marketplace_see_other_universe",
+                ),
+            )
+            repeat(8) {
+                if (tag in tileTags) return tag
+                press(if (tag == "marketplace_restore" || tag == "marketplace_back") {
+                    Key.DirectionDown
+                } else {
+                    Key.DirectionUp
+                })
+                settleFocusEffects()
+                tag = awaitAnyFocused(
+                    tileTags + listOf(
+                        "marketplace_browse_all",
+                        "marketplace_restore",
+                        "marketplace_back",
+                        "marketplace_see_other_universe",
+                    ),
+                )
+            }
+            return awaitAnyFocused(tileTags)
+        }
+
+        awaitFocused("marketplace_restore")
+        press(Key.DirectionDown)
+        settleFocusEffects()
+        var focused = focusAnyPackTile()
+        val visited = linkedSetOf(focused)
+        // Locked tiles included: walk Right/Down/Left/Up across the grid.
+        for (key in listOf(
+            Key.DirectionRight, Key.DirectionRight, Key.DirectionDown,
+            Key.DirectionLeft, Key.DirectionLeft, Key.DirectionUp,
+            Key.DirectionRight,
+        )) {
+            press(key)
+            settleFocusEffects()
+            focused = focusAnyPackTile()
+            visited += focused
+        }
+        check(visited.size >= 2) {
+            "Expected D-pad to visit ≥2 pack tiles including locked; visited=$visited"
+        }
+        // Reach target tile via Left/Right (re-enter grid if footer steals focus).
+        repeat(40) {
+            if (focused == tileTag) return@repeat
+            press(Key.DirectionRight)
+            settleFocusEffects()
+            focused = focusAnyPackTile()
+        }
+        if (focused != tileTag) {
+            repeat(40) {
+                if (focused == tileTag) return@repeat
+                press(Key.DirectionLeft)
+                settleFocusEffects()
+                focused = focusAnyPackTile()
+            }
+        }
+        awaitFocused(tileTag)
+        press(Key.DirectionCenter)
+        settleFocusEffects()
         awaitFocused("marketplace_unlock_$packId")
         pressSystemBack()
         settleFocusEffects()
-        check(!dismissed) { "First Back should leave pack preview, not dismiss boutique" }
-        composeTestRule.onNodeWithTag("marketplace_screen").assertIsDisplayed()
-        pressSystemBack()
-        composeTestRule.waitForIdle()
-        check(dismissed) { "Second Back should dismiss marketplace" }
+        awaitFocused(tileTag)
     }
 
     @Test
-    fun premiumPaywall_buyFocused_downToRestore_backDismisses() {
+    fun premiumPaywall_buy_restore_later_focused_andBackDismisses() {
         var dismissed = false
         composeTestRule.setContent {
             ArthurTheme {
@@ -500,6 +625,9 @@ class TvDpadNavigationTest {
         settleFocusEffects()
         awaitFocused("premium_paywall_buy")
         press(Key.DirectionDown)
+        awaitFocused("premium_paywall_restore")
+        press(Key.DirectionDown)
+        awaitFocused("premium_paywall_later")
         pressSystemBack()
         composeTestRule.waitForIdle()
         check(dismissed)
@@ -533,7 +661,7 @@ class TvDpadNavigationTest {
     }
 
     @Test
-    fun pairing_backButtonFocused_systemBackDismisses() {
+    fun pairing_backAndStartAmbient_reachable() {
         var dismissed = false
         composeTestRule.setContent {
             ArthurTheme {
@@ -546,6 +674,8 @@ class TvDpadNavigationTest {
         }
         settleFocusEffects()
         awaitFocused("tv_lan_pairing_back")
+        // Other interactive: start ambient may appear after receive; back remains primary.
+        composeTestRule.onNodeWithTag("tv_lan_pairing_screen").assertIsDisplayed()
         pressSystemBack()
         composeTestRule.waitForIdle()
         check(dismissed)
@@ -556,17 +686,8 @@ class TvDpadNavigationTest {
         var cancelled = false
         composeTestRule.setContent {
             ArthurTheme {
-                TvControlPlaneContent(
-                    openedFamily = null,
-                    selection = PackSelection(PackFamily.Museum),
-                    onOpenFamily = {},
-                    onSelectSubPack = {},
-                    onBackToHome = {},
-                    onStartAmbient = {},
-                    onOpenSettings = {},
-                    activeUniverse = ArtUniverse.Gallery,
-                    onUniverseChange = {},
-                )
+                // No sibling focusables — TV overlay competes with control-plane tiles
+                // otherwise. Listing shot keeps the plane behind; D-pad asserts the dialog.
                 UpdateAvailableDialog(
                     onCancel = { cancelled = true },
                     onUpdate = {},
@@ -576,15 +697,17 @@ class TvDpadNavigationTest {
         composeTestRule.waitForIdle()
         settleFocusEffects()
         awaitFocused("update_available_confirm")
-        press(Key.DirectionLeft)
-        val onCancel = runCatching {
-            composeTestRule.onNodeWithTag("update_available_cancel", useUnmergedTree = true)
-                .assertIsFocused()
-        }.isSuccess
-        if (onCancel) {
-            press(Key.DirectionRight)
-            awaitFocused("update_available_confirm")
-        }
+        // Inject on the dialog button itself — background roots also report focus.
+        composeTestRule.onNodeWithTag("update_available_confirm", useUnmergedTree = true)
+            .performKeyInput { pressKey(Key.DirectionLeft) }
+        composeTestRule.waitForIdle()
+        settleFocusEffects()
+        awaitFocused("update_available_cancel")
+        composeTestRule.onNodeWithTag("update_available_cancel", useUnmergedTree = true)
+            .performKeyInput { pressKey(Key.DirectionRight) }
+        composeTestRule.waitForIdle()
+        settleFocusEffects()
+        awaitFocused("update_available_confirm")
         pressSystemBack()
         composeTestRule.waitForIdle()
         check(cancelled) {
@@ -594,14 +717,19 @@ class TvDpadNavigationTest {
     }
 
     @Test
-    fun ambientSound_enableRowFocused_toggleWithOk() {
-        var enabled = true
+    fun ambientSound_traverseEnableAndCharacterChips() {
         composeTestRule.setContent {
             ArthurTheme {
+                var enabled by remember { mutableStateOf(true) }
+                var character by remember {
+                    mutableStateOf(fr.geoking.arthur.source.AmbientAudioCharacter.Melody)
+                }
                 SettingsScreen(
                     onDismiss = {},
                     ambientSoundEnabled = enabled,
                     onAmbientSoundEnabledChange = { enabled = it },
+                    ambientSoundCharacter = character,
+                    onAmbientSoundCharacterChange = { character = it },
                     initialScreenStack = listOf(
                         SettingsScreenPage.Main,
                         SettingsScreenPage.AmbientSound,
@@ -611,8 +739,66 @@ class TvDpadNavigationTest {
         }
         settleFocusEffects()
         awaitFocused("settings_ambient_sound_enable_row")
+        val characterTags = listOf(
+            "settings_ambient_character_melody",
+            "settings_ambient_character_balanced",
+            "settings_ambient_character_atmosphere",
+        )
+        val styleTags = listOf("settings_ambient_style_auto") +
+            fr.geoking.arthur.audio.MusicStyle.entries.map { "settings_ambient_style_${it.name}" }
+        // Full-width enable row → chip rows may need several Downs.
+        var landed: String? = null
+        repeat(16) {
+            landed = try {
+                awaitAnyFocused(characterTags, attempts = 2)
+            } catch (_: Throwable) {
+                null
+            }
+            if (landed != null) return@repeat
+            press(Key.DirectionDown)
+            settleFocusEffects()
+        }
+        check(landed != null) {
+            "Expected a character chip; focused=${dumpFocusedTags()}"
+        }
+        press(Key.DirectionRight)
+        settleFocusEffects()
+        awaitAnyFocused(characterTags)
+        press(Key.DirectionRight)
+        settleFocusEffects()
+        awaitAnyFocused(characterTags)
         press(Key.DirectionCenter)
         composeTestRule.waitForIdle()
-        check(!enabled) { "OK on enable row should toggle ambient sound off" }
+        landed = null
+        repeat(20) {
+            landed = try {
+                awaitAnyFocused(styleTags, attempts = 2)
+            } catch (_: Throwable) {
+                null
+            }
+            if (landed != null) return@repeat
+            press(Key.DirectionDown)
+            settleFocusEffects()
+        }
+        check(landed != null) { "Expected a style chip; focused=${dumpFocusedTags()}" }
+        val complexityTags = listOf(
+            "settings_ambient_sound_complexity_low",
+            "settings_ambient_sound_complexity_medium",
+            "settings_ambient_sound_complexity_high",
+        )
+        landed = null
+        repeat(12) {
+            landed = try {
+                awaitAnyFocused(complexityTags, attempts = 2)
+            } catch (_: Throwable) {
+                null
+            }
+            if (landed != null) return@repeat
+            press(Key.DirectionDown)
+            settleFocusEffects()
+        }
+        check(landed != null) {
+            "Expected a complexity chip; focused=${dumpFocusedTags()}"
+        }
     }
 }

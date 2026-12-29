@@ -47,13 +47,13 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         previewDrawables = listOf(
             R.drawable.mkt_nature_flower,
             R.drawable.mkt_animals_cat,
-            R.drawable.mkt_weather_rainbow,
+            R.drawable.mkt_weather_heathaze,
             R.drawable.mkt_fractal_mandelbrot,
         ),
         previewSourceIds = listOf(
             "genart.flower",
             "genart.catwindow",
-            "genart.rainbow",
+            "genart.heathaze",
             "fractal.mandelbrot",
         ),
     )
@@ -87,16 +87,16 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_weather,
         topic = GenartPackTopics.WEATHER,
         drawables = listOf(
-            R.drawable.mkt_weather_rainbow,
             R.drawable.mkt_weather_daynight,
             R.drawable.mkt_weather_drizzle,
             R.drawable.mkt_weather_clouds,
+            R.drawable.mkt_weather_heathaze,
         ),
         sourceIds = listOf(
-            "genart.rainbow",
             "genart.daynightwash",
             "genart.lightdrizzle",
             "genart.clouds",
+            "genart.heathaze",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.WATER -> artworkPack(
@@ -105,15 +105,15 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         topic = GenartPackTopics.WATER,
         drawables = listOf(
             R.drawable.mkt_water_caustics,
-            R.drawable.mkt_water_bubbles,
             R.drawable.mkt_water_ocean,
-            R.drawable.mkt_water_airbubbles,
+            R.drawable.mkt_water_tide,
+            R.drawable.mkt_water_pool,
         ),
         sourceIds = listOf(
             "genart.caustics",
-            "genart.bubbles",
             "genart.oceanswell",
-            "genart.airbubbles",
+            "genart.softtideripples",
+            "genart.waveinterferencepool",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.EARTH -> artworkPack(
@@ -172,16 +172,16 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_abstract,
         topic = GenartPackTopics.ABSTRACT,
         drawables = listOf(
-            R.drawable.mkt_abstract_ribbons,
             R.drawable.mkt_abstract_chromatic,
-            R.drawable.mkt_abstract_metaballs,
             R.drawable.mkt_abstract_plasma,
+            R.drawable.mkt_abstract_ribbons,
+            R.drawable.mkt_abstract_metaballs,
         ),
         sourceIds = listOf(
-            "genart.ribbons",
             "genart.chromaticblobs",
-            "genart.softmetaballs",
             "genart.cosineplasma",
+            "genart.ribbons",
+            "genart.softmetaballs",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.GEOMETRY -> artworkPack(
@@ -222,17 +222,17 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         titleRes = R.string.genart_topic_animals,
         blurbRes = R.string.marketplace_blurb_animals,
         topic = GenartPackTopics.ANIMALS,
+        // Dog engines bake as shapeless silhouettes; aquarium still is near-empty —
+        // three recognizable works shown larger (see PackPreviewCollage size==3).
         drawables = listOf(
             R.drawable.mkt_animals_cat,
-            R.drawable.mkt_animals_dog,
-            R.drawable.mkt_animals_pet,
-            R.drawable.mkt_animals_aquarium,
+            R.drawable.mkt_animals_panda,
+            R.drawable.mkt_animals_bamboo,
         ),
         sourceIds = listOf(
             "genart.catwindow",
-            "genart.dognap",
-            "genart.sleepingpet",
-            "genart.aquarium",
+            "genart.pandasit",
+            "genart.pandabamboo",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.LIGHT -> artworkPack(
@@ -241,15 +241,15 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         topic = GenartPackTopics.LIGHT,
         drawables = listOf(
             R.drawable.mkt_light_sunshine,
-            R.drawable.mkt_light_fireflies,
-            R.drawable.mkt_light_godrays,
+            R.drawable.mkt_light_frosted,
             R.drawable.mkt_light_lantern,
+            R.drawable.mkt_light_moonripples,
         ),
         sourceIds = listOf(
             "genart.sunshine",
-            "genart.fireflies",
-            "genart.softgodrays",
+            "genart.frostedwindowdawn",
             "genart.paperlantern",
+            "genart.moonlightripples",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.MATERIAL -> artworkPack(
@@ -257,16 +257,16 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_material,
         topic = GenartPackTopics.MATERIAL,
         drawables = listOf(
-            R.drawable.mkt_material_soap,
-            R.drawable.mkt_material_prism,
-            R.drawable.mkt_material_ink,
-            R.drawable.mkt_material_marbles,
+            R.drawable.mkt_material_sumi,
+            R.drawable.mkt_material_cloth,
+            R.drawable.mkt_material_glassorb,
+            R.drawable.mkt_material_frost,
         ),
         sourceIds = listOf(
-            "genart.soapfilm",
-            "genart.prismaticshadows",
-            "genart.inkbloom",
-            "genart.glassmarbles",
+            "genart.sumiwash",
+            "genart.billowcloth",
+            "genart.glassorb",
+            "genart.frostcrystals",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.INTERIOR -> artworkPack(
@@ -275,13 +275,13 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         topic = GenartPackTopics.INTERIOR,
         drawables = listOf(
             R.drawable.mkt_interior_bookshelf,
-            R.drawable.mkt_interior_lamp,
+            R.drawable.mkt_interior_stairwell,
             R.drawable.mkt_interior_dust,
             R.drawable.mkt_interior_shadows,
         ),
         sourceIds = listOf(
             "genart.bookshelfglow",
-            "genart.floorlamppool",
+            "genart.volumetricstairwell",
             "genart.windowdustmotes",
             "genart.softshadows",
         ),
@@ -308,16 +308,16 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_zen,
         topic = GenartPackTopics.ZEN,
         drawables = listOf(
-            R.drawable.mkt_zen_kaleido,
-            R.drawable.mkt_zen_mandala,
             R.drawable.mkt_zen_enso,
-            R.drawable.mkt_zen_halos,
+            R.drawable.mkt_zen_stones,
+            R.drawable.mkt_zen_mandala,
+            R.drawable.mkt_zen_nested,
         ),
         sourceIds = listOf(
-            "genart.kaleidopetal",
-            "genart.spiralmandala",
             "genart.zenenso",
-            "genart.driftinghalos",
+            "genart.zenstoneripples",
+            "genart.spiralmandala",
+            "genart.nestedpack",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.DREAM -> artworkPack(
@@ -325,15 +325,15 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_dream,
         topic = GenartPackTopics.DREAM,
         drawables = listOf(
-            R.drawable.mkt_dream_aurora,
             R.drawable.mkt_dream_orbs,
             R.drawable.mkt_dream_veil,
+            R.drawable.mkt_dream_aurora,
             R.drawable.mkt_dream_sleep,
         ),
         sourceIds = listOf(
-            "genart.aurorawash",
             "genart.lucidorbs",
             "genart.dreamveil",
+            "genart.aurorawash",
             "genart.sleepparallax",
         ),
     )
@@ -359,16 +359,16 @@ fun packMarketplaceInfo(pack: SellablePack): PackMarketplaceInfo = when {
         blurbRes = R.string.marketplace_blurb_physarum,
         topic = GenartPackTopics.PHYSARUM,
         drawables = listOf(
+            R.drawable.mkt_physarum_maze,
+            R.drawable.mkt_physarum_waves,
             R.drawable.mkt_physarum_corals,
-            R.drawable.mkt_physarum_bloom,
-            R.drawable.mkt_physarum_spots,
-            R.drawable.mkt_physarum_veins,
+            R.drawable.mkt_physarum_mitosis,
         ),
         sourceIds = listOf(
+            "genart.reactionmaze",
+            "genart.reactionwaves",
             "genart.reactioncorals",
-            "genart.physarumbloom",
-            "genart.reactionspots",
-            "genart.physarumveins",
+            "genart.reactionmitosis",
         ),
     )
     pack.genartTopicSuffix == GenartPackTopics.FRACTAL -> PackMarketplaceInfo(

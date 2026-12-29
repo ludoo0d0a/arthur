@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -70,6 +72,7 @@ import fr.geoking.arthur.ui.components.GenartTopic
 import fr.geoking.arthur.ui.components.PackCovers
 import fr.geoking.arthur.ui.components.PackFamily
 import fr.geoking.arthur.ui.components.PackGrid
+import fr.geoking.arthur.ui.components.PackGridVisibleRowsTvBrowseAll
 import fr.geoking.arthur.ui.components.PackSelection
 import fr.geoking.arthur.ui.components.PackTile
 import fr.geoking.arthur.ui.components.isFocused
@@ -293,13 +296,63 @@ fun MarketplaceScreen(
                     .padding(padding),
             ) {
                 Text(
-                    text = stringResource(R.string.marketplace_featured),
+                    text = stringResource(
+                        if (showAllPacks) {
+                            R.string.marketplace_browse_all
+                        } else {
+                            R.string.marketplace_featured
+                        },
+                    ),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .padding(horizontal = hPad, vertical = 4.dp)
                         .testTag("marketplace_featured_label"),
                 )
+                // All-packs: footer ABOVE the grid so D-pad Down walks every row instead of
+                // jumping to Premium/Restore after the first row. Featured keeps grid→footer.
+                @Composable
+                fun StoreFooter() {
+                    MarketplaceCompactFooter(
+                        isPremium = isPremium,
+                        restoreBusy = restoreBusy,
+                        message = message,
+                        canPurchaseOnDevice = canPurchaseOnDevice,
+                        showBrowseToggle = allTiles.size > featuredTiles.size,
+                        showAllPacks = showAllPacks,
+                        seeOtherLabelRes = if (onUniverseChange != null) seeOtherLabelRes else null,
+                        isTelevision = isTelevision,
+                        hPad = hPad,
+                        premiumFocus = primaryFocus,
+                        onOpenPaywall = onOpenPaywall,
+                        onToggleBrowse = { showAllPacks = !showAllPacks },
+                        onSeeOther = onUniverseChange?.let { change -> { change(otherUniverse) } },
+                        onRestore = {
+                            restoreBusy = true
+                            message = null
+                            scope.launch {
+                                when (val result = purchases.restorePurchases()) {
+                                    PurchaseResult.Success -> {
+                                        message = restoreOk
+                                        restoreBusy = false
+                                    }
+                                    PurchaseResult.Cancelled -> restoreBusy = false
+                                    PurchaseResult.Pending -> {
+                                        message = pendingMessage
+                                        restoreBusy = false
+                                    }
+                                    is PurchaseResult.Error -> {
+                                        message = result.message
+                                        restoreBusy = false
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
+                if (showAllPacks) {
+                    StoreFooter()
+                }
                 PackGrid(
                     tiles = tiles,
                     selected = null,
@@ -319,64 +372,44 @@ fun MarketplaceScreen(
                     },
                     modifier = Modifier
                         .then(
-                            if (isTelevision) {
-                                // Compact pack row so Premium + one action row fit 960×540 with margins.
+                            if (isTelevision && !showAllPacks) {
+                                // Featured: compact single row so Premium + actions fit 960×540.
                                 Modifier.heightIn(min = 180.dp, max = 250.dp)
                             } else {
+                                // All packs (TV + phone): fill remaining height so several rows
+                                // scroll with D-pad / touch.
                                 Modifier.weight(1f)
                             },
                         )
                         .testTag("marketplace_pack_grid"),
                     contentPadding = PaddingValues(
                         horizontal = hPad,
-                        vertical = if (isTelevision) 8.dp else 16.dp,
+                        vertical = if (isTelevision) {
+                            if (showAllPacks) 2.dp else 8.dp
+                        } else {
+                            8.dp
+                        },
                     ),
                     firstTileFocusRequester = firstTileFocus,
                     focusSellablePackId = returnFocusPackId,
                     focusSellablePackRequester = returnPackFocus,
                     selectOnFocus = isTelevision,
-                )
-                MarketplaceCompactFooter(
-                    isPremium = isPremium,
-                    restoreBusy = restoreBusy,
-                    message = message,
-                    canPurchaseOnDevice = canPurchaseOnDevice,
-                    showBrowseToggle = allTiles.size > featuredTiles.size,
-                    showAllPacks = showAllPacks,
-                    seeOtherLabelRes = if (onUniverseChange != null) seeOtherLabelRes else null,
-                    isTelevision = isTelevision,
-                    hPad = hPad,
-                    premiumFocus = primaryFocus,
-                    onOpenPaywall = onOpenPaywall,
-                    onToggleBrowse = { showAllPacks = !showAllPacks },
-                    onSeeOther = onUniverseChange?.let { change -> { change(otherUniverse) } },
-                    onRestore = {
-                        restoreBusy = true
-                        message = null
-                        scope.launch {
-                            when (val result = purchases.restorePurchases()) {
-                                PurchaseResult.Success -> {
-                                    message = restoreOk
-                                    restoreBusy = false
-                                }
-                                PurchaseResult.Cancelled -> restoreBusy = false
-                                PurchaseResult.Pending -> {
-                                    message = pendingMessage
-                                    restoreBusy = false
-                                }
-                                is PurchaseResult.Error -> {
-                                    message = result.message
-                                    restoreBusy = false
-                                }
-                            }
-                        }
+                    visibleRowsOverride = if (isTelevision && showAllPacks) {
+                        PackGridVisibleRowsTvBrowseAll
+                    } else {
+                        null
                     },
+                    wrapTitlesAtSpaces = !isTelevision,
                 )
+                if (!showAllPacks) {
+                    StoreFooter()
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MarketplaceCompactFooter(
     isPremium: Boolean,
@@ -402,12 +435,18 @@ private fun MarketplaceCompactFooter(
     val browseFocused = browseFocusState.isFocused()
     val otherFocusState = rememberTvFocusState()
     val otherFocused = otherFocusState.isFocused()
+    // Phone all-packs: tighter footer so the grid keeps most of the height.
+    val footerVPad = when {
+        isTelevision -> 4.dp
+        showAllPacks -> 4.dp
+        else -> 8.dp
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = hPad, vertical = if (isTelevision) 4.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(if (isTelevision) 4.dp else 8.dp),
+            .padding(horizontal = hPad, vertical = footerVPad),
+        verticalArrangement = Arrangement.spacedBy(if (isTelevision || showAllPacks) 2.dp else 8.dp),
     ) {
         if (!canPurchaseOnDevice) {
             Text(
@@ -528,8 +567,10 @@ private fun MarketplaceCompactFooter(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) { FooterActions() }
         } else {
-            Column(
+            // Wrap actions horizontally so the pack grid keeps more room (esp. all-packs).
+            FlowRow(
                 modifier = footerModifier,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) { FooterActions() }
         }

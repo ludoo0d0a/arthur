@@ -13,10 +13,12 @@ import fr.geoking.arthur.shared.engine.ContentEngine
 import fr.geoking.arthur.shared.marketplace.PackOwnership
 import fr.geoking.arthur.ui.screens.MarketplaceScreen
 import fr.geoking.arthur.ui.screens.marketplacePackTiles
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -31,6 +33,20 @@ class TvMarketplacePackPagesScreenshotTest(
 ) {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun applyLocaleQualifiersBeforeActivity() {
+        // Must run before the Activity is created (same as TvPreviewScreenshotTest).
+        val lang = (System.getProperty("screenshot.locales") ?: "en")
+            .split(",")
+            .map { it.trim().lowercase() }
+            .firstOrNull { it.isNotEmpty() }
+            ?: "en"
+        val base = System.getProperty("screenshot.baseQualifiers")
+            ?: TvPreviewScreenshotCapture.BaseQualifiers
+        val qualifiers = if (lang == "en") base else "$lang-$base"
+        RuntimeEnvironment.setQualifiers(qualifiers)
+    }
 
     @Test
     fun pack_page() {

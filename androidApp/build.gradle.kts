@@ -416,12 +416,17 @@ afterEvaluate {
     }
     if (marketplaceStillsOnly) {
         val marketplaceStillOutDir =
-            layout.projectDirectory.dir("src/main/res/drawable-nodpi").asFile.absolutePath
+            (findProperty("marketplaceStillOutDir") as String?)
+                ?: layout.projectDirectory.dir("src/main/res/drawable-nodpi").asFile.absolutePath
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
                 includeTestsMatching("fr.geoking.arthur.preview.MarketplaceStillBakeTest")
             }
             systemProperty("marketplace.still.outDir", marketplaceStillOutDir)
+            systemProperty(
+                "marketplace.still.candidatesOnly",
+                (findProperty("marketplaceStillCandidatesOnly") as String?) ?: "false",
+            )
         }
     }
     if (fractalOnly) {

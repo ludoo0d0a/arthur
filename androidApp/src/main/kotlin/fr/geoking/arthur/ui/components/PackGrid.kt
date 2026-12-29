@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,8 +25,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.CircularProgressIndicator
@@ -69,8 +75,15 @@ private val PackCoverMinSize = 72.dp
 private val PackCoverMaxSizeTv = 120.dp
 /** Target first viewport: at least two rows of tiles are visible (phone). */
 private const val PackGridVisibleRows = 2
-/** TV: one full row with labels must fit — denser columns clipped titles. */
+/** TV featured / home: one full row with labels must fit. */
 private const val PackGridVisibleRowsTv = 1
+/**
+ * TV “all packs”: size for two rows, then shrink covers slightly so a third row peeks
+ * and scroll is obvious at 960×540.
+ */
+internal const val PackGridVisibleRowsTvBrowseAll = 2
+/** Cover shrink so browse-all shows ~2.4 rows (peek of the next). */
+private const val PackGridBrowseAllPeekScale = 0.82f
 private const val PackGridMinColumns = 3
 
 /**
@@ -185,6 +198,8 @@ fun PackCoverTile(
     loading: Boolean = false,
     /** Marketplace: price or "Owned" under the title. */
     statusSubtitle: String? = null,
+    /** Phone marketplace: wrap at spaces (never mid-word); TV stays single-line. */
+    wrapTitleAtSpaces: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val isTelevision = isTelevisionUi()
@@ -192,10 +207,12 @@ fun PackCoverTile(
     val focused = focusState.isFocused()
     val currentOnFocusSelect by rememberUpdatedState(onFocusSelect)
     val tileLocked = locked
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
 
     LaunchedEffect(focused, tile.id) {
         if (selectOnFocus && focused) {
             currentOnFocusSelect?.invoke()
+            bringIntoViewRequester.bringIntoView()
         }
     }
 
@@ -205,6 +222,7 @@ fun PackCoverTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .bringIntoViewRequester(bringIntoViewRequester)
             .padding(TvFocusStyle.ClipSafePadding)
             .semantics { this.selected = selected || (selectOnFocus && focused) },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -293,20 +311,26 @@ fun PackCoverTile(
         }
         Text(
             text = displayTitle,
-            style = MaterialTheme.typography.titleSmall,
+            style = if (wrapTitleAtSpaces) {
+                // Slightly smaller so common phone widths fit two-line titles at spaces.
+                MaterialTheme.typography.labelLarge
+            } else {
+                MaterialTheme.typography.titleSmall
+            },
             color = when {
                 focused -> scheme.secondary
                 selected -> scheme.primary
                 else -> scheme.onBackground
             },
-            // Never break mid-word (e.g. FR « Personnalisé ») — one line + ellipsis on phone and TV.
-            maxLines = 1,
-            softWrap = false,
+            // Phone marketplace: wrap at spaces (max 2). TV / home: one line + ellipsis.
+            // Never hyphenate mid-word — long single tokens ellipsize as a whole.
+            maxLines = if (wrapTitleAtSpaces) 2 else 1,
+            softWrap = wrapTitleAtSpaces,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp, start = 2.dp, end = 2.dp)
+                .padding(top = 6.dp, start = 2.dp, end = 2.dp)
                 .testTag("pack_tile_title_${tile.testTagSuffix}"),
         )
         if (!statusSubtitle.isNullOrBlank()) {
@@ -367,6 +391,13 @@ fun PackGrid(
     isLocked: (PackTile) -> Boolean = { false },
     startingSelection: PackSelection? = null,
     tileStatusSubtitle: (PackTile) -> String? = { null },
+    /**
+     * How many tile rows the cover-size budget targets in the first viewport.
+     * Null → TV featured (1) / phone (2). Pass [PackGridVisibleRowsTvBrowseAll] for all-packs.
+     */
+    visibleRowsOverride: Int? = null,
+    /** Prefer wrapping titles at spaces (phone marketplace) instead of mid-word ellipsis. */
+    wrapTitlesAtSpaces: Boolean = false,
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val layoutDirection = LocalLayoutDirection.current
@@ -375,6 +406,8 @@ fun PackGrid(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // TV: keep width-class columns (readable labels). Height-driven denser columns
         // made marketplace tiles too narrow ("Dia / mo..." mid-word wraps).
+        val visibleRows = visibleRowsOverride
+            ?: if (isTelevision) PackGridVisibleRowsTv else PackGridVisibleRows
         val layout = packGridLayout(
             maxWidth = maxWidth,
             maxHeight = maxHeight,
@@ -396,39 +429,83 @@ fun PackGrid(
             } else {
                 null
             },
-            visibleRows = if (isTelevision) PackGridVisibleRowsTv else PackGridVisibleRows,
+            visibleRows = visibleRows,
         )
+        val browseAll = visibleRowsOverride == PackGridVisibleRowsTvBrowseAll
+        // Browse-all: fill each cell edge-to-edge so D-pad neighbours are adjacent.
+        // Featured / phone: keep the cover cap from packGridLayout.
+        val maxCoverSize = if (browseAll) {
+            Dp.Unspecified
+        } else {
+            layout.maxCoverSize
+        }
 
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(layout.columns),
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("pack_grid"),
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(PackGridHSpacing),
-            verticalArrangement = Arrangement.spacedBy(PackGridVSpacing),
-        ) {
-            items(tiles, key = { it.id }) { tile ->
-                PackCoverTile(
-                    tile = tile,
-                    selected = selected == tile.selection,
-                    onClick = { onTileClick(tile) },
-                    onLongClick = onTileLongClick?.let { longClick -> { longClick(tile) } },
-                    focusRequester = when {
-                        focusSellablePackId != null &&
-                            tile.sellablePackId == focusSellablePackId &&
-                            focusSellablePackRequester != null -> focusSellablePackRequester
-                        tile == tiles.firstOrNull() -> firstTileFocusRequester
-                        selected != null && tile.selection == selected -> selectedTileFocusRequester
-                        else -> null
-                    },
-                    selectOnFocus = selectOnFocus,
-                    onFocusSelect = onTileFocused?.let { focused -> { focused(tile) } },
-                    maxCoverSize = layout.maxCoverSize,
-                    locked = isLocked(tile),
-                    loading = startingSelection == tile.selection,
-                    statusSubtitle = tileStatusSubtitle(tile),
-                )
+        @Composable
+        fun TileCell(tile: PackTile, modifier: Modifier = Modifier) {
+            PackCoverTile(
+                tile = tile,
+                selected = selected == tile.selection,
+                onClick = { onTileClick(tile) },
+                onLongClick = onTileLongClick?.let { longClick -> { longClick(tile) } },
+                focusRequester = when {
+                    focusSellablePackId != null &&
+                        tile.sellablePackId == focusSellablePackId &&
+                        focusSellablePackRequester != null -> focusSellablePackRequester
+                    tile == tiles.firstOrNull() -> firstTileFocusRequester
+                    selected != null && tile.selection == selected -> selectedTileFocusRequester
+                    else -> null
+                },
+                selectOnFocus = selectOnFocus,
+                onFocusSelect = onTileFocused?.let { focused -> { focused(tile) } },
+                maxCoverSize = maxCoverSize,
+                locked = isLocked(tile),
+                loading = startingSelection == tile.selection,
+                statusSubtitle = tileStatusSubtitle(tile),
+                wrapTitleAtSpaces = wrapTitlesAtSpaces,
+                modifier = modifier,
+            )
+        }
+
+        // TV all-packs: eager (non-lazy) scrollable rows so every tile stays in the
+        // composition and is reachable by D-pad (LazyVerticalGrid was skipping a row).
+        if (visibleRowsOverride == PackGridVisibleRowsTvBrowseAll) {
+            val cols = layout.columns
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(contentPadding)
+                    .testTag("pack_grid"),
+                verticalArrangement = Arrangement.spacedBy(PackGridVSpacing),
+            ) {
+                tiles.chunked(cols).forEach { rowTiles ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(PackGridHSpacing),
+                    ) {
+                        rowTiles.forEach { tile ->
+                            TileCell(tile = tile, modifier = Modifier.weight(1f))
+                        }
+                        // Pad incomplete last row so cell widths stay even.
+                        repeat(cols - rowTiles.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(layout.columns),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("pack_grid"),
+                contentPadding = contentPadding,
+                horizontalArrangement = Arrangement.spacedBy(PackGridHSpacing),
+                verticalArrangement = Arrangement.spacedBy(PackGridVSpacing),
+            ) {
+                items(tiles, key = { it.id }) { tile ->
+                    TileCell(tile = tile)
+                }
             }
         }
     }

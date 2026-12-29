@@ -44,7 +44,9 @@ class MarketplaceStillBakeTest {
 
         val size = 320
         var written = 0
-        for ((fileStem, engineSlug) in GENART_STILLS) {
+        val onlyCandidates = System.getProperty("marketplace.still.candidatesOnly") == "true"
+        val stills = if (onlyCandidates) CANDIDATE_STILLS else GENART_STILLS
+        for ((fileStem, engineSlug) in stills) {
             val entry = GenartCatalog.entries().firstOrNull {
                 it.id == "genart.$engineSlug" ||
                     it.id.removePrefix("genart.") == engineSlug ||
@@ -66,7 +68,7 @@ class MarketplaceStillBakeTest {
             }
             written++
         }
-        for ((fileStem, type) in FRACTAL_STILLS) {
+        if (!onlyCandidates) for ((fileStem, type) in FRACTAL_STILLS) {
             val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
             try {
                 FractalStillRenderer.draw(
@@ -81,7 +83,8 @@ class MarketplaceStillBakeTest {
             }
             written++
         }
-        assertTrue("expected marketplace stills", written >= GENART_STILLS.size)
+        val expected = if (onlyCandidates) CANDIDATE_STILLS.size else GENART_STILLS.size
+        assertTrue("expected marketplace stills (≥$expected)", written >= expected)
         println("Wrote $written marketplace stills → ${outDir.absolutePath}")
     }
 
@@ -126,14 +129,15 @@ class MarketplaceStillBakeTest {
             "mkt_nature_spring" to "seasonspringwash",
             "mkt_nature_fields" to "fields",
             "mkt_nature_summer" to "seasonsummerwash",
-            "mkt_weather_rainbow" to "rainbow",
+            // weather: skip rainbow + fireworks (engines bake nearly black) — report only
             "mkt_weather_daynight" to "daynightwash",
             "mkt_weather_drizzle" to "lightdrizzle",
             "mkt_weather_clouds" to "clouds",
+            "mkt_weather_heathaze" to "heathaze",
             "mkt_water_caustics" to "caustics",
-            "mkt_water_bubbles" to "bubbles",
             "mkt_water_ocean" to "oceanswell",
-            "mkt_water_airbubbles" to "airbubbles",
+            "mkt_water_tide" to "softtideripples",
+            "mkt_water_pool" to "waveinterferencepool",
             "mkt_earth_canyonlight" to "canyonlight",
             "mkt_earth_continents" to "continents",
             "mkt_earth_mountains" to "mountains",
@@ -158,30 +162,31 @@ class MarketplaceStillBakeTest {
             "mkt_illusions_kanizsa" to "kanizsa",
             "mkt_illusions_checker" to "checkershadow",
             "mkt_illusions_cafewall" to "cafewall",
+            // animals: dog engines + aquarium bake poorly as stills — three clear works only
             "mkt_animals_cat" to "catwindow",
-            "mkt_animals_dog" to "dognap",
-            "mkt_animals_pet" to "sleepingpet",
-            "mkt_animals_aquarium" to "aquarium",
+            "mkt_animals_panda" to "pandasit",
+            "mkt_animals_bamboo" to "pandabamboo",
+            // light: skip fireflies / softgodrays / citylights (too dark as stills)
             "mkt_light_sunshine" to "sunshine",
-            "mkt_light_fireflies" to "fireflies",
-            "mkt_light_godrays" to "softgodrays",
+            "mkt_light_frosted" to "frostedwindowdawn",
             "mkt_light_lantern" to "paperlantern",
-            "mkt_material_soap" to "soapfilm",
-            "mkt_material_prism" to "prismaticshadows",
-            "mkt_material_ink" to "inkbloom",
-            "mkt_material_marbles" to "glassmarbles",
+            "mkt_light_moonripples" to "moonlightripples",
+            "mkt_material_sumi" to "sumiwash",
+            "mkt_material_cloth" to "billowcloth",
+            "mkt_material_glassorb" to "glassorb",
+            "mkt_material_frost" to "frostcrystals",
             "mkt_interior_bookshelf" to "bookshelfglow",
-            "mkt_interior_lamp" to "floorlamppool",
+            "mkt_interior_stairwell" to "volumetricstairwell",
             "mkt_interior_dust" to "windowdustmotes",
             "mkt_interior_shadows" to "softshadows",
             "mkt_fire_multi" to "multiflames",
             "mkt_fire_lava" to "lavasun",
             "mkt_fire_embers" to "fireembers",
             "mkt_fire_hearth" to "hearthglow",
-            "mkt_zen_kaleido" to "kaleidopetal",
-            "mkt_zen_mandala" to "spiralmandala",
             "mkt_zen_enso" to "zenenso",
-            "mkt_zen_halos" to "driftinghalos",
+            "mkt_zen_stones" to "zenstoneripples",
+            "mkt_zen_mandala" to "spiralmandala",
+            "mkt_zen_nested" to "nestedpack",
             "mkt_dream_aurora" to "aurorawash",
             "mkt_dream_orbs" to "lucidorbs",
             "mkt_dream_veil" to "dreamveil",
@@ -190,10 +195,67 @@ class MarketplaceStillBakeTest {
             "mkt_auto_avion" to "avionsunriseband",
             "mkt_auto_moto" to "motodawnride",
             "mkt_auto_train" to "traincountryside",
+            "mkt_physarum_maze" to "reactionmaze",
+            "mkt_physarum_waves" to "reactionwaves",
             "mkt_physarum_corals" to "reactioncorals",
-            "mkt_physarum_bloom" to "physarumbloom",
-            "mkt_physarum_spots" to "reactionspots",
-            "mkt_physarum_veins" to "physarumveins",
+            "mkt_physarum_mitosis" to "reactionmitosis",
+        )
+
+        /** Extra engines to score when picking brighter pack previews. */
+        private val CANDIDATE_STILLS = listOf(
+            "cand_weather_heathaze" to "heathaze",
+            "cand_weather_rainonglass" to "rainonglass",
+            "cand_weather_fireworks" to "fireworks",
+            "cand_weather_harbor" to "harbormist",
+            "cand_weather_waterfall" to "waterfallmist",
+            "cand_weather_steam" to "steamcurl",
+            "cand_weather_eclipse" to "eclipsecorona",
+            "cand_weather_aurora" to "aurora",
+            "cand_weather_storm" to "storm",
+            "cand_animals_catsleep" to "catsleep",
+            "cand_animals_cattail" to "cattail",
+            "cand_animals_fish" to "fishschool",
+            "cand_animals_panda" to "pandasit",
+            "cand_animals_bamboo" to "pandabamboo",
+            "cand_animals_bird" to "birdflock",
+            "cand_animals_dogwalk" to "dogdistantwalk",
+            "cand_animals_terrarium" to "terrariumdrip",
+            "cand_animals_windchime" to "windchime",
+            "cand_light_sunbeams" to "sunbeams",
+            "cand_light_candle" to "candleember",
+            "cand_light_moon" to "moon",
+            "cand_light_frosted" to "frostedwindowdawn",
+            "cand_light_glow" to "glowparticleswarm",
+            "cand_light_lampdark" to "lampindarkness",
+            "cand_light_moonripples" to "moonlightripples",
+            "cand_water_bubbles" to "bubbles",
+            "cand_water_air" to "airbubbles",
+            "cand_water_marble" to "marblecaustics",
+            "cand_water_lattice" to "causticlattice",
+            "cand_material_inkwater" to "inkinwater",
+            "cand_material_crystal" to "crystalcavernglow",
+            "cand_material_prismcave" to "prismcave",
+            "cand_material_softray" to "softrayorbs",
+            "cand_material_sumi" to "sumiwash",
+            "cand_material_cloth" to "billowingcloth",
+            "cand_material_glassorb" to "glassorb",
+            "cand_interior_lamp" to "floorlamppool",
+            "cand_interior_dust" to "windowdustmotes",
+            "cand_zen_enso" to "zenenso",
+            "cand_zen_halos" to "driftinghalos",
+            "cand_zen_incense" to "zenincense",
+            "cand_zen_stones" to "zenstoneripples",
+            "cand_zen_orbit" to "kaleidoorbit",
+            "cand_zen_nested" to "nestedpack",
+            "cand_physarum_corals" to "reactioncorals",
+            "cand_physarum_bloom" to "physarumbloom",
+            "cand_physarum_veins" to "physarumveins",
+            "cand_physarum_drift" to "physarumdrift",
+            "cand_physarum_blobs" to "reactionblobs",
+            "cand_physarum_mitosis" to "reactionmitosis",
+            "cand_physarum_filament" to "physarumfilament",
+            "cand_dream_aurora" to "aurorawash",
+            "cand_abstract_orbs" to "softsdforbs",
         )
 
         private val FRACTAL_STILLS = listOf(

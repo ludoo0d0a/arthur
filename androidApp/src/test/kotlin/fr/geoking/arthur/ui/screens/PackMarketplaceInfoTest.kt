@@ -40,13 +40,13 @@ class PackMarketplaceInfoTest {
         assertEquals(
             listOf(
                 "genart.catwindow",
-                "genart.dognap",
-                "genart.sleepingpet",
-                "genart.aquarium",
+                "genart.pandasit",
+                "genart.pandabamboo",
             ),
             info.previewSourceIds,
         )
-        assertFalse(info.previewSourceIds.any { it.contains("panda") })
+        assertEquals(3, info.previewDrawables.size)
+        assertFalse(info.previewSourceIds.any { it.contains("sleepingpet") || it.contains("dognap") })
     }
 
     @Test

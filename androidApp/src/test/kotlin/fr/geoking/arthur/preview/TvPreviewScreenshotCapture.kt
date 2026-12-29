@@ -158,12 +158,9 @@ internal object TvPreviewScreenshotCapture {
         TvScreenshotDumpGuard.assertNativeResolution(file)
 
         if (localized) {
-            for (other in allLocales) {
-                if (other == lang) continue
-                val dest = File(ScreenshotLocales.outputDir(root, other), fileName)
-                dest.parentFile?.mkdirs()
-                file.copyTo(dest, overwrite = true)
-            }
+            // Localized UI must be captured per-locale (separate Gradle runs).
+            // Never copy EN bytes into FR/other — that produced identical FR packs.
+            TvScreenshotDumpGuard.assertLocalizedDiffersFromEnglishIfPresent(file, root, fileName, lang)
         } else {
             ScreenshotLocales.mirrorEnglishToOtherLocales(root, fileName, allLocales)
         }

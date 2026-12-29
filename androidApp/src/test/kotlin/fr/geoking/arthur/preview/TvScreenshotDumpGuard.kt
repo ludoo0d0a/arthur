@@ -88,6 +88,25 @@ internal object TvScreenshotDumpGuard {
         }
     }
 
+    /**
+     * When a French capture that contains UI text exists alongside English, they must
+     * not be byte-identical (locale must actually be applied).
+     */
+    fun assertLocalizedDiffersFromEnglishIfPresent(
+        file: File,
+        root: File,
+        fileName: String,
+        lang: String,
+    ) {
+        if (lang != "fr") return
+        val enFile = File(ScreenshotLocales.outputDir(root, "en"), fileName)
+        if (!enFile.isFile || !file.isFile) return
+        check(!file.readBytes().contentEquals(enFile.readBytes())) {
+            "FR screenshot $fileName is byte-identical to EN — French locale was not applied. " +
+                "FR=${file.absolutePath} EN=${enFile.absolutePath}"
+        }
+    }
+
     /** Used by standalone unit test over committed screenshots/tv trees. */
     fun scanDirectory(dir: File): List<String> {
         if (!dir.isDirectory) return emptyList()
@@ -98,6 +117,27 @@ internal object TvScreenshotDumpGuard {
                 runCatching { assertRealScreenshot(file) }
                     .onFailure { failures += "${file.relativeTo(dir.parentFile ?: dir)}: ${it.message}" }
             }
+        // FR text captures must differ from EN. Pack pages + marketplace are the critical
+        // cases (they previously shipped as EN bytes under screenshots/tv/fr/).
+        val frRoot = File(dir, "fr")
+        val enRoot = File(dir, "en")
+        if (frRoot.isDirectory && enRoot.isDirectory) {
+            frRoot.walkTopDown()
+                .filter { it.isFile && it.extension.equals("png", ignoreCase = true) }
+                .forEach { frFile ->
+                    val rel = frFile.relativeTo(frRoot).path.replace('\\', '/')
+                    val isTextUi = rel.startsWith("packs/") ||
+                        rel.contains("marketplace", ignoreCase = true)
+                    if (!isTextUi) return@forEach
+                    val enFile = File(enRoot, rel)
+                    if (!enFile.isFile) return@forEach
+                    runCatching {
+                        check(!frFile.readBytes().contentEquals(enFile.readBytes())) {
+                            "FR $rel is byte-identical to EN — locale not applied"
+                        }
+                    }.onFailure { failures += "fr/$rel: ${it.message}" }
+                }
+        }
         return failures
     }
 }

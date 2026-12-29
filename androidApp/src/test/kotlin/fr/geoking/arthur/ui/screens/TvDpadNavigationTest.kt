@@ -669,6 +669,140 @@ class TvDpadNavigationTest {
     }
 
     @Test
+    fun marketplace_allPacks_dpadReachesEveryTile_focusedFullyVisible_backToHome() {
+        val purchases = FakePurchasesGateway(premium = false).also {
+            fr.geoking.arthur.billing.MarketplaceFixturePrices.applyTo(it)
+        }
+        val allTiles = marketplacePackTiles(ArtUniverse.Generative)
+        check(allTiles.size >= 21) { "expected ≥21 generative marketplace packs, got ${allTiles.size}" }
+        val tileTags = allTiles.map { "pack_tile_${it.testTagSuffix}" }
+        var dismissed = false
+        composeTestRule.setContent {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = purchases,
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = { dismissed = true },
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                    initialShowAllPacks = true,
+                )
+            }
+        }
+        settleFocusEffects()
+        // Every pack tile must exist in the tree (eager all-packs grid).
+        for (tag in tileTags) {
+            composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertExists()
+        }
+        val footerTags = listOf(
+            "marketplace_back",
+            "marketplace_buy_premium",
+            "marketplace_browse_all",
+            "marketplace_restore",
+            "marketplace_see_other_universe",
+            "marketplace_show_featured",
+        )
+        fun focusAnyPackTile(): String {
+            var tag = awaitAnyFocused(tileTags + footerTags)
+            repeat(30) {
+                if (tag in tileTags) return tag
+                // All-packs layout: footer is ABOVE the grid → Down from footer/back into packs.
+                press(
+                    when (tag) {
+                        "marketplace_back" -> Key.DirectionDown
+                        in footerTags -> Key.DirectionDown
+                        else -> Key.DirectionUp
+                    },
+                )
+                settleFocusEffects()
+                tag = awaitAnyFocused(tileTags + footerTags)
+            }
+            return awaitAnyFocused(tileTags)
+        }
+
+        val visited = linkedSetOf<String>()
+        val columns = 5
+        var focused = focusAnyPackTile()
+        // Park top-left (diamond).
+        repeat(30) {
+            if (focused == tileTags.first()) return@repeat
+            press(Key.DirectionLeft)
+            settleFocusEffects()
+            focused = focusAnyPackTile()
+        }
+        repeat(15) {
+            if (focused == tileTags.first()) return@repeat
+            press(Key.DirectionUp)
+            settleFocusEffects()
+            focused = focusAnyPackTile()
+        }
+        awaitFocused(tileTags.first())
+        // Row-major: Right across each row; at row end, Down then Left to column 0.
+        for ((index, target) in tileTags.withIndex()) {
+            if (index > 0) {
+                if (index % columns == 0) {
+                    press(Key.DirectionDown)
+                    settleFocusEffects()
+                    // Walk left to the start of the new row.
+                    repeat(columns) {
+                        val now = focusAnyPackTile()
+                        if (now == target) return@repeat
+                        press(Key.DirectionLeft)
+                        settleFocusEffects()
+                    }
+                } else {
+                    press(Key.DirectionRight)
+                    settleFocusEffects()
+                }
+            }
+            // If spatial nav drifted, recover with Left/Right on the row then assert.
+            focused = focusAnyPackTile()
+            if (focused != target) {
+                repeat(columns) {
+                    if (focusAnyPackTile() == target) return@repeat
+                    press(Key.DirectionLeft)
+                    settleFocusEffects()
+                }
+                repeat(columns) {
+                    if (focusAnyPackTile() == target) return@repeat
+                    press(Key.DirectionRight)
+                    settleFocusEffects()
+                }
+            }
+            awaitFocused(target)
+            composeTestRule.onNodeWithTag(target, useUnmergedTree = true).assertIsDisplayed()
+            visited += target
+        }
+        check(visited.size >= allTiles.size) {
+            "D-pad must reach all ${allTiles.size} packs; visited=${visited.size} missing=" +
+                (tileTags.toSet() - visited)
+        }
+        // Open the currently focused pack; Back returns to all-packs grid (not dismiss).
+        focused = focusAnyPackTile()
+        val openTag = focused
+        val packId = allTiles.first {
+            "pack_tile_${it.testTagSuffix}" == openTag
+        }.sellablePackId!!
+        press(Key.DirectionCenter)
+        settleFocusEffects()
+        awaitFocused("marketplace_unlock_$packId")
+        pressSystemBack()
+        settleFocusEffects()
+        check(!dismissed) { "Back from pack page must return to store home, not dismiss" }
+        focusAnyPackTile()
+        composeTestRule.onNodeWithTag("marketplace_pack_grid", useUnmergedTree = true)
+            .assertIsDisplayed()
+        // Back from all-packs home dismisses.
+        pressSystemBack()
+        settleFocusEffects()
+        check(dismissed) { "Back from all-packs home should dismiss marketplace" }
+    }
+
+    @Test
     fun marketplace_ownedPack_showsOpen_notBuy_andBackRestoresTile() {
         val natureId = MarketplaceCatalog.genartPackId(
             fr.geoking.arthur.shared.marketplace.GenartPackTopics.NATURE,

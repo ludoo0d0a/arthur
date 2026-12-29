@@ -302,10 +302,13 @@ class TvPreviewScreenshotTest {
     @Test
     fun tv_07_marketplace() {
         val purchases = pricedGateway()
+        val firstTile = fr.geoking.arthur.ui.screens.marketplaceFeaturedTiles(
+            fr.geoking.arthur.ui.screens.marketplacePackTiles(ArtUniverse.Generative),
+        ).first()
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "07_marketplace.png",
-            expectFocusedTag = "marketplace_buy_premium",
+            expectFocusedTag = "pack_tile_${firstTile.testTagSuffix}",
         ) {
             ArthurTheme {
                 MarketplaceScreen(
@@ -327,8 +330,9 @@ class TvPreviewScreenshotTest {
     @Test
     fun tv_08_marketplace_pack_preview() {
         val purchases = pricedGateway()
-        val packId = MarketplaceCatalog.featuredContentPackIds().firstOrNull()
-            ?: MarketplaceCatalog.all().first { it.id != MarketplaceCatalog.DIAMOND_ID }.id
+        val packId = MarketplaceCatalog.genartPackId(
+            fr.geoking.arthur.shared.marketplace.GenartPackTopics.NATURE,
+        )
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "08_marketplace_pack.png",
@@ -364,6 +368,62 @@ class TvPreviewScreenshotTest {
                 PremiumPaywallScreen(
                     purchases = purchases,
                     onDismiss = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tv_18_marketplace_pack_animals() {
+        val purchases = pricedGateway()
+        val packId = MarketplaceCatalog.genartPackId(
+            fr.geoking.arthur.shared.marketplace.GenartPackTopics.ANIMALS,
+        )
+        TvPreviewScreenshotCapture.capture(
+            rule = composeTestRule,
+            fileName = "18_marketplace_pack_animals.png",
+            expectFocusedTag = "marketplace_unlock_$packId",
+        ) {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = purchases,
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    highlightPackId = packId,
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tv_19_marketplace_pack_owned() {
+        val packId = MarketplaceCatalog.genartPackId(
+            fr.geoking.arthur.shared.marketplace.GenartPackTopics.NATURE,
+        )
+        val ownership = fr.geoking.arthur.shared.marketplace.FakePackOwnership(setOf(packId))
+        TvPreviewScreenshotCapture.capture(
+            rule = composeTestRule,
+            fileName = "19_marketplace_pack_owned.png",
+            expectFocusedTag = "marketplace_open_$packId",
+        ) {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = ownership,
+                    purchases = pricedGateway(),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    highlightPackId = packId,
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
                 )
             }
         }

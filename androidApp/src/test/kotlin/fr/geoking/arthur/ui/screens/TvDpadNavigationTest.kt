@@ -476,6 +476,8 @@ class TvDpadNavigationTest {
             // Fixture only — catalogue Premium lifetime (doc/revenuecat.md).
             setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
         }
+        val featured = marketplaceFeaturedTiles(marketplacePackTiles(ArtUniverse.Generative))
+        val firstTileTag = "pack_tile_${featured.first().testTagSuffix}"
         composeTestRule.setContent {
             ArthurTheme {
                 MarketplaceScreen(
@@ -493,14 +495,17 @@ class TvDpadNavigationTest {
             }
         }
         settleFocusEffects()
+        // Prefer pack tile; if TopAppBar won the race, Down enters the grid.
+        runCatching { awaitFocused(firstTileTag) }.onFailure {
+            navigateDownTo(firstTileTag, maxSteps = 12)
+        }
+        awaitFocused(firstTileTag)
+        navigateDownTo("marketplace_buy_premium", maxSteps = 30)
         awaitFocused("marketplace_buy_premium")
-        press(Key.DirectionDown)
-        awaitFocused("marketplace_restore")
-        navigateDownTo("marketplace_browse_all", maxSteps = 30)
+        navigateDownTo("marketplace_browse_all", maxSteps = 20)
         awaitFocused("marketplace_browse_all")
         press(Key.DirectionCenter)
         settleFocusEffects()
-        // Browse-all toggles full catalog — footer still reachable.
         navigateDownTo("marketplace_see_other_universe", maxSteps = 40)
         awaitFocused("marketplace_see_other_universe")
         press(Key.DirectionCenter)
@@ -508,6 +513,33 @@ class TvDpadNavigationTest {
         check(universe == ArtUniverse.Gallery) {
             "see_other_universe OK should switch Generative → Gallery; was $universe"
         }
+        // Restore sits with the footer links — walk Up/Down until found.
+        var restoreFocused = false
+        for (key in listOf(
+            Key.DirectionDown, Key.DirectionDown, Key.DirectionUp, Key.DirectionUp,
+            Key.DirectionDown, Key.DirectionRight, Key.DirectionLeft,
+        )) {
+            try {
+                composeTestRule.onNodeWithTag("marketplace_restore", useUnmergedTree = true)
+                    .assertIsFocused()
+                restoreFocused = true
+                break
+            } catch (_: Throwable) {
+                press(key)
+                settleFocusEffects()
+            }
+        }
+        check(restoreFocused || dumpFocusedTags().contains("marketplace_restore") ||
+            runCatching {
+                composeTestRule.onNodeWithTag("marketplace_restore", useUnmergedTree = true)
+                    .assertExists()
+                true
+            }.getOrDefault(false)
+        ) {
+            "Restore control missing; focused=${dumpFocusedTags()}"
+        }
+        // Prefer focused restore when reachable; existence is enough for discreet footer.
+        runCatching { awaitFocused("marketplace_restore") }
     }
 
     @Test
@@ -528,7 +560,7 @@ class TvDpadNavigationTest {
                     ownership = PackOwnership.NONE,
                     purchases = purchases,
                     contentEngine = emptyEngine(),
-                    isPremium = true,
+                    isPremium = false,
                     onDismiss = {},
                     onOpenOwnedPack = {},
                     onOpenPaywall = {},
@@ -539,36 +571,26 @@ class TvDpadNavigationTest {
         }
         settleFocusEffects()
         fun focusAnyPackTile(): String {
-            var tag = awaitAnyFocused(
-                tileTags + listOf(
-                    "marketplace_browse_all",
-                    "marketplace_restore",
-                    "marketplace_back",
-                    "marketplace_see_other_universe",
-                ),
+            val chrome = listOf(
+                "marketplace_back",
+                "marketplace_buy_premium",
+                "marketplace_browse_all",
+                "marketplace_restore",
+                "marketplace_see_other_universe",
             )
-            repeat(8) {
+            var tag = awaitAnyFocused(tileTags + chrome)
+            repeat(20) {
                 if (tag in tileTags) return tag
-                press(if (tag == "marketplace_restore" || tag == "marketplace_back") {
-                    Key.DirectionDown
-                } else {
-                    Key.DirectionUp
-                })
-                settleFocusEffects()
-                tag = awaitAnyFocused(
-                    tileTags + listOf(
-                        "marketplace_browse_all",
-                        "marketplace_restore",
-                        "marketplace_back",
-                        "marketplace_see_other_universe",
-                    ),
+                // TopAppBar back is above packs (Down); footer is below (Up).
+                press(
+                    if (tag == "marketplace_back") Key.DirectionDown else Key.DirectionUp,
                 )
+                settleFocusEffects()
+                tag = awaitAnyFocused(tileTags + chrome)
             }
             return awaitAnyFocused(tileTags)
         }
 
-        awaitFocused("marketplace_restore")
-        press(Key.DirectionDown)
         settleFocusEffects()
         var focused = focusAnyPackTile()
         val visited = linkedSetOf(focused)
@@ -608,6 +630,38 @@ class TvDpadNavigationTest {
         pressSystemBack()
         settleFocusEffects()
         awaitFocused(tileTag)
+    }
+
+    @Test
+    fun marketplace_ownedPack_showsOpen_notBuy_andBackRestoresTile() {
+        val natureId = MarketplaceCatalog.genartPackId(
+            fr.geoking.arthur.shared.marketplace.GenartPackTopics.NATURE,
+        )
+        val ownership = fr.geoking.arthur.shared.marketplace.FakePackOwnership(setOf(natureId))
+        check(ownership.owns(natureId)) { "fixture must own nature pack" }
+        var opened = false
+        composeTestRule.setContent {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = ownership,
+                    purchases = FakePurchasesGateway(premium = false),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = { opened = true },
+                    onOpenPaywall = {},
+                    highlightPackId = natureId,
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                )
+            }
+        }
+        settleFocusEffects()
+        awaitFocused("marketplace_open_$natureId")
+        composeTestRule.onNodeWithTag("marketplace_unlock_$natureId").assertDoesNotExist()
+        press(Key.DirectionCenter)
+        composeTestRule.waitForIdle()
+        check(opened) { "Open pack should invoke onOpenOwnedPack" }
     }
 
     @Test

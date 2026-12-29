@@ -183,6 +183,8 @@ fun PackCoverTile(
     maxCoverSize: Dp = Dp.Unspecified,
     locked: Boolean = false,
     loading: Boolean = false,
+    /** Marketplace: price or "Owned" under the title. */
+    statusSubtitle: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val isTelevision = isTelevisionUi()
@@ -304,6 +306,20 @@ fun PackCoverTile(
                 .fillMaxWidth()
                 .padding(top = 8.dp, start = 2.dp, end = 2.dp),
         )
+        if (!statusSubtitle.isNullOrBlank()) {
+            Text(
+                text = statusSubtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 2.dp, start = 2.dp, end = 2.dp)
+                    .testTag("pack_tile_status_${tile.testTagSuffix}"),
+            )
+        }
     }
 }
 
@@ -347,6 +363,7 @@ fun PackGrid(
     onTileFocused: ((PackTile) -> Unit)? = null,
     isLocked: (PackTile) -> Boolean = { false },
     startingSelection: PackSelection? = null,
+    tileStatusSubtitle: (PackTile) -> String? = { null },
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val layoutDirection = LocalLayoutDirection.current
@@ -407,6 +424,7 @@ fun PackGrid(
                     maxCoverSize = layout.maxCoverSize,
                     locked = isLocked(tile),
                     loading = startingSelection == tile.selection,
+                    statusSubtitle = tileStatusSubtitle(tile),
                 )
             }
         }

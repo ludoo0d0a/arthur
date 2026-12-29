@@ -24,7 +24,8 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
-    sdk = [33],
+    // Must match a jar staged by :syncRobolectricDeps (API 28 + 34 only).
+    sdk = [34],
     application = Application::class,
     qualifiers = PhoneFramedQualifiers,
 )

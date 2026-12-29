@@ -7,22 +7,30 @@ Play Store TV listing shots and docs live under `screenshots/tv/{en,fr}/`.
 | Property | Value |
 |----------|-------|
 | Size | **1920×1080** landscape PNG |
+| Layout density | **960×540 dp @ xhdpi** (real 1080p TV) |
 | Locales | `fr` (primary) + `en` |
 | Method | Robolectric + Roborazzi (`:androidApp:generateTvScreenshots`) |
-| Qualifiers | `w1920dp-h1080dp-land-television-mdpi` |
+| Qualifiers | `w960dp-h540dp-land-television-xhdpi` |
 
 Emulator capture is preferred when `/dev/kvm` is available; this repo’s repeatable
 path is the Roborazzi task above (same stack as phone screenshots).
 
 ## Regenerate
 
+Run **one locale per Gradle invocation** (mid-process `setQualifiers` breaks
+Activity focus). Example:
+
 ```bash
-./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=en,fr
-# or:
-./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=all
+./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=en
+./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=fr
 ```
 
-Outputs overwrite `screenshots/tv/{lang}/01_….png` … `15_….png`.
+Outputs overwrite `screenshots/tv/{lang}/01_….png` … `17_….png`.
+
+PNGs are laid out in a fixed **960×540 dp** box (real TV dp), then scaled to
+**1920×1080 px** for the store asset size. Focus rings come from **genuine
+Compose focus** (asserted before capture); D-pad navigation is covered by
+`TvDpadNavigationTest`.
 
 ## Notes / limitations
 
@@ -33,10 +41,10 @@ Outputs overwrite `screenshots/tv/{lang}/01_….png` … `15_….png`.
   so Roborazzi stays offline (no live shader animation).
 - **Music chrome**: `FeatureFlag.musicEnabled` is currently off, so ambient mute
   controls are hidden; the details (info) button is the focused TV chrome.
-- **Focus chrome**: dual teal ring is drawn with `drawWithContent` (Roborazzi does
-  not reliably rasterize `Modifier.border`). Screenshot tests also set
-  `LocalTvScreenshotFocusedTag` so the ring paints when Compose focus drops after
-  real-time sleeps; D-pad unit tests assert real focus separately.
+- **Focus chrome**: dual teal ring via `drawWithContent` + real FocusRequester /
+  D-pad. No production `LocalTvScreenshotFocusedTag` override.
+- **Robolectric NATIVE**: `GraphicsMode.NATIVE` breaks FocusRequester in this
+  harness, so captures use non-NATIVE + post-scale to 1920×1080.
 - Physical TV / remote verification is still recommended for 3 m readability.
   Emulator/`/dev/kvm` was unavailable on the capture VM.
 
@@ -59,3 +67,5 @@ Outputs overwrite `screenshots/tv/{lang}/01_….png` … `15_….png`.
 | 13 | `13_pairing.png` | `TvLanPairingHostScreen` |
 | 14 | `14_update_dialog.png` | `UpdateAvailableDialog` |
 | 15 | `15_ambient_nebula.png` | Extra ambient still (locale-mirrored) |
+| 16 | `16_settings_scrolled.png` | Settings scrolled (quote provider focused) |
+| 17 | `17_control_plane_settings_focus.png` | Header settings via D-pad |

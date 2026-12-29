@@ -156,7 +156,7 @@ fun GenartPreviewTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(TvFocusStyle.ClipSafePadding / 2)
+            .padding(TvFocusStyle.ClipSafePadding)
             .semantics {
                 this.selected = focused
                 role = Role.Button

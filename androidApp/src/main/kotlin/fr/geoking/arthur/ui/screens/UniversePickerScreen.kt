@@ -66,7 +66,12 @@ fun UniversePickerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = if (isTelevision) 48.dp else 24.dp, vertical = 16.dp),
+                // TV: overscan-safe gutters (~5% of 960 dp) + room for focus ring
+                // (scale disabled on these full-width cards, but stroke still needs inset).
+                .padding(
+                    horizontal = if (isTelevision) 72.dp else 24.dp,
+                    vertical = if (isTelevision) 28.dp else 16.dp,
+                ),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -114,16 +119,21 @@ private fun UniversePickCard(
     onClick: () -> Unit,
     focusRequester: FocusRequester? = null,
 ) {
-    val focusState = rememberTvFocusState(screenshotTag = testTag)
+    val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
     Card(
         onClick = onClick,
         interactionSource = focusState.interactionSource,
         modifier = Modifier
             .fillMaxWidth()
+            // Full-width cards: no scale — scale would clip against screen edges.
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .observeTvFocus(focusState)
-            .tvFocusHighlight(focused = focused, shape = MaterialTheme.shapes.large)
+            .tvFocusHighlight(
+                focused = focused,
+                shape = MaterialTheme.shapes.large,
+                enableScale = false,
+            )
             .testTag(testTag),
         colors = CardDefaults.cardColors(
             containerColor = if (focused) {

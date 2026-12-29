@@ -78,7 +78,7 @@ fun PremiumPaywallScreen(
     var error by remember { mutableStateOf<String?>(null) }
     val pendingMessage = stringResource(R.string.purchase_payment_pending)
     val buyFocus = remember { FocusRequester() }
-    val buyFocusState = rememberTvFocusState(screenshotTag = "premium_paywall_buy")
+    val buyFocusState = rememberTvFocusState()
     val buyFocused = buyFocusState.isFocused()
 
     LaunchedEffect(Unit) {

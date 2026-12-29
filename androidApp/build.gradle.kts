@@ -369,7 +369,8 @@ afterEvaluate {
             systemProperty("screenshot.locales", screenshotLocales)
             systemProperty(
                 "screenshot.baseQualifiers",
-                "w1920dp-h1080dp-land-television-mdpi",
+                // Real 1080p TV: 960×540 dp @ xhdpi → 1920×1080 px
+                "w960dp-h540dp-land-television-xhdpi",
             )
             systemProperty("roborazzi.test.record", "true")
             systemProperty("roborazzi.test.compare", "false")

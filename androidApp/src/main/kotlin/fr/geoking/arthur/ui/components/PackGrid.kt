@@ -175,7 +175,8 @@ fun PackCoverTile(
     loading: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val focusState = rememberTvFocusState(screenshotTag = "pack_tile_${tile.testTagSuffix}")
+    val isTelevision = isTelevisionUi()
+    val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
     val currentOnFocusSelect by rememberUpdatedState(onFocusSelect)
     val tileLocked = locked
@@ -192,7 +193,7 @@ fun PackCoverTile(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(TvFocusStyle.ClipSafePadding / 2)
+            .padding(TvFocusStyle.ClipSafePadding)
             .semantics { this.selected = selected || (selectOnFocus && focused) },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -210,8 +211,10 @@ fun PackCoverTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
-                    // Optional long-press (e.g. set default screensaver) without replacing Surface focus.
-                    if (onLongClick != null) {
+                    // Phone long-press (default screensaver). Skip on TV: combinedClickable
+                    // stacks a second focusable on Surface(onClick) and breaks FocusRequester
+                    // after navigating into a sub-pack grid (D-pad has no long-press anyway).
+                    if (onLongClick != null && !isTelevision) {
                         Modifier.combinedClickable(
                             interactionSource = focusState.interactionSource,
                             indication = null,
@@ -237,6 +240,8 @@ fun PackCoverTile(
                     focused = focused,
                     selected = selected && !focused,
                     shape = PackCoverShape,
+                    // Scale would grow the cover over the title label below.
+                    enableScale = false,
                 )
                 .testTag("pack_tile_${tile.testTagSuffix}"),
         ) {

@@ -12,7 +12,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -22,19 +21,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-/**
- * When set (screenshot harness only), the matching [TvFocusState.screenshotTag]
- * paints dual-ring chrome even if Compose focus did not stick under Roborazzi.
- * Production UI never provides this — real D-pad focus still drives chrome.
- */
-val LocalTvScreenshotFocusedTag = staticCompositionLocalOf<String?> { null }
 
 /**
  * Shared Android TV / D-pad focus treatment (10-foot UI).
@@ -43,15 +35,22 @@ val LocalTvScreenshotFocusedTag = staticCompositionLocalOf<String?> { null }
  * readable from a couch over light or dark artwork.
  * Selected (not focused) = thinner teal accent — never identical to focus.
  * Phone / Auto callers pass [focused]=false unless they want the same chrome.
+ *
+ * Tuned for real 1080p TV density (960×540 dp @ xhdpi): scale stays modest so
+ * full-width rows and grid tiles keep their labels and are not clipped by parents.
  */
 object TvFocusStyle {
-    val FocusBorderWidth: Dp = 5.dp
+    val FocusBorderWidth: Dp = 4.dp
     /** Drawn under the teal ring so focus stays visible on bright artwork. */
-    val FocusUnderlayWidth: Dp = 8.dp
+    val FocusUnderlayWidth: Dp = 7.dp
     val SelectedBorderWidth: Dp = 2.dp
-    val FocusScale: Float = 1.1f
-    /** Extra padding so scaled + outlined tiles are not clipped by Lazy grids. */
-    val ClipSafePadding: Dp = 14.dp
+    /** Keep ≤1.06 so fillMaxWidth cards / edge tiles are not clipped. */
+    val FocusScale: Float = 1.05f
+    /**
+     * Padding around focusable tiles so scale + ring stay inside Lazy grids
+     * and overscan-safe gutters (≈5% of 960 dp ≈ 48 dp screen chrome elsewhere).
+     */
+    val ClipSafePadding: Dp = 20.dp
     val DefaultShape: Shape = RoundedCornerShape(8.dp)
     /** Teal brand ring — high contrast on dark UI and most artwork. */
     val FocusBorderColor: Color = Color(0xFF5EEAD4)
@@ -61,33 +60,27 @@ object TvFocusStyle {
 /**
  * Focus tracking for TV chrome.
  *
- * Combines [onFocusChanged] (reliable with FocusRequester / test requestFocus)
- * with InteractionSource focus (Material clickables). Either signal is enough.
+ * Combines [onFocusChanged] (FocusRequester / D-pad) with InteractionSource
+ * focus (Material clickables). Either signal is enough — no screenshot overrides.
  */
 @Stable
 class TvFocusState internal constructor(
     val interactionSource: MutableInteractionSource,
-    /** Optional testTag mirrored for [LocalTvScreenshotFocusedTag] captures. */
-    val screenshotTag: String? = null,
 ) {
     internal var nodeFocused by mutableStateOf(false)
 }
 
 @Composable
-fun rememberTvFocusState(screenshotTag: String? = null): TvFocusState {
+fun rememberTvFocusState(): TvFocusState {
     val interactionSource = remember { MutableInteractionSource() }
-    return remember(interactionSource, screenshotTag) {
-        TvFocusState(interactionSource, screenshotTag)
-    }
+    return remember(interactionSource) { TvFocusState(interactionSource) }
 }
 
-/** True when the node or its InteractionSource reports focus (or screenshot force). */
+/** True when the node or its InteractionSource reports focus. */
 @Composable
 fun TvFocusState.isFocused(): Boolean {
     val interactionFocused by interactionSource.collectIsFocusedAsState()
-    val forced = screenshotTag != null &&
-        LocalTvScreenshotFocusedTag.current == screenshotTag
-    return forced || nodeFocused || interactionFocused
+    return nodeFocused || interactionFocused
 }
 
 /** Observe Compose focus onto [state] (place on the focusable modifier chain). */
@@ -105,8 +98,7 @@ fun isTelevisionUi(): Boolean {
  * Applies the shared TV focus chrome when [focused] (and optionally a selected ring).
  * Safe to call on phone: with both flags false this is a no-op visually.
  *
- * Rings are drawn with [drawWithContent] (not [Modifier.border]) so Roborazzi /
- * screenshot pipelines rasterize them reliably.
+ * Rings are drawn with [drawWithContent] so Roborazzi rasterizes them reliably.
  */
 @Composable
 fun Modifier.tvFocusHighlight(

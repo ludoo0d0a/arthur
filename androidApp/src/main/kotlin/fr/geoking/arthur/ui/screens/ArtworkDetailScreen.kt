@@ -78,7 +78,7 @@ fun ArtworkDetailScreen(
     val externalUrl = artwork.externalUrl?.takeIf { it.isNotBlank() }
     val isTelevision = isTelevisionUi()
     val backFocus = remember { FocusRequester() }
-    val backFocusState = rememberTvFocusState(screenshotTag = "artwork_detail_back")
+    val backFocusState = rememberTvFocusState()
     val backFocused = backFocusState.isFocused()
     LaunchedEffect(Unit) {
         if (isTelevision) {

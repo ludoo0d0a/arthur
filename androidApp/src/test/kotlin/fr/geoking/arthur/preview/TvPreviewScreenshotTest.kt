@@ -1,6 +1,8 @@
 package fr.geoking.arthur.preview
 
 import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import fr.geoking.arthur.billing.FakePurchasesGateway
 import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
 import fr.geoking.arthur.phone.theme.ArthurTheme
@@ -23,28 +25,27 @@ import fr.geoking.arthur.ui.screens.SettingsScreen
 import fr.geoking.arthur.ui.screens.SettingsScreenPage
 import fr.geoking.arthur.ui.screens.TvLanPairingHostScreen
 import fr.geoking.arthur.ui.screens.UniversePickerScreen
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
  * Renders every Android TV surface to 1920×1080 PNGs (FR + EN).
  *
- * Method: Robolectric + Roborazzi Compose capture with `television` qualifiers
- * (no emulator on this VM — /dev/kvm unavailable). Real Compose UI trees, not mockups.
+ * Method: Robolectric + Roborazzi at real TV density **960×540 dp @ xhdpi**
+ * (1920×1080 px). No emulator (`/dev/kvm` unavailable). Real Compose UI, not mockups.
  *
- * Fake billing prices are injected **only in this test** via [FakePurchasesGateway]
- * so the boutique/paywall look representative; nothing is committed into production paths.
+ * Focus rings come from genuine Compose focus (asserted before capture) — no forced override.
+ * Fake billing prices: [FakePurchasesGateway] in this test only.
  *
  * Run: `./gradlew :androidApp:generateTvScreenshots -PscreenshotLocales=en,fr`
  */
 @RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [34],
     application = Application::class,
@@ -53,7 +54,21 @@ import java.io.File
 class TvPreviewScreenshotTest {
 
     @get:Rule
-    val composeTestRule = createComposeRule()
+    val composeTestRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Before
+    fun applyTvQualifiersBeforeActivity() {
+        // Must run before the Activity is created. Mid-test setQualifiers breaks focus.
+        val lang = (System.getProperty("screenshot.locales") ?: "en")
+            .split(",")
+            .map { it.trim().lowercase() }
+            .firstOrNull { it.isNotEmpty() }
+            ?: "en"
+        val base = System.getProperty("screenshot.baseQualifiers")
+            ?: TvPreviewScreenshotCapture.BaseQualifiers
+        val qualifiers = if (lang == "en") base else "$lang-$base"
+        RuntimeEnvironment.setQualifiers(qualifiers)
+    }
 
     private fun still(fileCandidates: List<String>, title: String, id: String): Artwork {
         val still = fileCandidates
@@ -127,7 +142,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "01_universe_picker.png",
-            focusTestTag = "universe_pick_gallery",
+            expectFocusedTag = "universe_pick_gallery",
         ) {
             ArthurTheme {
                 UniversePickerScreen(onUniverseChosen = {})
@@ -140,7 +155,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "02_control_plane.png",
-            focusTestTag = "pack_tile_museum",
+            expectFocusedTag = "pack_tile_museum",
         ) {
             ArthurTheme {
                 ControlPlaneContent(
@@ -163,7 +178,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "03_control_plane_museum.png",
-            focusTestTag = "pack_tile_museum_random",
+            expectFocusedTag = "pack_tile_museum_random",
         ) {
             ArthurTheme {
                 ControlPlaneContent(
@@ -186,7 +201,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "04_control_plane_genart.png",
-            focusTestTag = "pack_tile_genart_all",
+            expectFocusedTag = "pack_tile_genart_all",
         ) {
             ArthurTheme {
                 ControlPlaneContent(
@@ -209,7 +224,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "05_ambient.png",
-            focusTestTag = "ambient_details",
+            expectFocusedTag = "ambient_details",
             settleMs = 1500,
         ) {
             ArthurTheme {
@@ -227,7 +242,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "06_ambient_details.png",
-            focusTestTag = "artwork_detail_back",
+            expectFocusedTag = "artwork_detail_back",
             settleMs = 1200,
         ) {
             ArthurTheme {
@@ -245,7 +260,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "07_marketplace.png",
-            focusTestTag = "marketplace_buy_premium",
+            expectFocusedTag = "marketplace_buy_premium",
         ) {
             ArthurTheme {
                 MarketplaceScreen(
@@ -272,7 +287,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "08_marketplace_pack.png",
-            focusTestTag = "marketplace_unlock_$packId",
+            expectFocusedTag = "marketplace_unlock_$packId",
         ) {
             ArthurTheme {
                 MarketplaceScreen(
@@ -298,7 +313,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "09_premium_paywall.png",
-            focusTestTag = "premium_paywall_buy",
+            expectFocusedTag = "premium_paywall_buy",
         ) {
             ArthurTheme {
                 PremiumPaywallScreen(
@@ -314,7 +329,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "10_settings.png",
-            focusTestTag = "settings_open_paywall",
+            expectFocusedTag = "settings_open_paywall",
         ) {
             ArthurTheme {
                 SettingsScreen(
@@ -335,7 +350,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "11_settings_rotation.png",
-            focusTestTag = "rotation_interval_10000",
+            expectFocusedTag = "rotation_interval_10000",
         ) {
             ArthurTheme {
                 SettingsScreen(
@@ -355,7 +370,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "12_settings_ambient_sound.png",
-            focusTestTag = "settings_ambient_sound_enable_row",
+            expectFocusedTag = "settings_ambient_sound_enable_row",
         ) {
             ArthurTheme {
                 SettingsScreen(
@@ -375,7 +390,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "13_pairing.png",
-            focusTestTag = "tv_lan_pairing_back",
+            expectFocusedTag = "tv_lan_pairing_back",
         ) {
             ArthurTheme {
                 TvLanPairingHostScreen(
@@ -392,7 +407,7 @@ class TvPreviewScreenshotTest {
         TvPreviewScreenshotCapture.capture(
             rule = composeTestRule,
             fileName = "14_update_dialog.png",
-            focusTestTag = "update_available_confirm",
+            expectFocusedTag = "update_available_confirm",
         ) {
             ArthurTheme {
                 // Dialog over control plane so the listing shot looks real.
@@ -430,6 +445,60 @@ class TvPreviewScreenshotTest {
                     title = nebulaArtwork.title,
                     artwork = nebulaArtwork,
                     isActive = true,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tv_16_settings_scrolled() {
+        // Long settings list: navigate Down so lower rows (and focus ring) are on-screen.
+        TvPreviewScreenshotCapture.capture(
+            rule = composeTestRule,
+            fileName = "16_settings_scrolled.png",
+            expectFocusedTag = "settings_quote_provider",
+            // paywall→marketplace→universe→pairing→rotation→wifi→cache→quotes→provider
+            dpadKeys = List(8) { androidx.compose.ui.input.key.Key.DirectionDown },
+        ) {
+            ArthurTheme {
+                SettingsScreen(
+                    onDismiss = {},
+                    isPremium = false,
+                    onOpenMarketplace = {},
+                    onOpenPaywall = {},
+                    onOpenUniversePicker = {},
+                    onOpenPairing = {},
+                    onCheckForUpdate = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun tv_17_control_plane_header_focus() {
+        // Prove header controls (settings) are reachable from the pack grid via D-pad.
+        TvPreviewScreenshotCapture.capture(
+            rule = composeTestRule,
+            fileName = "17_control_plane_settings_focus.png",
+            expectFocusedTag = "settings_button",
+            dpadKeys = listOf(
+                androidx.compose.ui.input.key.Key.DirectionUp,
+                androidx.compose.ui.input.key.Key.DirectionRight,
+                androidx.compose.ui.input.key.Key.DirectionRight,
+                androidx.compose.ui.input.key.Key.DirectionRight,
+            ),
+        ) {
+            ArthurTheme {
+                ControlPlaneContent(
+                    openedFamily = null,
+                    selection = PackSelection(PackFamily.Museum),
+                    onOpenFamily = {},
+                    onSelectSubPack = {},
+                    onBackToHome = {},
+                    onStartAmbient = {},
+                    onOpenSettings = {},
+                    activeUniverse = ArtUniverse.Gallery,
+                    onUniverseChange = {},
                 )
             }
         }

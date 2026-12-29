@@ -432,7 +432,7 @@ private fun MarketplaceAccountHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!isPremium) {
-                    val buyFocusState = rememberTvFocusState(screenshotTag = "marketplace_buy_premium")
+                    val buyFocusState = rememberTvFocusState()
                     val buyFocused = buyFocusState.isFocused()
                     Button(
                         onClick = onOpenPaywall,
@@ -543,7 +543,7 @@ private fun MarketplacePackPreview(
         }
         if (!owned && canPurchaseOnDevice) {
             val unlockTag = "marketplace_unlock_${pack.id}"
-            val unlockFocusState = rememberTvFocusState(screenshotTag = unlockTag)
+            val unlockFocusState = rememberTvFocusState()
             val unlockFocused = unlockFocusState.isFocused()
             Button(
                 onClick = onBuy,

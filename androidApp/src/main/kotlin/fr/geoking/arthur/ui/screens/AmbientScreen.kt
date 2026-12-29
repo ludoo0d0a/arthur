@@ -742,7 +742,7 @@ private fun AmbientDetailsButton(
     focusRequester: FocusRequester? = null,
 ) {
     val description = stringResource(R.string.ambient_artwork_details)
-    val focusState = rememberTvFocusState(screenshotTag = "ambient_details")
+    val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
     Box(
         modifier = modifier

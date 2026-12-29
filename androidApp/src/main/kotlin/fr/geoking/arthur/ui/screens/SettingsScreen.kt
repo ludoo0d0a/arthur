@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -441,7 +442,8 @@ private fun MainMenu(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            // TV: slightly larger gutters for overscan + focus rings.
+            .padding(if (isTelevision) 24.dp else 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (isPremium) {
@@ -492,7 +494,6 @@ private fun MainMenu(
                     onClick = onOpenPaywall,
                     modifier = Modifier.testTag("settings_open_paywall"),
                     focusRequester = firstItemFocus,
-                    screenshotTag = "settings_open_paywall",
                 )
             }
         }
@@ -558,6 +559,7 @@ private fun MainMenu(
                 label = stringResource(R.string.screen_rotation_interval),
                 value = "${stringResource(R.string.rotation_interval_phone)}: ${rotationIntervalLabel(phoneIntervalMs)}",
                 onClick = { onNavigate(SettingsScreenPage.RotationInterval) },
+                modifier = Modifier.testTag("settings_rotation_interval_row"),
                 focusRequester = if (
                     isPremium && onOpenMarketplace == null && onOpenPaywall == null
                 ) {
@@ -568,56 +570,114 @@ private fun MainMenu(
                     null
                 },
             )
-            Row(
+            // TV: whole row is D-pad focusable (not only the tiny switch).
+            val wifiFocus = rememberTvFocusState()
+            val wifiFocused = wifiFocus.isFocused()
+            Surface(
+                onClick = { onWifiOnlyRemoteStillsChange(!wifiOnlyRemoteStills) },
+                interactionSource = wifiFocus.interactionSource,
+                shape = RoundedCornerShape(12.dp),
+                color = if (wifiFocused) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    Color.Transparent
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("settings_wifi_only_stills"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_wifi_only_stills),
-                        style = MaterialTheme.typography.titleSmall,
+                    .observeTvFocus(wifiFocus)
+                    .tvFocusHighlight(
+                        focused = wifiFocused,
+                        shape = RoundedCornerShape(12.dp),
+                        enableScale = false,
                     )
-                    Text(
-                        text = stringResource(R.string.settings_wifi_only_stills_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .testTag("settings_wifi_only_stills"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_wifi_only_stills),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = tvFocusedContentColor(wifiFocused),
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_wifi_only_stills_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (wifiFocused) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    Switch(
+                        checked = wifiOnlyRemoteStills,
+                        onCheckedChange = onWifiOnlyRemoteStillsChange,
+                        // TV: row Surface owns focus; nested Switch must not trap D-pad.
+                        modifier = Modifier
+                            .focusProperties { canFocus = false }
+                            .testTag("settings_wifi_only_stills_switch"),
                     )
                 }
-                Switch(
-                    checked = wifiOnlyRemoteStills,
-                    onCheckedChange = onWifiOnlyRemoteStillsChange,
-                    modifier = Modifier.testTag("settings_wifi_only_stills_switch"),
-                )
             }
             ImageCacheSettingsRow()
-            Row(
+            val quotesFocus = rememberTvFocusState()
+            val quotesFocused = quotesFocus.isFocused()
+            Surface(
+                onClick = { onShowQuotesChange(!showQuotes) },
+                interactionSource = quotesFocus.interactionSource,
+                shape = RoundedCornerShape(12.dp),
+                color = if (quotesFocused) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    Color.Transparent
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .testTag("settings_show_quotes"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.settings_show_quotes),
-                        style = MaterialTheme.typography.titleSmall,
+                    .observeTvFocus(quotesFocus)
+                    .tvFocusHighlight(
+                        focused = quotesFocused,
+                        shape = RoundedCornerShape(12.dp),
+                        enableScale = false,
                     )
-                    Text(
-                        text = stringResource(R.string.settings_show_quotes_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .testTag("settings_show_quotes"),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_show_quotes),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = tvFocusedContentColor(quotesFocused),
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_show_quotes_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (quotesFocused) {
+                                MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    Switch(
+                        checked = showQuotes,
+                        onCheckedChange = onShowQuotesChange,
+                        modifier = Modifier
+                            .focusProperties { canFocus = false }
+                            .testTag("settings_show_quotes_switch"),
                     )
                 }
-                Switch(
-                    checked = showQuotes,
-                    onCheckedChange = onShowQuotesChange,
-                    modifier = Modifier.testTag("settings_show_quotes_switch"),
-                )
             }
             SettingsItem(
                 label = stringResource(R.string.settings_quote_provider),
@@ -657,6 +717,7 @@ private fun MainMenu(
                 label = stringResource(R.string.screen_about),
                 value = stringResource(R.string.settings_about_subtitle),
                 onClick = { onNavigate(SettingsScreenPage.About) },
+                modifier = Modifier.testTag("settings_about"),
             )
             if (showDeveloper) {
                 SettingsItem(
@@ -686,45 +747,110 @@ private fun ImageCacheSettingsRow() {
     val sizeLabel = remember(totalBytes) {
         Formatter.formatShortFileSize(context, totalBytes)
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag("settings_image_cache"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = stringResource(R.string.settings_image_cache),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = stringResource(
-                    R.string.settings_image_cache_subtitle,
-                    sizeLabel,
-                    entryCount,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("settings_image_cache_stats"),
-            )
-        }
-        TextButton(
-            onClick = {
-                imageCache?.clearAll()
-                httpCache?.clear()
-                revision++
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.settings_image_cache_cleared),
-                    Toast.LENGTH_SHORT,
-                ).show()
+    val isTelevision = isTelevisionUi()
+    val cacheFocus = rememberTvFocusState()
+    val cacheFocused = cacheFocus.isFocused()
+    val clearAction = {
+        imageCache?.clearAll()
+        httpCache?.clear()
+        revision++
+        Toast.makeText(
+            context,
+            context.getString(R.string.settings_image_cache_cleared),
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+    // TV: whole row is one focus target (Clear via OK); phone keeps a separate button.
+    if (isTelevision) {
+        Surface(
+            // Keep focusable even when cache is unavailable (unit tests / cold start)
+            // so D-pad Down never skips this row.
+            onClick = { if (imageCache != null || httpCache != null) clearAction() },
+            interactionSource = cacheFocus.interactionSource,
+            shape = RoundedCornerShape(12.dp),
+            color = if (cacheFocused) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                Color.Transparent
             },
-            enabled = imageCache != null,
-            modifier = Modifier.testTag("settings_image_cache_clear"),
+            modifier = Modifier
+                .fillMaxWidth()
+                .observeTvFocus(cacheFocus)
+                .tvFocusHighlight(
+                    focused = cacheFocused,
+                    shape = RoundedCornerShape(12.dp),
+                    enableScale = false,
+                )
+                .testTag("settings_image_cache"),
         ) {
-            Text(stringResource(R.string.settings_image_cache_clear))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_image_cache),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = tvFocusedContentColor(cacheFocused),
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.settings_image_cache_subtitle,
+                            sizeLabel,
+                            entryCount,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (cacheFocused) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.testTag("settings_image_cache_stats"),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.settings_image_cache_clear),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = tvFocusedContentColor(cacheFocused),
+                    modifier = Modifier.testTag("settings_image_cache_clear"),
+                )
+            }
+        }
+    } else {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .testTag("settings_image_cache"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_image_cache),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.settings_image_cache_subtitle,
+                        sizeLabel,
+                        entryCount,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("settings_image_cache_stats"),
+                )
+            }
+            TextButton(
+                onClick = clearAction,
+                enabled = imageCache != null,
+                modifier = Modifier.testTag("settings_image_cache_clear"),
+            ) {
+                Text(stringResource(R.string.settings_image_cache_clear))
+            }
         }
     }
 }
@@ -737,11 +863,18 @@ private fun RotationIntervalSelectionMenu(
     tvTargetFps: Int,
     onNavigate: (SettingsScreenPage) -> Unit,
 ) {
+    val isTelevision = isTelevisionUi()
+    val firstItemFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (isTelevision) {
+            runCatching { firstItemFocus.requestFocus() }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(if (isTelevision) 24.dp else 16.dp)
             .testTag("settings_rotation_interval_menu"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -759,14 +892,13 @@ private fun RotationIntervalSelectionMenu(
                 value = rotationIntervalLabel(phoneIntervalMs),
                 onClick = { onNavigate(SettingsScreenPage.PhoneRotationInterval) },
                 modifier = Modifier.testTag("settings_rotation_phone"),
-                screenshotTag = "settings_rotation_phone",
+                focusRequester = if (isTelevision) firstItemFocus else null,
             )
             SettingsItem(
                 label = stringResource(R.string.rotation_interval_tv),
                 value = rotationIntervalLabel(tvIntervalMs),
                 onClick = { onNavigate(SettingsScreenPage.TvRotationInterval) },
                 modifier = Modifier.testTag("settings_rotation_tv"),
-                screenshotTag = "settings_rotation_tv",
             )
             SettingsItem(
                 label = stringResource(R.string.settings_tv_target_fps),
@@ -878,7 +1010,7 @@ private fun RotationIntervalContent(
                 key(ms) {
                     val selected = ms == selectedMs
                     val intervalTag = "rotation_interval_$ms"
-                    val focusState = rememberTvFocusState(screenshotTag = intervalTag)
+                    val focusState = rememberTvFocusState()
                     val focused = focusState.isFocused()
                     Surface(
                         onClick = { onSelect(ms) },
@@ -1529,10 +1661,8 @@ private fun SettingsItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
-    /** Mirrors the row testTag for Roborazzi forced-focus chrome. */
-    screenshotTag: String? = null,
 ) {
-    val focusState = rememberTvFocusState(screenshotTag = screenshotTag)
+    val focusState = rememberTvFocusState()
     val focused = focusState.isFocused()
     Surface(
         onClick = onClick,
@@ -1879,7 +2009,7 @@ private fun AmbientSoundContent(
     )
     val isTelevision = isTelevisionUi()
     val enableFocus = remember { FocusRequester() }
-    val enableFocusState = rememberTvFocusState(screenshotTag = "settings_ambient_sound_enable_row")
+    val enableFocusState = rememberTvFocusState()
     val enableFocused = enableFocusState.isFocused()
     LaunchedEffect(Unit) {
         if (isTelevision) {
@@ -1935,7 +2065,9 @@ private fun AmbientSoundContent(
                 Switch(
                     checked = enabled,
                     onCheckedChange = onEnabledChange,
-                    modifier = Modifier.testTag("settings_ambient_sound_switch"),
+                    modifier = Modifier
+                        .focusProperties { canFocus = false }
+                        .testTag("settings_ambient_sound_switch"),
                 )
             }
         }

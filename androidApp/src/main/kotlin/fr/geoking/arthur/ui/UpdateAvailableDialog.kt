@@ -1,5 +1,6 @@
 package fr.geoking.arthur.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -14,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import fr.geoking.arthur.R
 import fr.geoking.arthur.phone.theme.ArthurTheme
 import fr.geoking.arthur.ui.components.isFocused
@@ -31,10 +33,14 @@ fun UpdateAvailableDialog(
 ) {
     val isTelevision = isTelevisionUi()
     val confirmFocus = remember { FocusRequester() }
-    val confirmFocusState = rememberTvFocusState(screenshotTag = "update_available_confirm")
+    val confirmFocusState = rememberTvFocusState()
     val confirmFocused = confirmFocusState.isFocused()
-    val cancelFocusState = rememberTvFocusState(screenshotTag = "update_available_cancel")
+    val cancelFocusState = rememberTvFocusState()
     val cancelFocused = cancelFocusState.isFocused()
+
+    // Belt-and-suspenders: Dialog onDismissRequest + Activity-level BackHandler.
+    // Robolectric / some TV hosts do not always deliver system Back to AlertDialog alone.
+    BackHandler(onBack = onCancel)
 
     LaunchedEffect(Unit) {
         if (isTelevision) {
@@ -44,6 +50,11 @@ fun UpdateAvailableDialog(
 
     AlertDialog(
         onDismissRequest = onCancel,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = true,
+        ),
         modifier = Modifier.testTag("update_available_dialog"),
         title = { Text(stringResource(R.string.update_available_title)) },
         text = { Text(stringResource(messageResId)) },

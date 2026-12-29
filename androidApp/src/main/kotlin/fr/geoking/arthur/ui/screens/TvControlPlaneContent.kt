@@ -26,6 +26,7 @@ import fr.geoking.arthur.ui.components.PackFamily
 import fr.geoking.arthur.ui.components.PackGrid
 import fr.geoking.arthur.ui.components.PackSelection
 import fr.geoking.arthur.ui.components.PackTile
+import fr.geoking.arthur.ui.components.TvFocusStyle
 import fr.geoking.arthur.ui.components.homeTile
 import fr.geoking.arthur.ui.components.GenartPackItemsSection
 import fr.geoking.arthur.ui.components.genartTopicOrNull
@@ -35,6 +36,12 @@ import fr.geoking.arthur.ui.components.resolvePackPool
 import fr.geoking.arthur.ui.components.sellablePackIdOrNull
 import fr.geoking.arthur.ui.components.subPackTiles
 import fr.geoking.arthur.ui.components.visibleHomePackFamilies
+
+private val TvGridFocusPadding = PaddingValues(
+    start = TvFocusStyle.ClipSafePadding,
+    end = TvFocusStyle.ClipSafePadding,
+    bottom = 24.dp,
+)
 
 /**
  * TV Control Plane: pack grid (no hero preview).
@@ -63,27 +70,35 @@ fun TvControlPlaneContent(
     showUniverseSwitchHint: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val firstTileFocus = remember { FocusRequester() }
-    val selectedTileFocus = remember { FocusRequester() }
+    // New requesters whenever the grid identity changes so dispose→reattach
+    // of LazyVerticalGrid items cannot leave an unattached FocusRequester.
+    val gridFocusKey = "${openedFamily?.name.orEmpty()}|${selection.sessionKey()}"
+    val firstTileFocus = remember(gridFocusKey) { FocusRequester() }
+    val selectedTileFocus = remember(gridFocusKey) { FocusRequester() }
 
     BackHandler(enabled = openedFamily != null) {
         onBackToHome()
     }
 
-    LaunchedEffect(openedFamily, selection) {
+    LaunchedEffect(gridFocusKey) {
         // Wait until LazyVerticalGrid has attached FocusRequesters, then claim focus
-        // away from header chips so the first pack tile is the couch-visible target.
-        repeat(12) { attempt ->
+        // away from header chips (composition order would otherwise leave the
+        // universe chip focused when the home grid is replaced by sub-packs).
+        val preferSelected =
+            openedFamily != null &&
+                selection.family == openedFamily &&
+                !selection.subId.isNullOrBlank()
+        repeat(24) { attempt ->
             kotlinx.coroutines.yield()
-            delay(24L * (attempt + 1).coerceAtMost(6))
-            val target = when {
-                openedFamily == null -> firstTileFocus
-                selection.family == openedFamily -> selectedTileFocus
-                else -> firstTileFocus
+            delay(20L * (attempt + 1).coerceAtMost(8))
+            // requestFocus() returns false (no throw) when the requester is attached
+            // but the node is not yet focusable — must not treat that as success.
+            val ok = if (preferSelected) {
+                runCatching { selectedTileFocus.requestFocus() }.getOrDefault(false) ||
+                    runCatching { firstTileFocus.requestFocus() }.getOrDefault(false)
+            } else {
+                runCatching { firstTileFocus.requestFocus() }.getOrDefault(false)
             }
-            val ok = runCatching { target.requestFocus() }
-                .recoverCatching { firstTileFocus.requestFocus() }
-                .isSuccess
             if (ok) return@LaunchedEffect
         }
     }
@@ -122,7 +137,7 @@ fun TvControlPlaneContent(
                     onTileClick = { onOpenFamily(it.selection.family) },
                     isLocked = { it.isLocked(packOwnership) },
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    contentPadding = TvGridFocusPadding,
                     firstTileFocusRequester = firstTileFocus,
                     selectedTileFocusRequester = selectedTileFocus,
                 )
@@ -146,7 +161,7 @@ fun TvControlPlaneContent(
                         isLocked = { it.isLocked(packOwnership) },
                         startingSelection = startingSelection,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(bottom = 24.dp),
+                        contentPadding = TvGridFocusPadding,
                         firstTileFocusRequester = firstTileFocus,
                         selectedTileFocusRequester = selectedTileFocus,
                     )
@@ -164,7 +179,7 @@ fun TvControlPlaneContent(
                             .weight(1f)
                             .fillMaxWidth()
                             .testTag("genart_all_list"),
-                        contentPadding = PaddingValues(bottom = 24.dp),
+                        contentPadding = TvGridFocusPadding,
                         firstTileFocusRequester = firstTileFocus,
                     )
                 }
@@ -203,7 +218,7 @@ fun TvControlPlaneContent(
                     isLocked = { it.isLocked(packOwnership) },
                     startingSelection = startingSelection,
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    contentPadding = TvGridFocusPadding,
                     firstTileFocusRequester = firstTileFocus,
                     selectedTileFocusRequester = selectedTileFocus,
                     selectOnFocus = true,

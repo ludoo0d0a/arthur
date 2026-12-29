@@ -132,7 +132,7 @@ fun TvLanPairingHostScreen(
     }
 
     val backFocus = remember { FocusRequester() }
-    val backFocusState = rememberTvFocusState(screenshotTag = "tv_lan_pairing_back")
+    val backFocusState = rememberTvFocusState()
     val backFocused = backFocusState.isFocused()
     LaunchedEffect(Unit) {
         runCatching { backFocus.requestFocus() }

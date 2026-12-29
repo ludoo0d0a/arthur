@@ -333,6 +333,8 @@ afterEvaluate {
     val genartOnly =
         !shaderCatalogOnly && screenshotTasks.any { it.contains("generateGenartScreenshots") }
     val fractalOnly = screenshotTasks.any { it.contains("generateFractalScreenshots") }
+    val marketplaceStillsOnly =
+        screenshotTasks.any { it.contains("generateMarketplaceStills") }
     val genartFramesOnly = screenshotTasks.any { it.contains("generateGenartPreviewFrames") }
     val measureTvPerf = screenshotTasks.any { it.contains("measureShaderTvPerf") }
 
@@ -364,6 +366,7 @@ afterEvaluate {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
                 includeTestsMatching("fr.geoking.arthur.preview.TvPreviewScreenshotTest")
+                includeTestsMatching("fr.geoking.arthur.preview.TvMarketplacePackPagesScreenshotTest")
             }
             systemProperty("screenshot.outputDir", tvScreenshotOutputDir)
             systemProperty("screenshot.locales", screenshotLocales)
@@ -409,6 +412,16 @@ afterEvaluate {
                 (findProperty("genartScreenshotSlugNames") as String?)
                     ?: if (shaderCatalogOnly) "true" else "false",
             )
+        }
+    }
+    if (marketplaceStillsOnly) {
+        val marketplaceStillOutDir =
+            layout.projectDirectory.dir("src/main/res/drawable-nodpi").asFile.absolutePath
+        tasks.named<Test>("testFullDebugUnitTest").configure {
+            filter {
+                includeTestsMatching("fr.geoking.arthur.preview.MarketplaceStillBakeTest")
+            }
+            systemProperty("marketplace.still.outDir", marketplaceStillOutDir)
         }
     }
     if (fractalOnly) {
@@ -469,7 +482,7 @@ afterEvaluate {
         }
     }
     if (!framedOnly && !screenOnly && !tvScreenOnly && !genartOnly && !shaderCatalogOnly &&
-        !fractalOnly && !genartFramesOnly && !measureTvPerf
+        !fractalOnly && !marketplaceStillsOnly && !genartFramesOnly && !measureTvPerf
     ) {
         tasks.named<Test>("testFullDebugUnitTest").configure {
             filter {
@@ -555,6 +568,14 @@ tasks.register("generateFractalScreenshots") {
     description =
         "Bakes fractal still previews to screenshots/fractal/#N-Name.png " +
             "(-PfractalScreenshotSize=720, -PfractalScreenshotGeneration=7)"
+    dependsOn("testFullDebugUnitTest")
+}
+
+tasks.register("generateMarketplaceStills") {
+    group = "screenshots"
+    description =
+        "Bakes bright 320² WebP marketplace pack stills into " +
+            "androidApp/src/main/res/drawable-nodpi/mkt_*.webp"
     dependsOn("testFullDebugUnitTest")
 }
 

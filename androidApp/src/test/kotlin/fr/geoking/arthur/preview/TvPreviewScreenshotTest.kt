@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import fr.geoking.arthur.billing.FakePurchasesGateway
-import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
+import fr.geoking.arthur.billing.MarketplaceFixturePrices
 import fr.geoking.arthur.phone.theme.ArthurTheme
 import fr.geoking.arthur.shared.domain.ArtUniverse
 import fr.geoking.arthur.shared.domain.Artwork
@@ -160,27 +160,9 @@ class TvPreviewScreenshotTest {
         packOwnership = PackOwnership.NONE,
     )
 
-    /**
-     * Fake Play prices matching [doc/revenuecat.md] catalogue (FR EUR TTC).
-     * Test fixtures only — does not change SKUs or production prices.
-     */
+    /** Shared fake prices from [MarketplaceFixturePrices] / doc/revenuecat.md. */
     private fun pricedGateway(): FakePurchasesGateway =
-        FakePurchasesGateway(premium = false).apply {
-            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
-            MarketplaceCatalog.all().forEach { pack ->
-                val price = when {
-                    pack.id == MarketplaceCatalog.DIAMOND_ID -> "29,99 €"
-                    pack.id == MarketplaceCatalog.PERSONAL_PHOTOS_ID -> "2,99 €"
-                    pack.genartTopicSuffix == fr.geoking.arthur.shared.marketplace.GenartPackTopics.FRACTAL ||
-                        pack.genartTopicSuffix == fr.geoking.arthur.shared.marketplace.GenartPackTopics.CUSTOM ->
-                        "2,99 €"
-                    pack.genartTopicSuffix != null -> "1,99 €"
-                    pack.audioPackSuffix != null -> "1,99 €"
-                    else -> "1,99 €"
-                }
-                setProductPrice(pack.productId, price)
-            }
-        }
+        FakePurchasesGateway(premium = false).also { MarketplaceFixturePrices.applyTo(it) }
 
     @Test
     fun tv_01_universe_picker() {
@@ -428,6 +410,34 @@ class TvPreviewScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun tv_20_marketplace_all_packs() {
+        val purchases = pricedGateway()
+        val firstTile = fr.geoking.arthur.ui.screens.marketplacePackTiles(ArtUniverse.Generative).first()
+        TvPreviewScreenshotCapture.capture(
+            rule = composeTestRule,
+            fileName = "20_marketplace_all_packs.png",
+            expectFocusedTag = "pack_tile_${firstTile.testTagSuffix}",
+        ) {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = purchases,
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    activeUniverse = ArtUniverse.Generative,
+                    onUniverseChange = {},
+                    canPurchaseOnDevice = true,
+                    initialShowAllPacks = true,
+                )
+            }
+        }
+    }
+
 
     @Test
     fun tv_10_settings() {

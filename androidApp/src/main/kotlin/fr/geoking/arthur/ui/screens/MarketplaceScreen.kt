@@ -99,6 +99,8 @@ fun MarketplaceScreen(
     canPurchaseOnDevice: Boolean = true,
     activeUniverse: ArtUniverse = ArtUniverse.Gallery,
     onUniverseChange: ((ArtUniverse) -> Unit)? = null,
+    /** When true, home opens on the full pack list (screenshot / deep-link helper). */
+    initialShowAllPacks: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? Activity
@@ -113,9 +115,9 @@ fun MarketplaceScreen(
     var restoreBusy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    // Deep-link / highlight opens full catalog so the pack is reachable.
-    var showAllPacks by remember(highlightPackId) {
-        mutableStateOf(!highlightPackId.isNullOrBlank())
+    // Deep-link / highlight opens full catalog so the pack is reachable after Back.
+    var showAllPacks by remember(highlightPackId, initialShowAllPacks) {
+        mutableStateOf(initialShowAllPacks || !highlightPackId.isNullOrBlank())
     }
     val pendingMessage = stringResource(R.string.purchase_payment_pending)
     val restoreOk = stringResource(R.string.account_restore_success)
@@ -318,8 +320,8 @@ fun MarketplaceScreen(
                     modifier = Modifier
                         .then(
                             if (isTelevision) {
-                                // Leave room below for Premium line + footer links (540dp viewport).
-                                Modifier.heightIn(min = 170.dp, max = 220.dp)
+                                // Compact pack row so Premium + one action row fit 960×540 with margins.
+                                Modifier.heightIn(min = 180.dp, max = 250.dp)
                             } else {
                                 Modifier.weight(1f)
                             },
@@ -396,12 +398,16 @@ private fun MarketplaceCompactFooter(
     val premiumFocused = premiumFocusState.isFocused()
     val restoreFocusState = rememberTvFocusState()
     val restoreFocused = restoreFocusState.isFocused()
+    val browseFocusState = rememberTvFocusState()
+    val browseFocused = browseFocusState.isFocused()
+    val otherFocusState = rememberTvFocusState()
+    val otherFocused = otherFocusState.isFocused()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = hPad, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = hPad, vertical = if (isTelevision) 4.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isTelevision) 4.dp else 8.dp),
     ) {
         if (!canPurchaseOnDevice) {
             Text(
@@ -410,27 +416,29 @@ private fun MarketplaceCompactFooter(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("marketplace_premium_card"),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = if (isPremium) {
-                    stringResource(R.string.premium_active)
-                } else {
-                    stringResource(R.string.marketplace_premium_line)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Text(
+            text = if (isPremium) {
+                stringResource(R.string.premium_active)
+            } else {
+                stringResource(R.string.marketplace_premium_line)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("marketplace_premium_card"),
+            maxLines = if (isTelevision) 1 else 2,
+        )
+        // TV: one action row (fits 960×540). Phone: wrap so long FR restore is never clipped.
+        val footerModifier = Modifier
+            .fillMaxWidth()
+            .testTag("marketplace_footer_actions")
+        @Composable
+        fun FooterActions() {
             if (!isPremium) {
                 OutlinedButton(
                     onClick = onOpenPaywall,
                     interactionSource = premiumFocusState.interactionSource,
                     modifier = Modifier
-                        .widthIn(max = 220.dp)
+                        .widthIn(max = 140.dp)
                         .focusRequester(premiumFocus)
                         .observeTvFocus(premiumFocusState)
                         .tvFocusHighlight(
@@ -440,52 +448,90 @@ private fun MarketplaceCompactFooter(
                         )
                         .testTag("marketplace_buy_premium"),
                 ) {
-                    Text(stringResource(R.string.marketplace_see_premium))
+                    Text(
+                        stringResource(R.string.marketplace_see_premium),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            if (showBrowseToggle) {
+                TextButton(
+                    onClick = onToggleBrowse,
+                    interactionSource = browseFocusState.interactionSource,
+                    modifier = Modifier
+                        .observeTvFocus(browseFocusState)
+                        .tvFocusHighlight(
+                            focused = browseFocused,
+                            shape = RoundedCornerShape(8.dp),
+                            enableScale = false,
+                        )
+                        .testTag("marketplace_browse_all"),
+                ) {
+                    Text(
+                        stringResource(
+                            if (showAllPacks) {
+                                R.string.marketplace_show_featured
+                            } else {
+                                R.string.marketplace_browse_all
+                            },
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            if (onSeeOther != null && seeOtherLabelRes != null) {
+                TextButton(
+                    onClick = onSeeOther,
+                    interactionSource = otherFocusState.interactionSource,
+                    modifier = Modifier
+                        .observeTvFocus(otherFocusState)
+                        .tvFocusHighlight(
+                            focused = otherFocused,
+                            shape = RoundedCornerShape(8.dp),
+                            enableScale = false,
+                        )
+                        .testTag("marketplace_see_other_universe"),
+                ) {
+                    Text(stringResource(seeOtherLabelRes), maxLines = 1, softWrap = false)
+                }
+            }
+            TextButton(
+                onClick = onRestore,
+                enabled = !restoreBusy,
+                interactionSource = restoreFocusState.interactionSource,
+                modifier = Modifier
+                    .observeTvFocus(restoreFocusState)
+                    .tvFocusHighlight(
+                        focused = restoreFocused,
+                        shape = RoundedCornerShape(8.dp),
+                        enableScale = false,
+                    )
+                    .testTag("marketplace_restore"),
+            ) {
+                if (restoreBusy) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(
+                        stringResource(R.string.action_restore_purchases),
+                        maxLines = 1,
+                        softWrap = false,
+                    )
                 }
             }
         }
-        if (showBrowseToggle) {
-            TextButton(
-                onClick = onToggleBrowse,
-                modifier = Modifier.testTag("marketplace_browse_all"),
-            ) {
-                Text(
-                    stringResource(
-                        if (showAllPacks) {
-                            R.string.marketplace_show_featured
-                        } else {
-                            R.string.marketplace_browse_all
-                        },
-                    ),
-                )
-            }
-        }
-        if (onSeeOther != null && seeOtherLabelRes != null) {
-            TextButton(
-                onClick = onSeeOther,
-                modifier = Modifier.testTag("marketplace_see_other_universe"),
-            ) {
-                Text(stringResource(seeOtherLabelRes))
-            }
-        }
-        TextButton(
-            onClick = onRestore,
-            enabled = !restoreBusy,
-            interactionSource = restoreFocusState.interactionSource,
-            modifier = Modifier
-                .observeTvFocus(restoreFocusState)
-                .tvFocusHighlight(
-                    focused = restoreFocused,
-                    shape = RoundedCornerShape(8.dp),
-                    enableScale = false,
-                )
-                .testTag("marketplace_restore"),
-        ) {
-            if (restoreBusy) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-            } else {
-                Text(stringResource(R.string.action_restore_purchases))
-            }
+        if (isTelevision) {
+            Row(
+                modifier = footerModifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) { FooterActions() }
+        } else {
+            Column(
+                modifier = footerModifier,
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) { FooterActions() }
         }
         if (message != null) {
             Text(
@@ -535,6 +581,14 @@ private fun MarketplacePackPreview(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (info.previewKind == PackPreviewKind.UnlockVisual) {
+                Text(
+                    text = stringResource(R.string.marketplace_unlock_visual_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("marketplace_unlock_hint"),
+                )
+            }
             if (countLabel != null) {
                 Text(
                     text = countLabel,
@@ -639,6 +693,7 @@ private fun MarketplacePackPreview(
         ) {
             PackPreviewCollage(
                 drawables = info.previewDrawables,
+                kind = info.previewKind,
                 contentDescription = stringResource(info.titleRes),
                 modifier = Modifier
                     .weight(1.1f)
@@ -658,6 +713,7 @@ private fun MarketplacePackPreview(
         ) {
             PackPreviewCollage(
                 drawables = info.previewDrawables,
+                kind = info.previewKind,
                 contentDescription = stringResource(info.titleRes),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -671,23 +727,76 @@ private fun MarketplacePackPreview(
 @Composable
 private fun PackPreviewCollage(
     drawables: List<Int>,
+    kind: PackPreviewKind,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
-    when (drawables.size) {
-        0 -> Unit
-        1 -> {
+    when {
+        drawables.isEmpty() -> Unit
+        kind == PackPreviewKind.UnlockVisual || drawables.size == 1 -> {
             Image(
                 painter = painterResource(drawables[0]),
                 contentDescription = contentDescription,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = modifier
                     .fillMaxWidth()
                     .heightIn(max = 220.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(shape),
+                    .clip(shape)
+                    .testTag("marketplace_preview_unlock"),
             )
+        }
+        drawables.size == 2 -> {
+            Row(
+                modifier = modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                drawables.forEach { res ->
+                    Image(
+                        painter = painterResource(res),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .clip(shape),
+                    )
+                }
+            }
+        }
+        drawables.size == 3 -> {
+            Column(
+                modifier = modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    drawables.take(2).forEach { res ->
+                        Image(
+                            painter = painterResource(res),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .clip(shape),
+                        )
+                    }
+                }
+                Image(
+                    painter = painterResource(drawables[2]),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .aspectRatio(1f)
+                        .clip(shape)
+                        .align(Alignment.CenterHorizontally),
+                )
+            }
         }
         else -> {
             val cells = drawables.take(4)
@@ -710,9 +819,6 @@ private fun PackPreviewCollage(
                                     .aspectRatio(1f)
                                     .clip(shape),
                             )
-                        }
-                        if (row.size == 1) {
-                            Box(modifier = Modifier.weight(1f))
                         }
                     }
                 }

@@ -299,12 +299,15 @@ fun PackCoverTile(
                 selected -> scheme.primary
                 else -> scheme.onBackground
             },
-            maxLines = if (isTelevision) 1 else 2,
+            // Never break mid-word (e.g. FR « Personnalisé ») — one line + ellipsis on phone and TV.
+            maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp, start = 2.dp, end = 2.dp),
+                .padding(top = 8.dp, start = 2.dp, end = 2.dp)
+                .testTag("pack_tile_title_${tile.testTagSuffix}"),
         )
         if (!statusSubtitle.isNullOrBlank()) {
             Text(

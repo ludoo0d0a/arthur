@@ -2,7 +2,7 @@ package fr.geoking.arthur.preview
 
 import android.app.Application
 import fr.geoking.arthur.billing.FakePurchasesGateway
-import fr.geoking.arthur.billing.RevenueCatPremiumEntitlement
+import fr.geoking.arthur.billing.MarketplaceFixturePrices
 import fr.geoking.arthur.phone.theme.ArthurTheme
 import fr.geoking.arthur.shared.domain.ArtUniverse
 import fr.geoking.arthur.shared.domain.Artwork
@@ -102,18 +102,9 @@ class PhonePreviewScreenshotTest {
         }
     }
 
+    /** Shared fake prices from [MarketplaceFixturePrices] / doc/revenuecat.md. */
     private fun pricedGateway(): FakePurchasesGateway =
-        FakePurchasesGateway(premium = false).apply {
-            setProductPrice(RevenueCatPremiumEntitlement.PRODUCT_ID, "4,99 €")
-            MarketplaceCatalog.all().forEach { pack ->
-                val price = when {
-                    pack.id == MarketplaceCatalog.DIAMOND_ID -> "29,99 €"
-                    pack.genartTopicSuffix != null -> "1,99 €"
-                    else -> "1,99 €"
-                }
-                setProductPrice(pack.productId, price)
-            }
-        }
+        FakePurchasesGateway(premium = false).also { MarketplaceFixturePrices.applyTo(it) }
 
     private fun emptyEngine(): ContentEngine = ContentEngine(
         sources = listOf(
@@ -161,6 +152,26 @@ class PhonePreviewScreenshotTest {
                     highlightPackId = packId,
                     activeUniverse = ArtUniverse.Generative,
                     canPurchaseOnDevice = true,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun marketplace_all_packs() {
+        PhonePreviewScreenshotCapture.capture("marketplace_all_packs.png") {
+            ArthurTheme {
+                MarketplaceScreen(
+                    ownership = PackOwnership.NONE,
+                    purchases = pricedGateway(),
+                    contentEngine = emptyEngine(),
+                    isPremium = false,
+                    onDismiss = {},
+                    onOpenOwnedPack = {},
+                    onOpenPaywall = {},
+                    activeUniverse = ArtUniverse.Generative,
+                    canPurchaseOnDevice = true,
+                    initialShowAllPacks = true,
                 )
             }
         }

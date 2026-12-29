@@ -5,6 +5,7 @@ import fr.geoking.arthur.shared.marketplace.GenartPackTopics
 import fr.geoking.arthur.shared.marketplace.MarketplaceCatalog
 import fr.geoking.arthur.shared.source.FractalSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,12 +21,14 @@ class PackMarketplaceInfoTest {
             info.itemCount,
         )
         assertEquals(R.string.marketplace_count_engines, info.itemCountLabelRes)
+        assertEquals(PackPreviewKind.ArtworkStills, info.previewKind)
         assertEquals(4, info.previewDrawables.size)
         assertTrue(info.previewDrawables.all { it != 0 })
+        assertTrue(info.previewSourceIds.all { it in GenartPackTopics.engineIdsForTopic(GenartPackTopics.NATURE) })
     }
 
     @Test
-    fun animals_countMatchesCatalogue() {
+    fun animals_usesDiverseSpeciesNotOnlyPandas() {
         val pack = MarketplaceCatalog.genartPack(GenartPackTopics.ANIMALS)
         val info = packMarketplaceInfo(pack)
         assertEquals(
@@ -33,6 +36,17 @@ class PackMarketplaceInfoTest {
             info.itemCount,
         )
         assertEquals(R.string.genart_topic_animals, info.titleRes)
+        assertEquals(PackPreviewKind.ArtworkStills, info.previewKind)
+        assertEquals(
+            listOf(
+                "genart.catwindow",
+                "genart.dognap",
+                "genart.sleepingpet",
+                "genart.aquarium",
+            ),
+            info.previewSourceIds,
+        )
+        assertFalse(info.previewSourceIds.any { it.contains("panda") })
     }
 
     @Test
@@ -42,14 +56,16 @@ class PackMarketplaceInfoTest {
         assertEquals(FractalSource.defaultCatalog().size, info.itemCount)
         assertEquals(R.string.marketplace_count_fractal_presets, info.itemCountLabelRes)
         assertEquals(4, info.previewDrawables.size)
+        assertEquals(PackPreviewKind.ArtworkStills, info.previewKind)
     }
 
     @Test
-    fun custom_hasNoInventedCount_singleCover() {
+    fun custom_hasNoInventedCount_unlockVisual() {
         val pack = MarketplaceCatalog.genartPack(GenartPackTopics.CUSTOM)
         val info = packMarketplaceInfo(pack)
         assertNull(info.itemCount)
         assertNull(info.itemCountLabelRes)
+        assertEquals(PackPreviewKind.UnlockVisual, info.previewKind)
         assertEquals(1, info.previewDrawables.size)
         assertEquals(R.string.genart_topic_custom, info.titleRes)
     }
@@ -59,5 +75,44 @@ class PackMarketplaceInfoTest {
         val info = packMarketplaceInfo(MarketplaceCatalog.diamond)
         assertEquals(MarketplaceCatalog.contentPacks().size, info.itemCount)
         assertEquals(R.string.marketplace_count_packs, info.itemCountLabelRes)
+        assertEquals(PackPreviewKind.ArtworkStills, info.previewKind)
+    }
+
+    @Test
+    fun everyPurchasablePack_hasPreviewOrExplicitUnlockPresentation() {
+        MarketplaceCatalog.all().forEach { pack ->
+            val info = packMarketplaceInfo(pack)
+            assertTrue(
+                "${pack.id}: expected non-empty preview drawables",
+                info.previewDrawables.isNotEmpty(),
+            )
+            assertTrue(
+                "${pack.id}: drawables must resolve",
+                info.previewDrawables.all { it != 0 },
+            )
+            when (info.previewKind) {
+                PackPreviewKind.ArtworkStills -> {
+                    assertTrue(
+                        "${pack.id}: artwork stills need ≥2 cells or diamond samples",
+                        info.previewDrawables.size >= 2,
+                    )
+                    assertTrue(
+                        "${pack.id}: artwork stills need source ids",
+                        info.previewSourceIds.isNotEmpty(),
+                    )
+                }
+                PackPreviewKind.UnlockVisual -> {
+                    assertEquals(
+                        "${pack.id}: unlock visual is a single honest image",
+                        1,
+                        info.previewDrawables.size,
+                    )
+                    assertTrue(
+                        "${pack.id}: unlock packs have no invented artwork count",
+                        info.itemCount == null,
+                    )
+                }
+            }
+        }
     }
 }

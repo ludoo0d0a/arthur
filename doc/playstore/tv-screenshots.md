@@ -66,6 +66,8 @@ Compose focus (Keyboard `InputMode` + production `FocusRequester` / D-pad; a
 | 08 | `08_marketplace_pack.png` | Nature pack page |
 | 09 | `09_premium_paywall.png` | `PremiumPaywallScreen` |
 | 18 | `18_marketplace_pack_animals.png` | Animals pack page |
+| 20 | `20_marketplace_all_packs.png` | Full pack list |
+| 21 | `packs/<packId>.png` | Every generative pack page (contact sheet source) |
 | 19 | `19_marketplace_pack_owned.png` | Owned Nature pack page |
 | 10 | `10_settings.png` | `SettingsScreen` main |
 | 11 | `11_settings_rotation.png` | Rotation interval sub-page |

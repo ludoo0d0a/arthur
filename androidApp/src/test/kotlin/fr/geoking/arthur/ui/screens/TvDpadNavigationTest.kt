@@ -171,16 +171,69 @@ class TvDpadNavigationTest {
 
     /** Walk Down until [tag] is focused (fails if never reached). */
     private fun navigateDownTo(tag: String, maxSteps: Int = 40) {
+        navigateDownTo(setOf(tag), maxSteps)
+    }
+
+    /** Walk Down until any of [tags] is focused. */
+    private fun navigateDownTo(tags: Set<String>, maxSteps: Int = 40) {
+        repeat(maxSteps) {
+            val focused = dumpFocusedTags().toSet()
+            if (tags.any { it in focused }) return
+            for (tag in tags) {
+                try {
+                    composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
+                    return
+                } catch (_: Throwable) {
+                    // continue
+                }
+            }
+            press(Key.DirectionDown)
+            settleFocusEffects()
+        }
+        throw AssertionError("Could not reach $tags via Down; focused=${dumpFocusedTags()}")
+    }
+
+    /** Walk Right until [tag] is focused (fails if never reached). */
+    private fun navigateRightTo(tag: String, maxSteps: Int = 40) {
         repeat(maxSteps) {
             try {
                 composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
                 return
             } catch (_: Throwable) {
-                press(Key.DirectionDown)
+                press(Key.DirectionRight)
                 settleFocusEffects()
             }
         }
-        throw AssertionError("Could not reach $tag via Down; focused=${dumpFocusedTags()}")
+        throw AssertionError("Could not reach $tag via Right; focused=${dumpFocusedTags()}")
+    }
+
+    /** Walk Left/Right along the current row until [tag] is focused. */
+    private fun navigateAlongRowTo(tag: String, maxSteps: Int = 16) {
+        try {
+            composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
+            return
+        } catch (_: Throwable) {
+            // continue
+        }
+        repeat(maxSteps / 2) {
+            try {
+                composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
+                return
+            } catch (_: Throwable) {
+                press(Key.DirectionLeft)
+                settleFocusEffects()
+            }
+        }
+        repeat(maxSteps) {
+            try {
+                composeTestRule.onNodeWithTag(tag, useUnmergedTree = true).assertIsFocused()
+                return
+            } catch (_: Throwable) {
+                press(Key.DirectionRight)
+                settleFocusEffects()
+            }
+        }
+        throw AssertionError("Could not reach $tag along row; focused=${dumpFocusedTags()}")
     }
 
     private fun pressSystemBack() {
@@ -500,46 +553,29 @@ class TvDpadNavigationTest {
             navigateDownTo(firstTileTag, maxSteps = 12)
         }
         awaitFocused(firstTileTag)
-        navigateDownTo("marketplace_buy_premium", maxSteps = 30)
+        // Footer is one row: Premium · Browse · See other · Restore.
+        // Spatial Down from the pack grid may land on Browse; walk the row to Premium first.
+        navigateDownTo(
+            setOf("marketplace_buy_premium", "marketplace_browse_all", "marketplace_restore"),
+            maxSteps = 30,
+        )
+        navigateAlongRowTo("marketplace_buy_premium", maxSteps = 16)
         awaitFocused("marketplace_buy_premium")
-        navigateDownTo("marketplace_browse_all", maxSteps = 20)
+        navigateRightTo("marketplace_browse_all", maxSteps = 12)
         awaitFocused("marketplace_browse_all")
         press(Key.DirectionCenter)
         settleFocusEffects()
-        navigateDownTo("marketplace_see_other_universe", maxSteps = 40)
+        navigateRightTo("marketplace_see_other_universe", maxSteps = 12)
         awaitFocused("marketplace_see_other_universe")
         press(Key.DirectionCenter)
         composeTestRule.waitForIdle()
         check(universe == ArtUniverse.Gallery) {
             "see_other_universe OK should switch Generative → Gallery; was $universe"
         }
-        // Restore sits with the footer links — walk Up/Down until found.
-        var restoreFocused = false
-        for (key in listOf(
-            Key.DirectionDown, Key.DirectionDown, Key.DirectionUp, Key.DirectionUp,
-            Key.DirectionDown, Key.DirectionRight, Key.DirectionLeft,
-        )) {
-            try {
-                composeTestRule.onNodeWithTag("marketplace_restore", useUnmergedTree = true)
-                    .assertIsFocused()
-                restoreFocused = true
-                break
-            } catch (_: Throwable) {
-                press(key)
-                settleFocusEffects()
-            }
-        }
-        check(restoreFocused || dumpFocusedTags().contains("marketplace_restore") ||
-            runCatching {
-                composeTestRule.onNodeWithTag("marketplace_restore", useUnmergedTree = true)
-                    .assertExists()
-                true
-            }.getOrDefault(false)
-        ) {
-            "Restore control missing; focused=${dumpFocusedTags()}"
-        }
-        // Prefer focused restore when reachable; existence is enough for discreet footer.
-        runCatching { awaitFocused("marketplace_restore") }
+        navigateRightTo("marketplace_restore", maxSteps = 12)
+        awaitFocused("marketplace_restore")
+        composeTestRule.onNodeWithTag("marketplace_restore", useUnmergedTree = true)
+            .assertIsDisplayed()
     }
 
     @Test

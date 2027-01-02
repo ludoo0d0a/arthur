@@ -27,7 +27,7 @@ Extras: `[WEATHER.*]` strip · season name under the complication · one `SHORT_
 Store listing is still in init.
 
 - [Console](https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/app-dashboard) (`appId` 4974012808802023576)
-- Init recorder: [`watchfaces/scripts/console_init/`](../scripts/console_init/) — `npm run init-config -- --slug seasons` then `./replay.sh --slug seasons`
+- Init recorder: `./scripts/play-console-init.sh` (config [`scripts/play-console/seasons.json`](../../scripts/play-console/seasons.json)) — `init-config --slug seasons` then `replay --slug seasons`
 - Still manual: App content declarations, then `play_pipeline.py checklist --slug seasons`
 - Listing pack: `doc/playstore/watchfaces/seasons/listings/1.0.0/`
 

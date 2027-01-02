@@ -96,7 +96,7 @@ Regenerate loop MP4s: `watchfaces/scripts/encode_loop_videos.sh`
 Regenerate Play listing texts + feature graphics: `python3 watchfaces/scripts/gen_listing_assets.py`  
 Publish listings: `python3 watchfaces/scripts/publish_listings.py --dry-run`  
 Orchestrate publish + release + status: `python3 watchfaces/scripts/play_pipeline.py --help`  
-First-time Play Console create + declarations (Playwright record/replay): [`watchfaces/scripts/console_init/`](scripts/console_init/) — start with `npm run init-config -- --slug <slug>`
+First-time Play Console create + declarations (Playwright via geoking-tools): `./scripts/play-console-init.sh init-config --slug <slug>` → edit `scripts/play-console/<slug>.json` → `login` → `replay --slug <slug>`
 
 ---
 

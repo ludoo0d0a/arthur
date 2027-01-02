@@ -49,10 +49,8 @@ watchfaces/.ci/
 # Google watchface play-validations clone + cached memory-footprint.jar
 watchfaces/.tools/
 
-# Watchface Play Console init recorder (Playwright profile + local captures)
-# (also covered by watchfaces/scripts/console_init/.gitignore)
-watchfaces/scripts/console_init/node_modules/
-watchfaces/scripts/console_init/profile/**
-!watchfaces/scripts/console_init/profile/.gitkeep
-watchfaces/scripts/console_init/recordings/**
-!watchfaces/scripts/console_init/recordings/.gitkeep
+# Play Console Playwright init — Chrome profile/recordings live in
+# geoking-tools/play-console-init/. Keep generated app-side artifacts out of git.
+scripts/play-console/data-safety.*.csv
+scripts/play-console/profile/
+scripts/play-console/recordings/

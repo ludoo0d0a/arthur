@@ -16,9 +16,9 @@ This script reads per-face metadata from
 Manual Play Console forms still exist (content rating, data safety, trader status,
 etc.), but this script centralizes everything that is safely automatable.
 
-For first-time app create + declarations, see
-``watchfaces/scripts/console_init/`` (Playwright record/replay;
-``npm run init-config -- --slug <slug>`` from ``configs/_template.json``).
+For first-time app create + declarations, see geoking-tools
+``play-console-init/`` via ``./scripts/play-console-init.sh``
+(``init-config --slug <slug>``, config in ``scripts/play-console/<slug>.json``).
 """
 
 from __future__ import annotations

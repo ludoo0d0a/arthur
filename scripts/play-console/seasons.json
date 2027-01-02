@@ -1,7 +1,7 @@
 {
-  "slug": "futurist",
-  "package": "fr.geoking.face.futurist",
-  "appName": "Genart futurist",
+  "slug": "seasons",
+  "package": "fr.geoking.face.seasons",
+  "appName": "Genart Seasons",
   "defaultLanguage": "en-US",
   "appType": "APPLICATION",
   "freeOrPaid": "PAID",
@@ -17,9 +17,8 @@
       "en-US",
       "fr-FR"
     ],
-    "listingsDir": "doc/playstore/watchfaces/futurist/listings/1.0.0",
-    "note": "Upload listing via npm run listing after bootstrap — not Playwright file pickers.",
-    "status": "uploaded"
+    "listingsDir": "doc/playstore/watchfaces/seasons/listings/1.0.0",
+    "note": "Upload EN/FR listing text + icon/feature/Wear screenshots via ./scripts/play-console-init.sh replay --slug seasons --listing or publish_listings.py after appId exists — not via Playwright file pickers."
   },
   "declarations": {
     "governmentApp": false,
@@ -39,7 +38,7 @@
     "contentRating": {
       "questionnaireCategory": "OTHER",
       "iarcEmail": "ludovic.valente@gmail.com",
-      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent."
+      "notes": "Watch face / personalization. Category: All other app types. Everyone / PEGI 3 equivalent. No user-generated content, no violence, no in-app communication."
     },
     "dataSafety": {
       "collectsOrShares": false,
@@ -48,11 +47,11 @@
       "outsideAppAccounts": false,
       "userDataDeletion": false,
       "dataTypes": [],
-      "note": "Do not reuse Arthur phone-app data_safety.csv."
+      "note": "Do not reuse Arthur phone-app data_safety.csv. WFF faces collect/share no personal data."
     },
     "traderStatus": {
       "isTrader": true,
-      "note": "GeoKing is the trader/publisher."
+      "note": "GeoKing is the trader/publisher — same answer as other Genart faces."
     },
     "foregroundServices": {
       "mediaPlayback": false
@@ -74,27 +73,28 @@
       "title": "Create app",
       "actions": [
         "Play Console → All apps → Create app",
-        "App name: Genart futurist",
+        "App name: Genart Seasons",
         "Default language: English (United States) — en-US",
         "App or game: App",
         "Free or paid: Paid",
-        "Accept declarations → Create app"
+        "Accept declarations (Developer Program Policies, US export laws, etc.)",
+        "Create app"
       ]
     },
     {
       "id": "capture-app-id",
       "title": "Capture appId",
       "actions": [
-        "Copy numeric appId from URL …/app/<APP_ID>/…",
-        "npm run bootstrap -- --slug futurist --app-id <APP_ID>"
+        "Open Dashboard; copy numeric appId from URL …/app/<APP_ID>/…",
+        "Run: ./scripts/play-console-init.sh bootstrap --slug seasons --app-id <APP_ID>"
       ]
     },
     {
       "id": "store-settings",
       "title": "Store settings (contact / category)",
       "actions": [
-        "Category: Personalization",
-        "Contact / website / privacy from contact{} in this config",
+        "Set category: Personalization (or closest watch-face category shown)",
+        "Contact email: ludovic.valente@gmail.com",
         "Website: https://arthur.geoking.fr",
         "Privacy policy: https://arthur.geoking.fr/privacy.html"
       ]
@@ -116,18 +116,28 @@
       ]
     },
     {
+      "id": "paid-app-price",
+      "title": "Paid app price",
+      "actions": [
+        "Play Console → Paid app / Tarification",
+        "Tax: Ventes d'applications numériques",
+        "Définir les prix → 1,99 EUR",
+        "Enregistrer"
+      ]
+    },
+    {
       "id": "listing-api",
       "title": "Store listing via API (after appId)",
       "actions": [
-        "npm run listing -- --slug futurist",
-        "Or: python3 watchfaces/scripts/publish_listings.py --draft --slug futurist"
+        "./scripts/play-console-init.sh replay --slug seasons --listing",
+        "Or: python3 watchfaces/scripts/publish_listings.py --draft --slug seasons"
       ]
     },
     {
       "id": "wear-form-factor",
       "title": "Wear OS form factor (dedicated tracks)",
       "actions": [
-        "Open https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/advanced-distribution?tab=releaseTypes",
+        "Open https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/advanced-distribution?tab=releaseTypes",
         "Facteurs de forme → Ajouter un facteur de forme → Wear OS",
         "Follow Console steps (Wear screenshots already via listing API)",
         "Enable dedicated Wear OS release track if prompted (wear:internal)",
@@ -144,16 +154,16 @@
     }
   ],
   "playConsole": {
-    "appId": "4972255114237647060",
+    "appId": "4974012808802023576",
     "optInUrl": "",
-    "advancedDistribution": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4972255114237647060/advanced-distribution?tab=releaseTypes"
+    "advancedDistribution": "https://play.google.com/console/u/0/developers/8648842673731499425/app/4974012808802023576/advanced-distribution?tab=releaseTypes"
   },
   "initStatus": {
     "create": "done",
-    "declarations": "done",
+    "declarations": "pending",
     "storeSettings": "done",
     "paidApp": "done",
-    "listing": "done",
+    "listing": "pending",
     "wearFormFactor": "pending"
   },
   "pricing": {
